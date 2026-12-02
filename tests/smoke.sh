@@ -13,6 +13,10 @@ cleanup() { kill $MOCK_PID 2>/dev/null || true; docker logs szz-smoke 2>&1 | tai
 trap cleanup EXIT
 
 docker run -d --name szz-smoke --network host -v "$PWD/tests/fixtures/notes:/notes:ro" "$IMAGE" >/dev/null
+# first boot: wait until the entrypoint has imported everything and restarted n8n
+for i in $(seq 1 90); do docker logs szz-smoke 2>&1 | grep -q 'SZZ Quiz: ready' && break; sleep 2; done
+docker logs szz-smoke 2>&1 | grep -q 'SZZ Quiz: ready' || { echo "first boot did not finish"; exit 1; }
+sleep 3
 for i in $(seq 1 60); do curl -sf http://127.0.0.1:5678/healthz >/dev/null && break; sleep 2; done
 docker exec szz-smoke claude --version
 
