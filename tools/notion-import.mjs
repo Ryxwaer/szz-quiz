@@ -167,8 +167,8 @@ function convert(body, noteFile, note) {
           .replace(/<audio[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/audio>/g, '\n<audio source="$1"></audio>\n')
           // single-line display math → bare $$ lines
           .replace(/^\s*\$\$(.+?)\$\$\s*$/gm, '$$$$\n$1\n$$$$')
-          // Obsidian callouts → Notion callouts
-          .replace(/^> \[!(\w+)\][+-]? ?(.*)\n((?:>.*(?:\n|$))*)/gm, (m, kind, title, rest) => {
+          // Obsidian callouts → Notion callouts; foldable ones ("[!question]-") → toggles
+          .replace(/^> \[!(\w+)\]([+-]?) ?(.*)\n((?:>.*(?:\n|$))*)/gm, (m, kind, fold, title, rest) => {
             const icon = { question: '❓', important: '❗', tip: '💡', example: '📝', warning: '⚠️', note: '📌' }[kind.toLowerCase()] ?? '💬';
             // images can't be inside a callout here (they are uploaded between Markdown parts),
             // so they follow it
@@ -179,7 +179,9 @@ function convert(body, noteFile, note) {
             const lines = all.filter((l) => !/^\s*!\[/.test(l)).join('\n').trim();
             const head = title.trim() ? `**${title.trim()}**` : lines.split('\n')[0];
             const children = title.trim() ? lines : lines.split('\n').slice(1).join('\n').trim();
-            return `<callout icon="${icon}">\n${head}${children ? `\n\n${children}` : ''}\n</callout>\n${embeds.map((e) => `\n${e}\n`).join('')}`;
+            const after = embeds.map((e) => `\n${e}\n`).join('');
+            if (fold) return `<toggle>\n${icon} ${head}${children ? `\n\n${children}` : ''}\n</toggle>\n${after}`;
+            return `<callout icon="${icon}">\n${head}${children ? `\n\n${children}` : ''}\n</callout>\n${after}`;
           })
           // image and HTML embeds → placeholders (uploaded separately)
           .replace(/!\[\[([^\]|#]+)(#[^\]|]*)?(?:\|[^\]]*)?\]\]/g, (m, target, fragment) => {
@@ -284,7 +286,9 @@ async function fillPage(p, blocks, note) {
 if (preview) {
   for (const block of convert(frontmatter(readFileSync(preview, 'utf8')).body, preview, basename(preview))) {
     console.log(block.text ?? (block.html ? `[html ${relative(vault, block.html)}]` : `[image ${relative(vault, block.image)}]`));
-    if (block.text && (block.text.match(/<callout\b/g) ?? []).length !== (block.text.match(/<\/callout>/g) ?? []).length) console.log('warning: unclosed <callout> in this part (Notion will reject it)');
+    for (const tag of ['callout', 'toggle']) {
+      if (block.text && (block.text.match(new RegExp(`<${tag}\\b`, 'g')) ?? []).length !== (block.text.match(new RegExp(`</${tag}>`, 'g')) ?? []).length) console.log(`warning: unclosed <${tag}> in this part (Notion will reject it)`);
+    }
   }
   if (skipped.length) console.log(`\nNot imported:\n- ${skipped.join('\n- ')}`);
   process.exit(0);
