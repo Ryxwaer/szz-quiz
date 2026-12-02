@@ -158,6 +158,8 @@ function convert(body, noteFile, note) {
   const code = [];
   text = text.replace(/```[\s\S]*?```|`[^`\n]*`/g, (m) => `\u0001${code.push(m) - 1}\u0001`).replace(/%%[\s\S]*?%%/g, '');
   text = text
+          // ![](youtube link) → video embed
+          .replace(/!\[[^\]]*\]\((https?:\/\/(?:www\.)?(?:youtu\.be|youtube\.com)\/[^)\s]+)\)/g, '\n<video source="$1"></video>\n')
           // audio players (R2 links) → Notion audio blocks
           .replace(/<audio[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/audio>/g, '\n<audio source="$1"></audio>\n')
           // single-line display math → bare $$ lines
