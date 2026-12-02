@@ -8,7 +8,14 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
+
+// Stable IDs (derived from names), so rebuilding gives the same JSON.
+let idCounter = 0;
+function stableId(seed = `auto-${idCounter++}`) {
+  const h = createHash('sha256').update(seed).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const devIndex = process.argv.indexOf('--dev');
@@ -59,7 +66,7 @@ class Workflow {
   }
 
   add(name, type, typeVersion, position, parameters = {}, extra = {}) {
-    const node = { id: randomUUID(), name, type, typeVersion, position, parameters, ...extra };
+    const node = { id: stableId(`${this.id}/${name}`), name, type, typeVersion, position, parameters, ...extra };
     this.nodes.push(node);
     return node;
   }
@@ -117,7 +124,7 @@ function condition(leftValue, operator) {
     true: { type: 'boolean', operation: 'true', singleValue: true },
     notEmpty: { type: 'string', operation: 'notEmpty', singleValue: true },
   };
-  return { id: randomUUID(), leftValue, rightValue: '', operator: operators[operator] };
+  return { id: stableId(), leftValue, rightValue: '', operator: operators[operator] };
 }
 
 function ifParams(conditions, combinator = 'and') {
@@ -139,7 +146,7 @@ function switchParams(rules) {
         conditions: {
           options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 },
           conditions: actions.map((action) => ({
-            id: randomUUID(),
+            id: stableId(),
             leftValue: '={{ $json.action }}',
             rightValue: action,
             operator: { type: 'string', operation: 'equals' },
@@ -239,7 +246,7 @@ function buildQuiz() {
   w.add('Error Trigger', 'n8n-nodes-base.errorTrigger', 1, [0, 400]);
   w.add('Config', 'n8n-nodes-base.set', 3.4, [240, 200], {
     assignments: {
-      assignments: CONFIG.map(([name, type]) => ({ id: randomUUID(), name, type, value: settings[name] })),
+      assignments: CONFIG.map(([name, type]) => ({ id: stableId(), name, type, value: settings[name] })),
     },
     includeOtherFields: true,
     options: {},
@@ -619,7 +626,7 @@ function buildNotesMarkdown() {
       values: ['index', 'topic', 'committee', 'history', 'write_log'].map((op) => ({
         conditions: {
           options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 },
-          conditions: [{ id: randomUUID(), leftValue: '={{ $json.operation }}', rightValue: op, operator: { type: 'string', operation: 'equals' } }],
+          conditions: [{ id: stableId(), leftValue: '={{ $json.operation }}', rightValue: op, operator: { type: 'string', operation: 'equals' } }],
           combinator: 'and',
         },
         renameOutput: true,

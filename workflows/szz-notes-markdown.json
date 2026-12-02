@@ -4,7 +4,7 @@
   "description": "Notes adapter for SZZ Quiz: reads topic notes, committee records and writes exam logs in a Markdown folder (Obsidian vault).",
   "nodes": [
     {
-      "id": "599cb4be-1d86-44bc-a1ef-04e739fdda4e",
+      "id": "00f51165-3541-0ca0-479b-4e4e093f6a11",
       "name": "Called by SZZ Quiz",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -41,7 +41,7 @@
       }
     },
     {
-      "id": "80342621-e0c9-4d50-9385-2fc57e5a232b",
+      "id": "2c92ddb6-824e-b68e-2772-3dd93357b300",
       "name": "Operation",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -62,7 +62,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "fae7e2f4-c984-4f36-abdb-8c091d44f287",
+                    "id": "8e58712f-dea2-f8ad-58eb-f7d4b08dc9aa",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "index",
                     "operator": {
@@ -86,7 +86,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "0814434d-8ee2-4681-8326-64cf064ac105",
+                    "id": "85242337-3c75-7981-72b7-48f648f9bc64",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "topic",
                     "operator": {
@@ -110,7 +110,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "ef654b9b-14e7-4120-9851-4b4ec81c755d",
+                    "id": "aa4f89cf-e420-84cf-418d-f090dc161958",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "committee",
                     "operator": {
@@ -134,7 +134,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "647dde26-8454-43ca-8695-af648f91da91",
+                    "id": "3656bfa5-d08b-3d7f-3cf8-5f27cf654800",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "history",
                     "operator": {
@@ -158,7 +158,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "2674563a-1b29-4513-9c12-dbb3337978fc",
+                    "id": "d6a232cb-0aa5-08fa-961d-d54037a5c0dc",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "write_log",
                     "operator": {
@@ -178,7 +178,7 @@
       }
     },
     {
-      "id": "6afe4512-0ae4-4f6a-bf4a-b40412803a00",
+      "id": "698d86b0-1e3a-2999-6e64-88b103d8f5cd",
       "name": "List Topic Notes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -191,7 +191,7 @@
       }
     },
     {
-      "id": "0b3c5318-d697-4752-9539-20b72ec32d3d",
+      "id": "f3b7a3cd-1089-91ab-177b-7e194dffe876",
       "name": "Read Topic Note",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -204,7 +204,7 @@
       }
     },
     {
-      "id": "ba5d4abb-d47c-470d-8651-1515da48571d",
+      "id": "f82f5f7c-1b24-3d50-6587-ae4f8d87fcd0",
       "name": "Read Committee Records",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -217,7 +217,7 @@
       }
     },
     {
-      "id": "2753a370-90f8-44a0-a390-46ffcdb8ae1d",
+      "id": "d53b5510-4a78-1df5-8141-ed824071ddfe",
       "name": "Read Exam History",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -230,7 +230,7 @@
       }
     },
     {
-      "id": "00b6bd8d-36b9-4459-a45d-14cccb96aeca",
+      "id": "df026a61-92aa-0e05-9020-e24322352bb8",
       "name": "Write Exam Log",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -243,7 +243,7 @@
       }
     },
     {
-      "id": "4234af57-e2d2-4a18-bb52-db4817a58006",
+      "id": "5b09c7dd-9fa6-3512-ed40-520470dac84e",
       "name": "Note 7",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,

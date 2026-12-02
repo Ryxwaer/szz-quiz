@@ -4,7 +4,7 @@
   "description": "Reads a text aloud as a Telegram voice note (Edge TTS, no API key).",
   "nodes": [
     {
-      "id": "562743fe-1c2e-4537-b923-b47a320ac6f0",
+      "id": "d9a0d259-eb4e-d8a0-607a-1376a1d35548",
       "name": "Called by SZZ Quiz",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -29,7 +29,7 @@
       }
     },
     {
-      "id": "c6cb5d4d-8d8c-4843-9f93-33e20a04b9f6",
+      "id": "652be026-a650-65fe-50a7-1aa3d31271eb",
       "name": "Clean Text for Speech",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -42,7 +42,7 @@
       }
     },
     {
-      "id": "5b9eeeb6-0119-40dc-a1de-66e64f35b329",
+      "id": "1e8afcd9-1469-0c93-cc04-5c444baed36c",
       "name": "Edge TTS",
       "type": "CUSTOM.edgeTts",
       "typeVersion": 1,
@@ -57,7 +57,7 @@
       }
     },
     {
-      "id": "a590a260-a703-4ea6-819a-2b1fab29279d",
+      "id": "a42f5de0-c907-ba19-04d1-ed674d601695",
       "name": "Send Voice",
       "type": "CUSTOM.telegramSendVoice",
       "typeVersion": 1,

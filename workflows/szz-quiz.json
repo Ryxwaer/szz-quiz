@@ -4,7 +4,7 @@
   "description": "Oral state-exam (SZZ) practice over Telegram: picks a topic, Claude examines you on it, an independent Claude committee grades the transcript.",
   "nodes": [
     {
-      "id": "0e8cc06c-f570-4d6f-9938-6ebc131b797f",
+      "id": "4b97b10b-643d-c392-6cb2-b96ff490c319",
       "name": "Telegram",
       "type": "CUSTOM.telegramPollingTrigger",
       "typeVersion": 1,
@@ -26,7 +26,7 @@
       }
     },
     {
-      "id": "9ebcf875-4b97-473d-b532-0b9a1de4eccc",
+      "id": "dbeca21f-ddb7-ae96-791b-4813eb254f29",
       "name": "Replay",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
@@ -39,7 +39,7 @@
       }
     },
     {
-      "id": "9c939745-262e-4212-aa22-372ec888e61b",
+      "id": "7559a0be-5f3e-7a47-de6f-27896289cc9a",
       "name": "Error Trigger",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
@@ -50,7 +50,7 @@
       "parameters": {}
     },
     {
-      "id": "a1d62f84-63d4-4994-9d8a-c4b2047e3ec2",
+      "id": "86f4102b-4b34-2ea1-44f0-fb218d81dd13",
       "name": "Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -62,145 +62,145 @@
         "assignments": {
           "assignments": [
             {
-              "id": "529546d6-4530-4264-b8db-3409e9d26f3a",
+              "id": "17538b17-f106-3620-2f10-1a3a106cf2a1",
               "name": "ALLOWED_CHAT_IDS",
               "type": "string",
               "value": ""
             },
             {
-              "id": "1b3cfbeb-6f08-4c61-a714-10acf75e2b17",
+              "id": "4161fa29-aaff-5be6-f49b-759d24d00431",
               "name": "SCHOOL_LABEL",
               "type": "string",
               "value": "VUT FIT, špecializácia NISD"
             },
             {
-              "id": "b89db870-52d7-4ab0-a9cd-13052eb32533",
+              "id": "c813401a-b983-2b23-ecc5-60f810a690f4",
               "name": "CATALOG_FILE",
               "type": "string",
               "value": "/opt/szz/catalog/vut-fit-nisd-2026.json"
             },
             {
-              "id": "78795f7e-2e22-4a34-ac80-64fff78a7b75",
+              "id": "a57e5e6e-7cad-cbf4-3cd0-b0e2a1b1e8b3",
               "name": "NOTES_BACKEND",
               "type": "string",
               "value": "markdown"
             },
             {
-              "id": "42259a97-ceda-439b-8dae-d4356fd71279",
+              "id": "b5a0730f-a5b7-0e48-4e47-c3e99e8dbc24",
               "name": "NOTES_ROOT",
               "type": "string",
               "value": "/notes"
             },
             {
-              "id": "152f3e6d-1f14-42d6-820f-f505dbbe0c36",
+              "id": "7d69c8d4-da59-a287-768d-8df94ae17ef6",
               "name": "TOPICS_FOLDER",
               "type": "string",
               "value": "SZZ"
             },
             {
-              "id": "8782c053-f874-45cb-8f28-e313364670a6",
+              "id": "a4e88dc2-1545-6b47-e347-625956c1bca4",
               "name": "ONLY_READY_TOPICS",
               "type": "boolean",
               "value": true
             },
             {
-              "id": "10db7033-bfcc-473b-8a4d-b1c508a4a944",
+              "id": "ab6ff1be-0501-48d8-767b-2e5d178de62b",
               "name": "COMMITTEE_FILE",
               "type": "string",
               "value": "Resources/komise-all.csv"
             },
             {
-              "id": "b49fc178-ce55-423d-a40b-bbc1f2056d09",
+              "id": "26f858cb-55c1-2e82-0ab0-f74c063dbc0f",
               "name": "COMMITTEE_MEMBERS",
               "type": "string",
               "value": ""
             },
             {
-              "id": "5e3051dc-2a51-4696-9a11-1d6daacf6ab4",
+              "id": "46a0527f-e41f-1ade-17c9-0864268f4341",
               "name": "COMMITTEE_SINCE_YEAR",
               "type": "number",
               "value": 2019
             },
             {
-              "id": "511a05d8-a3bc-41b7-b9b1-eba3a6c2748f",
+              "id": "95774060-cb51-a57c-c5d9-050124b125ee",
               "name": "FREQUENCY_INFLUENCE",
               "type": "number",
               "value": 0.5
             },
             {
-              "id": "3111e6a1-bbb1-4805-aafe-db6eefbf7655",
+              "id": "06c331c1-8998-ba44-3c34-ce8b876e5438",
               "name": "GRADE_WINDOW",
               "type": "number",
               "value": 3
             },
             {
-              "id": "f64c5313-df31-407b-97db-5fd72b719a14",
+              "id": "55d13aa8-3d6d-e990-e750-7bf30aec308f",
               "name": "RECENCY_DAYS",
               "type": "number",
               "value": 3
             },
             {
-              "id": "55f95382-5e22-4a57-ba8d-58131f911d57",
+              "id": "7b24f2b9-5542-ea71-5710-28c8a919a149",
               "name": "MODEL_EXAMINER",
               "type": "string",
               "value": "sonnet"
             },
             {
-              "id": "962a0020-87f3-4a04-80d3-53e1b37db671",
+              "id": "ec968a91-6877-0457-c77a-cb36e52a9680",
               "name": "EFFORT_EXAMINER",
               "type": "string",
               "value": "medium"
             },
             {
-              "id": "392cb594-7e0d-4fb8-90de-bc79be0aa42b",
+              "id": "e2b5b1a2-f045-a815-6085-cd274358fa18",
               "name": "MODEL_GRADER",
               "type": "string",
               "value": "opus"
             },
             {
-              "id": "dc7439f0-dcaf-4c81-80d6-65648c264d3d",
+              "id": "06fd1e5b-d957-b553-1f94-46ec8de650e4",
               "name": "EFFORT_GRADER",
               "type": "string",
               "value": "high"
             },
             {
-              "id": "5b69df10-e070-4e09-b50b-c6122155bca4",
+              "id": "5d489d84-7691-40ff-20c4-d0cc08a6aac4",
               "name": "EXAM_LOG_FOLDER",
               "type": "string",
               "value": "SZZ/Exams/Logs"
             },
             {
-              "id": "1c2db706-bc66-404d-b238-1867c6f3c505",
+              "id": "d577d760-3953-fca5-351a-9d8f0a2993a5",
               "name": "VOICE_TRANSCRIPTION",
               "type": "boolean",
               "value": false
             },
             {
-              "id": "3af05478-6f8b-4bc3-8c8e-49e8a73930db",
+              "id": "b2774714-f1b3-4e42-f12c-2ce868fe77c0",
               "name": "VOICE_REPLIES",
               "type": "boolean",
               "value": true
             },
             {
-              "id": "5958d6c7-7f93-4a39-aa78-68a6620b2f49",
+              "id": "ca19e7b4-6010-9ab2-dfe9-0131bb901347",
               "name": "TTS_VOICE",
               "type": "string",
               "value": "sk-SK-LukasNeural"
             },
             {
-              "id": "381b9829-dd32-44ef-a602-4610bc83075c",
+              "id": "935490b6-bdcd-0ea8-9f1e-4c829eeb12f2",
               "name": "TEMP_DIR",
               "type": "string",
               "value": "/tmp/szz"
             },
             {
-              "id": "2c73e67a-1f98-45cd-b769-3bef7960ffad",
+              "id": "d2e4abcf-2bde-a8d7-21a8-2c1df2cd01ad",
               "name": "CLAUDE_WORKDIR",
               "type": "string",
               "value": "/home/node/.n8n/claude"
             },
             {
-              "id": "7e4f8552-c474-41ea-b37f-8967d758c9d0",
+              "id": "d25e33b9-5a81-8840-ae83-8ae2e3d6c64c",
               "name": "TIMEZONE",
               "type": "string",
               "value": "Europe/Prague"
@@ -212,7 +212,7 @@
       }
     },
     {
-      "id": "757d44d1-99af-4f72-9bfd-0ddf70a70dc4",
+      "id": "ab062528-869a-7329-039e-866e6799b667",
       "name": "Error?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -230,7 +230,7 @@
           },
           "conditions": [
             {
-              "id": "8550da6f-aac0-47c1-9c34-bea95cb1fef5",
+              "id": "d8ae015c-23a4-9381-9121-9b106abc038f",
               "leftValue": "={{ $json.execution !== undefined && $json.workflow !== undefined }}",
               "rightValue": "",
               "operator": {
@@ -247,7 +247,7 @@
       }
     },
     {
-      "id": "2478eb34-7c15-47bc-868a-712da9d3eeb1",
+      "id": "2cc6a4cd-2ac1-ebcf-e488-cee10522efd6",
       "name": "Error Message",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -260,7 +260,7 @@
       }
     },
     {
-      "id": "31bee6a0-93c8-4031-a17b-96e883105cd7",
+      "id": "1d9a6b70-e1a7-0ee1-7931-8dbda2e366c8",
       "name": "Send Error",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -283,7 +283,7 @@
       }
     },
     {
-      "id": "b230c5d5-49fb-486b-873a-ebf7f36e0c85",
+      "id": "7f6fa52f-26d5-95ab-9b16-f7b6b7c6b0d4",
       "name": "Route Update",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -296,7 +296,7 @@
       }
     },
     {
-      "id": "ee831c5e-e8cd-4bca-a67c-d17c4e3523a8",
+      "id": "3a184bed-d99b-9874-cc77-166bf96decf3",
       "name": "Allowed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -314,7 +314,7 @@
           },
           "conditions": [
             {
-              "id": "60ab1147-c77f-4a66-a7a9-a0694f0aa568",
+              "id": "d87f37fd-049a-c781-0387-c5fc95b35726",
               "leftValue": "={{ $json.allowed }}",
               "rightValue": "",
               "operator": {
@@ -331,7 +331,7 @@
       }
     },
     {
-      "id": "a9499cc3-e7d7-4398-aa6d-59a1acb6d27a",
+      "id": "1ebc1d60-e0f6-1c1f-3871-da41f67a491e",
       "name": "Allowlist Empty?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -349,7 +349,7 @@
           },
           "conditions": [
             {
-              "id": "16b10af6-4872-4ccb-af57-36fbfb627f89",
+              "id": "8b57c2c2-bc98-957a-167c-46b8be041870",
               "leftValue": "={{ $json.allowlistEmpty && !!$json.chatId }}",
               "rightValue": "",
               "operator": {
@@ -366,7 +366,7 @@
       }
     },
     {
-      "id": "52c2e841-58e5-4f32-b940-b4e6f2aac9d0",
+      "id": "79c82123-d49e-76bc-9571-4dafa9c65ddc",
       "name": "Send Chat ID",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -389,7 +389,7 @@
       }
     },
     {
-      "id": "d0626c32-ad41-4164-9108-b9890c264a6d",
+      "id": "d1bc8168-24e9-80e9-b63a-7f6400987e9b",
       "name": "Show Typing",
       "type": "CUSTOM.telegramTypingSession",
       "typeVersion": 1,
@@ -410,7 +410,7 @@
       }
     },
     {
-      "id": "dcdb4d2d-3fd4-429f-8d0f-379a83e0052c",
+      "id": "23b5667f-e95f-5071-658b-f5a42a23c8ef",
       "name": "Button?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -428,7 +428,7 @@
           },
           "conditions": [
             {
-              "id": "1af7d5c8-aadd-44d4-8ad8-f15691f944f3",
+              "id": "7e23cefa-6110-293a-3602-3863e67304b7",
               "leftValue": "={{ $json.callbackId }}",
               "rightValue": "",
               "operator": {
@@ -445,7 +445,7 @@
       }
     },
     {
-      "id": "be749246-5eb8-4e33-a500-2a105f5ae544",
+      "id": "f98cb15c-ee25-9d28-b65c-18ba4e70caaf",
       "name": "Answer Button",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -467,7 +467,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "fb4a54f1-26e1-4138-b8a6-dd6948d34eb6",
+      "id": "e0d9510f-07f9-c0eb-f22b-7cc1141543de",
       "name": "Voice?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -485,7 +485,7 @@
           },
           "conditions": [
             {
-              "id": "16112fa2-2b95-40ed-942a-233faa568431",
+              "id": "d6651b1b-ef3e-ef62-6e84-349bdb2d514a",
               "leftValue": "={{ $json.voiceFileId }}",
               "rightValue": "",
               "operator": {
@@ -502,7 +502,7 @@
       }
     },
     {
-      "id": "29f9dd30-000e-4352-a877-f85af2232e25",
+      "id": "fb8ec944-51ae-ef79-5594-06d11e6558b2",
       "name": "Transcription On?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -520,7 +520,7 @@
           },
           "conditions": [
             {
-              "id": "4565f377-c964-4ba2-8b50-8bbda9990859",
+              "id": "491b0f4d-da07-c0c0-81de-53012cc25c24",
               "leftValue": "={{ $('Config').first().json.VOICE_TRANSCRIPTION }}",
               "rightValue": "",
               "operator": {
@@ -537,7 +537,7 @@
       }
     },
     {
-      "id": "7fff4f23-c8d4-43d1-a7a7-edffadde0c30",
+      "id": "a7eee175-442f-be68-6076-6fbd17ccaa76",
       "name": "Download Voice",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -558,7 +558,7 @@
       }
     },
     {
-      "id": "efb1b977-8c71-4338-832b-c8ecfa07b413",
+      "id": "84d7dd35-10f5-9d68-4221-91329bfdc511",
       "name": "Fix Voice Filename",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -571,7 +571,7 @@
       }
     },
     {
-      "id": "eee23b3d-17cc-42bb-9385-d829783b7030",
+      "id": "0e49c671-6996-7057-8e3a-eabd0b0f6c95",
       "name": "Transcribe (Groq)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -615,7 +615,7 @@
       }
     },
     {
-      "id": "7fc4d324-0182-4298-b597-fdb1a3e1b680",
+      "id": "7ddbe344-4827-e942-f871-e63ad00b2e0c",
       "name": "Echo Transcript",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -639,7 +639,7 @@
       }
     },
     {
-      "id": "1b032583-53de-4cb2-bae2-76fa88f8282c",
+      "id": "66b01141-39f2-c7d4-0d03-3f3e18d1596d",
       "name": "Voice To Text",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -652,7 +652,7 @@
       }
     },
     {
-      "id": "fd75761e-afe3-479b-8eb2-6d83128ceccc",
+      "id": "b6c01cd3-5930-a207-c3c4-9b9389c5a352",
       "name": "Voice Off Hint",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -675,7 +675,7 @@
       }
     },
     {
-      "id": "6e8bd63e-975e-46a9-9c8b-8ec806c221d7",
+      "id": "3dbf3e22-25d0-247e-6940-7211ecd98e0e",
       "name": "Photo?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -693,7 +693,7 @@
           },
           "conditions": [
             {
-              "id": "43c2f1b8-2b85-49fe-811e-72cc6a84c8ae",
+              "id": "a815f4e2-e05d-4ad1-6fea-3f9fb290d004",
               "leftValue": "={{ $json.photoFileId }}",
               "rightValue": "",
               "operator": {
@@ -710,7 +710,7 @@
       }
     },
     {
-      "id": "7c69e64a-5d69-4ec6-a37e-d8c7a20c7d29",
+      "id": "a4c58c94-31bf-d7d4-9d57-4893e836d9f5",
       "name": "Download Photo",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -731,7 +731,7 @@
       }
     },
     {
-      "id": "5d8902d5-59c7-49c7-bb0f-743ae5da1047",
+      "id": "4c2e39aa-8b71-d376-f0d5-1bf0bc91552e",
       "name": "Save Photo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -744,7 +744,7 @@
       }
     },
     {
-      "id": "8b146d60-934d-4b48-9a8e-e19a97c9a41a",
+      "id": "18bd077e-d481-c91b-8739-e72c0a95b74a",
       "name": "Input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -757,7 +757,7 @@
       }
     },
     {
-      "id": "e90ccdba-7808-4946-807d-c4d9f5aa59e8",
+      "id": "262b8372-3c68-d9c2-d5dd-dab86dca87cb",
       "name": "Action",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -778,7 +778,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c94abdd6-ab2b-4417-9370-4d7ec483fd23",
+                    "id": "9e8f82c9-7b02-4f75-672c-07216d244142",
                     "leftValue": "={{ $json.action }}",
                     "rightValue": "start",
                     "operator": {
@@ -787,7 +787,7 @@
                     }
                   },
                   {
-                    "id": "83b4d1ba-c794-4b8f-9cd2-ac74f39ff8c3",
+                    "id": "21d09dc7-8b8c-2d3a-d578-c24321707a42",
                     "leftValue": "={{ $json.action }}",
                     "rightValue": "dist",
                     "operator": {
@@ -811,7 +811,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "21f47f4d-db28-4329-817c-fbcb95894bf7",
+                    "id": "99089424-ec9b-462b-b67c-afd514a493c3",
                     "leftValue": "={{ $json.action }}",
                     "rightValue": "answer",
                     "operator": {
@@ -820,7 +820,7 @@
                     }
                   },
                   {
-                    "id": "21295e02-5655-40e0-a6c9-10603432f01d",
+                    "id": "ecd4fdcb-9825-9768-4dca-636e962f25e3",
                     "leftValue": "={{ $json.action }}",
                     "rightValue": "continue",
                     "operator": {
@@ -844,7 +844,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "23e39832-3e34-438c-93f0-fd44ae42646d",
+                    "id": "239b9b22-59a4-db86-869f-a66fb4836867",
                     "leftValue": "={{ $json.action }}",
                     "rightValue": "tts_verdict",
                     "operator": {
@@ -864,7 +864,7 @@
       }
     },
     {
-      "id": "ee390995-5977-4c3a-be13-f52519cc26d7",
+      "id": "9e2a88db-614f-842d-e7a4-82a9c2c03e43",
       "name": "Create Session Table",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -927,7 +927,7 @@
       "executeOnce": true
     },
     {
-      "id": "e2cb1906-4c77-4e28-9c01-8f5d2feb51e1",
+      "id": "1ccecb9b-1fee-dcce-f29d-8e6caa2fe256",
       "name": "Create Exam Table",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -986,7 +986,7 @@
       "executeOnce": true
     },
     {
-      "id": "6226dfd9-8e88-40ad-9624-7f95fd0f5777",
+      "id": "3a9c8164-a604-6779-69ac-430e29f69f76",
       "name": "Notes: Index",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1095,7 +1095,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "4138bd57-cab8-416b-ac08-84afc7f7fd81",
+      "id": "7a1ca172-629d-7257-8318-9dfa51c365ff",
       "name": "Notes: Committee Records",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1204,7 +1204,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "024dcab2-7f83-4fba-9f81-1cab3ab0555f",
+      "id": "c141203a-bf21-4486-2fca-7c5d2acc6ebc",
       "name": "Notes: Exam History",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1313,7 +1313,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "2be9c60b-e290-41ae-86e4-39ee13d16716",
+      "id": "83f69eb7-9154-0d22-201a-c6e2e49680da",
       "name": "Load Exam History",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1334,7 +1334,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "926d7d1b-e918-46a4-9a53-002a51e8ce3a",
+      "id": "226d139a-087c-0b74-e907-8112d3f66913",
       "name": "Pick Topic",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1348,7 +1348,7 @@
       "executeOnce": true
     },
     {
-      "id": "f638567b-a516-4ba9-873b-9919df83caec",
+      "id": "3c270d4e-e22c-f27e-8575-3d7e53b4bce5",
       "name": "Distribution?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1366,7 +1366,7 @@
           },
           "conditions": [
             {
-              "id": "146ce393-3500-4869-8782-4d96a7ee3e09",
+              "id": "04a30c96-2b1a-b6a1-1f7b-2766c6ec6df8",
               "leftValue": "={{ $json.simulate }}",
               "rightValue": "",
               "operator": {
@@ -1383,7 +1383,7 @@
       }
     },
     {
-      "id": "dc1872b6-d784-455c-bc99-b62ac9974527",
+      "id": "8834bdb2-36d2-dba2-4c4f-55e195fb093f",
       "name": "Format Distribution",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1396,7 +1396,7 @@
       }
     },
     {
-      "id": "bce4580b-658f-44f0-86da-859b450f7b9c",
+      "id": "960fad75-61d3-49f9-80f5-a82b5b9338ed",
       "name": "Send Distribution",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -1420,7 +1420,7 @@
       }
     },
     {
-      "id": "3ea4e2a1-8d71-43de-9521-8dc19f8bc61d",
+      "id": "36d565ba-9c10-8df2-3064-5f26aab23669",
       "name": "Notes: Topic",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1528,7 +1528,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "ff793303-84fa-4714-b94a-91dc35c3e3bf",
+      "id": "63627e21-0a68-649d-e8aa-87b00007ba40",
       "name": "Build Exam Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1541,7 +1541,7 @@
       }
     },
     {
-      "id": "0b2573a1-e39f-42cd-9a73-bcebc04855ee",
+      "id": "a5b3dab0-1670-b4d3-c698-c7851306a57e",
       "name": "Load Session",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1571,7 +1571,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "7561930d-024a-41db-9c52-96447b76cf7c",
+      "id": "4be3d37a-c6e2-f3a1-38ec-4e7862509d21",
       "name": "Has Session?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1589,7 +1589,7 @@
           },
           "conditions": [
             {
-              "id": "0abaafef-0938-43a2-a935-69f8bdb60690",
+              "id": "187bbd60-262b-1531-64b1-86bf142b7e37",
               "leftValue": "={{ $json.sessionId }}",
               "rightValue": "",
               "operator": {
@@ -1606,7 +1606,7 @@
       }
     },
     {
-      "id": "9341b3fc-aced-463e-a250-e561cadea5da",
+      "id": "866b8603-9e9d-2183-b3b6-aa5ab9b1a1e5",
       "name": "No Session Hint",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -1629,7 +1629,7 @@
       }
     },
     {
-      "id": "6244699f-ad76-4068-892c-9a849e97afff",
+      "id": "9f5df789-4dd0-cb3a-90c9-2c236eec7252",
       "name": "Turn Free?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1647,7 +1647,7 @@
           },
           "conditions": [
             {
-              "id": "6ec91512-da63-42ba-8f5d-6a5d57391912",
+              "id": "6a376236-beb4-7980-bc70-1022db8e9a92",
               "leftValue": "={{ !$json.busyAt || Date.now() - Date.parse($json.busyAt) > 5 * 60 * 1000 }}",
               "rightValue": "",
               "operator": {
@@ -1664,7 +1664,7 @@
       }
     },
     {
-      "id": "06b8478f-889b-4b23-869b-a3528abad8a8",
+      "id": "3f10d2a2-a184-c775-d96e-a7cee773cf58",
       "name": "Claim Turn",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1712,7 +1712,7 @@
       }
     },
     {
-      "id": "2a13948b-82d6-42d8-8a51-afb64aa2f678",
+      "id": "2e8a4a16-6609-50ae-e6a6-68b1a68056bc",
       "name": "Build Turn",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1725,7 +1725,7 @@
       }
     },
     {
-      "id": "a71fdc40-65f4-4588-8ac1-fac0a536cc2f",
+      "id": "6cc457d7-2cb6-f678-6a2d-91fa300c37da",
       "name": "Add To Pending",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1738,7 +1738,7 @@
       }
     },
     {
-      "id": "ef4b9487-2876-483a-9bfe-fa55af583ec6",
+      "id": "4dedfa30-5b54-29d8-23ac-7b2dabf1a08d",
       "name": "Save Pending",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1786,7 +1786,7 @@
       }
     },
     {
-      "id": "072e8a40-f693-4db5-8a59-25adfbc8d377",
+      "id": "eb418283-46e8-45f5-ef49-a0fae1549ba6",
       "name": "Load Verdict",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1814,7 +1814,7 @@
       }
     },
     {
-      "id": "6ba0a90e-7c6a-4b59-99f5-5d26a02285ad",
+      "id": "c0756ad3-313f-67e3-f2ae-b5bfcaa1beca",
       "name": "Read Verdict Aloud",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -1877,7 +1877,7 @@
       }
     },
     {
-      "id": "4146542e-594a-4925-9a86-bc55831ca154",
+      "id": "451a6641-bfff-25ef-5bb2-2263b0c8ecfb",
       "name": "Examiner Turn",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
@@ -1888,7 +1888,7 @@
       "parameters": {}
     },
     {
-      "id": "f7e0e046-77ed-434d-8636-0133589543a2",
+      "id": "a6dc8cfd-ad5d-df79-ede7-98b29b2387e8",
       "name": "Examiner",
       "type": "CUSTOM.claudeCode",
       "typeVersion": 1,
@@ -1922,7 +1922,7 @@
       }
     },
     {
-      "id": "935d58f5-823a-4bbb-b166-b3f993c04749",
+      "id": "3b9dc069-be4d-6be2-da52-454d4420bf6c",
       "name": "Parse Examiner Reply",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1935,7 +1935,7 @@
       }
     },
     {
-      "id": "001d37b9-0e83-4706-af2e-20a4bdf7452b",
+      "id": "fbf17702-218a-8706-da95-6301ca3eafa1",
       "name": "Save Session",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -2061,7 +2061,7 @@
       }
     },
     {
-      "id": "66487e7c-8e98-43e9-8adf-e9221406aa7a",
+      "id": "3040f272-f7f6-5703-ccad-6fa3c42517db",
       "name": "Voice Reply?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2079,7 +2079,7 @@
           },
           "conditions": [
             {
-              "id": "9ebc495f-ef2b-4e58-8173-53cf2c7c4747",
+              "id": "cfe0f34f-db0b-17d1-bb2f-de58840a828f",
               "leftValue": "={{ $('Parse Examiner Reply').first().json.wasVoice && $('Config').first().json.VOICE_REPLIES }}",
               "rightValue": "",
               "operator": {
@@ -2096,7 +2096,7 @@
       }
     },
     {
-      "id": "990a5f5d-86ed-4fa7-8392-91ea24e3d7cd",
+      "id": "fbc86655-03fc-3da9-15ef-6fb859b9c5fb",
       "name": "Speak Reply",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -2159,7 +2159,7 @@
       }
     },
     {
-      "id": "fa2a9966-fc34-4e06-9f1c-6be286cb4ed6",
+      "id": "3ea40b62-1a16-0c60-a0c4-6a9d525e1b5d",
       "name": "Finished?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2177,7 +2177,7 @@
           },
           "conditions": [
             {
-              "id": "3fc159c0-4eab-4a2b-b78e-8f2166808740",
+              "id": "64a653f0-97d1-0b79-66d9-853f313adfa6",
               "leftValue": "={{ $('Parse Examiner Reply').first().json.finished }}",
               "rightValue": "",
               "operator": {
@@ -2194,7 +2194,7 @@
       }
     },
     {
-      "id": "34f51a3e-eec0-4079-b7c5-0b4fd32643c6",
+      "id": "5765cb18-ea21-9f79-88a3-3bf1720f12eb",
       "name": "Load Pending",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -2222,7 +2222,7 @@
       }
     },
     {
-      "id": "36680037-7c1b-4d97-9422-b6edc5ccda31",
+      "id": "5ef95950-1d7e-657e-8414-f866eae7f6db",
       "name": "Take Pending",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2235,7 +2235,7 @@
       }
     },
     {
-      "id": "68bf20e4-7b77-4985-b295-b1a85a1dc644",
+      "id": "db1d2ea0-2606-454e-4a7c-bb9f50f85c46",
       "name": "Clear Pending",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -2283,7 +2283,7 @@
       }
     },
     {
-      "id": "001cb244-4091-4439-9765-13eae9587fa0",
+      "id": "108be14f-7592-e2b4-5c03-93a78775373f",
       "name": "Replay Update",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -2298,7 +2298,7 @@
       }
     },
     {
-      "id": "b28cdfee-dacb-4340-b6ca-9c89d30fa9e3",
+      "id": "d7789bbf-f989-8ced-0f17-8276ff8117bc",
       "name": "Replay Messages",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -2318,7 +2318,7 @@
       }
     },
     {
-      "id": "9ab875d5-d19f-4d13-81f8-49388941d36f",
+      "id": "d89fca11-15e8-8924-87c9-f3941a533718",
       "name": "Build Grading Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2331,7 +2331,7 @@
       }
     },
     {
-      "id": "af3638cd-0ac1-4df9-9328-35d1fe7d3226",
+      "id": "8f1eec82-5440-4d1e-7be7-0cc1f885104e",
       "name": "Committee",
       "type": "CUSTOM.claudeCode",
       "typeVersion": 1,
@@ -2358,7 +2358,7 @@
       }
     },
     {
-      "id": "0af874f1-9c4d-4d5a-86c4-f96622c83bce",
+      "id": "531c95d3-0dcc-373e-ba49-47b12f7488c8",
       "name": "Format Verdict",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2371,7 +2371,7 @@
       }
     },
     {
-      "id": "65c8dc22-f82b-40d1-b640-7220a310b5cf",
+      "id": "ea3f6875-c18e-fa13-c397-ecf14d73163c",
       "name": "Send Verdict",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -2436,7 +2436,7 @@
       }
     },
     {
-      "id": "38e13fc6-a450-42d6-92c7-cad3deaa94f9",
+      "id": "790144b4-cecb-ec93-a05d-b0681c7c57a9",
       "name": "Save Verdict",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -2495,7 +2495,7 @@
       }
     },
     {
-      "id": "e92c6e11-f627-4f7a-9d93-e9e55bc10c48",
+      "id": "caf80105-0505-b730-7633-d8b617588f03",
       "name": "Build Exam Log",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2508,7 +2508,7 @@
       }
     },
     {
-      "id": "17517481-bed1-4ff6-b72a-a8e5f2e47680",
+      "id": "1914d857-28f7-4246-8961-b8a1f5ded2d0",
       "name": "Save Exam",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -2636,7 +2636,7 @@
       }
     },
     {
-      "id": "0d370bd1-82de-4f08-8e91-a7081c359fa3",
+      "id": "a7580a25-4504-46ae-c290-03c388bbdd2a",
       "name": "Write Log?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2654,7 +2654,7 @@
           },
           "conditions": [
             {
-              "id": "9f150818-eaa5-48b8-a180-42a40d9d5beb",
+              "id": "310aed6d-c9b8-9f01-194f-1c45615ccbbc",
               "leftValue": "={{ $('Config').first().json.EXAM_LOG_FOLDER }}",
               "rightValue": "",
               "operator": {
@@ -2671,7 +2671,7 @@
       }
     },
     {
-      "id": "331a50f1-580a-48c2-938f-0d3d5cbc6f5e",
+      "id": "636a0be7-7e80-b150-d3a2-101f7f86ba36",
       "name": "Notes: Write Log",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -2778,7 +2778,7 @@
       }
     },
     {
-      "id": "a0500ec8-db52-4e36-a5ec-263243b744c6",
+      "id": "5a280ce0-32e4-f620-a3d9-e21d4cfafd80",
       "name": "Note 70",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -2794,7 +2794,7 @@
       }
     },
     {
-      "id": "1d465e48-2a52-4ad8-a7c1-e922001ff1d3",
+      "id": "4d61ce6a-206d-ede2-77dc-60eb99b8b0e2",
       "name": "Note 71",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -2810,7 +2810,7 @@
       }
     },
     {
-      "id": "0a4a52d9-e982-4240-91b2-f943bf44a0b5",
+      "id": "c6d80ed5-275e-ff52-3fa7-43af2561c7fd",
       "name": "Note 72",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -2826,7 +2826,7 @@
       }
     },
     {
-      "id": "ae18aeaf-00ad-4831-ba30-8a9eca9be65d",
+      "id": "b17a6d97-2a70-255b-a835-58950626f343",
       "name": "Note 73",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -2842,7 +2842,7 @@
       }
     },
     {
-      "id": "76e6d5d0-3099-4644-a4bf-a7db6040dad7",
+      "id": "7c30a1ee-4df7-b24c-bc2c-9e6012f030e3",
       "name": "Note 74",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -2858,7 +2858,7 @@
       }
     },
     {
-      "id": "befefacd-d701-4af4-8f89-4de17896a714",
+      "id": "13263778-5bbf-d04d-5c07-919b86bdf226",
       "name": "Note 75",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -2874,7 +2874,7 @@
       }
     },
     {
-      "id": "956e33cf-0ad4-473e-b319-9b7b987640e4",
+      "id": "a39bbfac-2c01-714c-e4ea-64da88fe23a7",
       "name": "Note 76",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -2890,7 +2890,7 @@
       }
     },
     {
-      "id": "ed005c55-21c6-4f92-acf6-f0a585f5c6a6",
+      "id": "c699bafb-9530-413b-e33b-2e820b383759",
       "name": "Note 77",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
