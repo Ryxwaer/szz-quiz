@@ -148,7 +148,6 @@ return [
       subject: chosen.subject,
       name: chosen.name,
       wording: chosen.wording,
-      questions: chosen.questions,
       noteRef: chosen.note?.ref ?? null,
       history: (history.get(chosen.qid) ?? []).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),
     },

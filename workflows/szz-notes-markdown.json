@@ -66,6 +66,12 @@
               "name": "EXAM_LOG_FOLDER",
               "type": "string",
               "value": "SZZ/Exams/Logs"
+            },
+            {
+              "id": "9eb9fcb8-b8a3-2d2a-a6be-24ca42dce43b",
+              "name": "QUESTIONS_FOLDER",
+              "type": "string",
+              "value": "SZZ/Exams/Questions"
             }
           ]
         },
@@ -204,6 +210,30 @@
               },
               "renameOutput": true,
               "outputKey": "save_exam"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "310aed6d-c9b8-9f01-194f-1c45615ccbbc",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "questions",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "questions"
             }
           ]
         },
@@ -276,8 +306,21 @@
       }
     },
     {
-      "id": "723e28f0-7cb7-8427-ed15-e4191d4c30b6",
-      "name": "Note 8",
+      "id": "8ffc2ca6-cec1-1a90-1f8e-d43432d2fe1c",
+      "name": "Read Question Banks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// Reads the question banks: one note per topic in QUESTIONS_FOLDER (frontmatter type:\n// szz-questions, qid, and a \"questions\" list). One item per question: qid, question.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { NOTES_ROOT, QUESTIONS_FOLDER } = $input.first().json; // Settings\nconst dir = path.join(NOTES_ROOT, QUESTIONS_FOLDER || '');\nif (!QUESTIONS_FOLDER || !fs.existsSync(dir)) return [];\n\n// Frontmatter with \"key: value\" lines and \"  - item\" lists.\nfunction frontmatter(text) {\n  const block = text.match(/^---\\n([\\s\\S]*?)\\n---/);\n  if (!block) return {};\n  const fields = {};\n  let list = null;\n  for (const line of block[1].split('\\n')) {\n    const item = line.match(/^\\s+-\\s+(.*)$/);\n    if (item && list) {\n      list.push(unquote(item[1]));\n      continue;\n    }\n    const pair = line.match(/^([A-Za-z0-9_]+):\\s*(.*)$/);\n    if (!pair) continue;\n    if (pair[2] === '') fields[pair[1]] = list = [];\n    else {\n      fields[pair[1]] = unquote(pair[2]);\n      list = null;\n    }\n  }\n  return fields;\n}\n\nfunction unquote(value) {\n  const v = value.trim();\n  if (v.startsWith('\"') && v.endsWith('\"')) {\n    try {\n      return JSON.parse(v);\n    } catch {\n      return v.slice(1, -1);\n    }\n  }\n  return v;\n}\n\nreturn fs\n  .readdirSync(dir)\n  .filter((name) => name.endsWith('.md'))\n  .map((name) => frontmatter(fs.readFileSync(path.join(dir, name), 'utf8')))\n  .filter((bank) => bank.type === 'szz-questions' && /^\\d+$/.test(String(bank.qid)) && Array.isArray(bank.questions))\n  .flatMap((bank) => bank.questions.filter(Boolean).map((question) => ({ json: { qid: String(Number(bank.qid)), question } })));\n"
+      }
+    },
+    {
+      "id": "d6a221e8-fe56-fde7-9110-50ad51ab1350",
+      "name": "Note 9",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -285,7 +328,7 @@
         -560
       ],
       "parameters": {
-        "content": "## Notes adapter: Markdown folder\nPick it in **SZZ Notes** → Notes Adapter. Mount your vault into the container (`-v /path/to/vault:/notes`).\n\n### Settings\n- **NOTES_ROOT**: Your notes folder (Obsidian vault) inside the container\n- **TOPICS_FOLDER**: Folder in NOTES_ROOT with the topic notes (frontmatter `qid: <n>`, `status: ready`)\n- **COMMITTEE_FILE**: komise-all.csv in NOTES_ROOT; empty = topics are picked without committee frequency\n- **EXAM_LOG_FOLDER**: Where exams are saved as notes (and read back for topic picking); empty = not saved",
+        "content": "## Notes adapter: Markdown folder\nPick it in **SZZ Notes** → Notes Adapter. Mount your vault into the container (`-v /path/to/vault:/notes`).\n\n### Settings\n- **NOTES_ROOT**: Your notes folder (Obsidian vault) inside the container\n- **TOPICS_FOLDER**: Folder in NOTES_ROOT with the topic notes (frontmatter `qid: <n>`, `status: ready`)\n- **COMMITTEE_FILE**: komise-all.csv in NOTES_ROOT; empty = topics are picked without committee frequency\n- **EXAM_LOG_FOLDER**: Where exams are saved as notes (and read back for topic picking); empty = not saved\n- **QUESTIONS_FOLDER**: Question banks: a note per topic (frontmatter `type: szz-questions`, `qid`, `questions:` list) the examiner asks from",
         "width": 700,
         "height": 360,
         "color": 4
@@ -348,6 +391,13 @@
         [
           {
             "node": "Save Exam Note",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Question Banks",
             "type": "main",
             "index": 0
           }

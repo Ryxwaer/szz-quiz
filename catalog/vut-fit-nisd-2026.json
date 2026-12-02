@@ -9,782 +9,373 @@
       "qid": "1",
       "subject": "AVS",
       "name": "Architektura superskalárních procesorů",
-      "wording": "Architektura superskalárních procesorů, zpracování instrukcí mimo pořadí, řešení datových a řídících konfliktů, predikce skoků.",
-      "questions": [
-        "Čím se liší superskalární procesor od skalárního a subskalárního? Popište frontend a backend a fáze zpracování instrukce [IF, ID, EX, MA, WB].",
-        "Jaké konflikty vznikají při zpracování instrukcí mimo pořadí — pravé a nepravé [RAW, WAR, WAW]? Ukažte je na příkladu sekvence instrukcí.",
-        "Jak řeší konflikty scoreboarding a jak Tomasulův algoritmus [rezervační stanice, přejmenování registrů, validity bity]? V čem je Tomasulo výhodnější?",
-        "K čemu slouží reorder buffer [ROB] a kdy se zapisují výsledky instrukcí?",
-        "Jak se řeší řídicí konflikty a predikce skoků — jednotky B1 a B2, a co se stane při špatné predikci?"
-      ]
+      "wording": "Architektura superskalárních procesorů, zpracování instrukcí mimo pořadí, řešení datových a řídících konfliktů, predikce skoků."
     },
     {
       "qid": "2",
       "subject": "AVS",
       "name": "Paměťová konzistence",
-      "wording": "Paměťová konzistence a předbíhání operací čtení a zápisu, podpora virtuálního adresového prostoru.",
-      "questions": [
-        "Co je paměťová konzistence a proč ji musíme řešit? Jaké mechanismy ji zajišťují [paměťové bariéry]?",
-        "K čemu slouží load/store buffery a jak funguje předbíhání operací čtení a zápisu? Ukažte na příkladu bypass a forwarding.",
-        "K čemu slouží virtuální adresový prostor a jak probíhá překlad virtuální adresy na fyzickou [tabulka stránek, MMU, TLB]?",
-        "Co se stane při výpadku stránky? Jak vypadá virtuální a fyzická adresa a proč mají stejný offset?"
-      ]
+      "wording": "Paměťová konzistence a předbíhání operací čtení a zápisu, podpora virtuálního adresového prostoru."
     },
     {
       "qid": "3",
       "subject": "AVS",
       "name": "Datový paralelismus SIMD a SIMT",
-      "wording": "Datový paralelismus SIMD a SIMT, jejich HW implementace a SW podpora na CPU a GPU.",
-      "questions": [
-        "Co znamená SIMD a jaká je jeho hardwarová podpora na CPU [vektorové registry a jednotky, AVX-512 — co znamená těch 512]?",
-        "Jaké podmínky musí splňovat smyčka a data, aby šla vektorizovat [nezávislé iterace, bez větvení a volání funkcí, pointer aliasing, zarovnání dat, jednotkový rozestup — struktura polí vs. pole struktur]?",
-        "Jaká je softwarová podpora vektorizace — automatická vektorizace kompilátorem, #pragma omp simd, #pragma omp declare simd, intrinsics?",
-        "Porovnejte SIMD a SIMT — jak funguje SIMT zpracování na GPU [vlákna, warpy]?",
-        "Kam patří SIMD ve Flynnově taxonomii a jaké jsou její další třídy [SISD, MISD, MIMD]?"
-      ]
+      "wording": "Datový paralelismus SIMD a SIMT, jejich HW implementace a SW podpora na CPU a GPU."
     },
     {
       "qid": "4",
       "subject": "AVS",
       "name": "UMA, NUMA a koherence cache",
-      "wording": "Architektury se sdílenou pamětí UMA a NUMA, zajištění lokality dat, protokoly koherence pamětí cache.",
-      "questions": [
-        "Jaký je rozdíl mezi architekturami UMA a NUMA a v jakých systémech se vyskytují?",
-        "Co je koherence pamětí cache a proč ji musíme řešit?",
-        "Popište protokol MSI — jednotlivé stavy a přechody mezi nimi [např. na tabulce se 3 procesory].",
-        "Jaká rozšíření protokolu MSI znáte [MESI, MOSI, MOESI] a co přidávají?",
-        "Jaké jsou dvě základní techniky zajištění koherence — naslouchání na sběrnici [snooping] a adresářové protokoly?",
-        "Co je falešné sdílení [false sharing] a jak se zajišťuje lokalita dat na NUMA [first touch]?"
-      ]
+      "wording": "Architektury se sdílenou pamětí UMA a NUMA, zajištění lokality dat, protokoly koherence pamětí cache."
     },
     {
       "qid": "5",
       "subject": "AVS",
       "name": "Paralelní zpracování v OpenMP",
-      "wording": "Paralelní zpracování v OpenMP: Smyčky, sekce, tasky a synchronizační prostředky.",
-      "questions": [
-        "Co je OpenMP, s jakým modelem paměti pracuje a co je vlákno?",
-        "Jak paralelizujete smyčku v OpenMP? Napište přesně pragmu, omezte počet vláken [num_threads] a ukažte, jak vlákno zjistí své id [omp_get_thread_num]. Jaké podmínky musí smyčka splňovat?",
-        "Jak se plánují iterace smyčky mezi vlákna — static, dynamic, guided — a jaká je u nich režie?",
-        "Co jsou sekce a tasky, jaký je mezi nimi rozdíl a k jakým úlohám se tasky hodí [rekurzivní výpočty]? Jak se zapisují závislosti mezi tasky [depend]?",
-        "Jaké jsou módy sdílení proměnných v OpenMP [shared, private, firstprivate, lastprivate]?",
-        "Jak funguje redukce v OpenMP a jak se zapisuje [klauzule reduction s operátorem a proměnnou]?"
-      ]
+      "wording": "Paralelní zpracování v OpenMP: Smyčky, sekce, tasky a synchronizační prostředky."
     },
     {
       "qid": "6",
       "subject": "FLP",
       "name": "Lambda kalkul",
-      "wording": "Lambda kalkul (definice všech pojmů, operací...).",
-      "questions": [
-        "Co je to lambda kalkul a jak formálně definujete lambda výraz [proměnná, abstrakce, aplikace]?",
-        "Co jsou volné a vázané proměnné? Vysvětlete substituci a kdy je platná.",
-        "Vysvětlete alfa konverzi, beta redukci a eta redukci. Kdy je nutné provést alfa konverzi a proč?",
-        "Jaký je rozdíl mezi rovností a identitou lambda výrazů?",
-        "S čím je lambda kalkul výpočetně ekvivalentní?"
-      ]
+      "wording": "Lambda kalkul (definice všech pojmů, operací...)."
     },
     {
       "qid": "7",
       "subject": "FLP",
       "name": "Práce v lambda kalkulu",
-      "wording": "Práce v lambda kalkulu (demonstrace reprezentace čísel a pravdivostních hodnot a operací nad nimi).",
-      "questions": [
-        "Definujte Churchova čísla a ukažte, jak nad nimi funguje operace succ.",
-        "Jak v lambda kalkulu reprezentujete pravdivostní hodnoty a logické operace?",
-        "Jak v lambda kalkulu zakódujete podmíněný výraz?"
-      ]
+      "wording": "Práce v lambda kalkulu (demonstrace reprezentace čísel a pravdivostních hodnot a operací nad nimi)."
     },
     {
       "qid": "8",
       "subject": "FLP",
       "name": "Haskell - lazy evaluation",
-      "wording": "Haskell - lazy evaluation (typy v jazyce včetně akcí, uživatelské typy, význam typových tříd, demonstrace lazy evaluation).",
-      "questions": [
-        "Co je lazy evaluation a jaký má v Haskellu význam? Demonstrujte na jednoduchém příkladu [např. take 5 [0..] nebo nekonečný seznam Fibonacciho čísel].",
-        "Jak se v Haskellu definují uživatelské datové typy? Nadefinujte rekurzivní typ [seznam nebo strom] a upravte ho na generický [parametrizovaný].",
-        "Co jsou typové třídy a jakou vlastnost zajišťují [polymorfismus, přetěžování operátorů]?",
-        "Napište typovou signaturu funkce map a vysvětlete, co jsou typové proměnné.",
-        "Jak v Haskellu fungují IO akce [např. čtení souboru] a jaký na ně má vliv lazy evaluation? Co se stane, když soubor zavřete dřív, než se jeho obsah skutečně zpracuje?"
-      ]
+      "wording": "Haskell - lazy evaluation (typy v jazyce včetně akcí, uživatelské typy, význam typových tříd, demonstrace lazy evaluation)."
     },
     {
       "qid": "9",
       "subject": "FLP",
       "name": "Prolog - způsob vyhodnocení",
-      "wording": "Prolog - způsob vyhodnocení (základní princip, unifikace, chování vestavěných predikátů, operátor řezu - vhodné a nevhodné užití).",
-      "questions": [
-        "Co je Prolog za jazyk a z čeho se skládá program [fakta, pravidla, dotazy]? Co jsou Hornovy klauzule?",
-        "Vysvětlete unifikaci a ukažte ji na konkrétním příkladu.",
-        "Jak probíhá vyhodnocení dotazu v Prologu — SLD rezoluce, prohledávání do hloubky a backtracking? Proč se prohledává do hloubky, a ne do šířky?",
-        "Napište predikát [např. faktoriál nebo member] a vysvětlete na něm způsob vyhodnocování. Jak by member fungoval bez operátoru řezu?",
-        "K čemu slouží operátor řezu, kdy je jeho užití vhodné a nevhodné? Jaký je rozdíl mezi červeným a zeleným řezem?",
-        "Jak byste zapsali predikát not pomocí operátoru řezu, kdyby nebyl vestavěný?"
-      ]
+      "wording": "Prolog - způsob vyhodnocení (základní princip, unifikace, chování vestavěných predikátů, operátor řezu - vhodné a nevhodné užití)."
     },
     {
       "qid": "10",
       "subject": "FLP",
       "name": "Prolog - změna DB za běhu",
-      "wording": "Prolog - změna DB/programu za běhu (demonstrace na prohledávání stavového prostoru, práce se seznamy).",
-      "questions": [
-        "Jak lze v Prologu měnit program/databázi za běhu? Vysvětlete rozdíly mezi assert, asserta, assertz a retract a k čemu slouží direktiva dynamic.",
-        "Napište predikát pro prohledávání stavového prostoru [průchod orientovaným grafem z bodu A do B], který si navštívené stavy ukládá do databáze a vrací nalezenou cestu.",
-        "Porovnejte prohledávání stavového prostoru pomocí databáze a pomocí seznamů.",
-        "Napište predikát member pro práci se seznamy."
-      ]
+      "wording": "Prolog - změna DB/programu za běhu (demonstrace na prohledávání stavového prostoru, práce se seznamy)."
     },
     {
       "qid": "11",
       "subject": "PRL",
       "name": "Paralelní algoritmy řazení a vyhledávání",
-      "wording": "Distribuované a paralelní algoritmy - algoritmy řazení, select, algoritmy vyhledávání.",
-      "questions": [
-        "Jaké charakteristiky sledujeme u paralelních algoritmů [časová složitost, počet procesorů, cena, efektivita, zrychlení]? Jak se počítá cena řešení a kdy je paralelní algoritmus optimální?",
-        "Popište Enumeration sort – princip, časovou složitost a cenu řešení.",
-        "Uveďte a popište nějaký optimální paralelní řadicí algoritmus, např. pipeline merge sort.",
-        "Proč nemůže být efektivita paralelního řešení větší než 1?",
-        "Popište odd-even transposition sort, jeho kroky a třídu složitosti – je optimální?",
-        "Jak funguje paralelní vyhledávání v seřazené a neseřazené posloupnosti a jaká je jeho složitost? Jak se distribuuje hledaná hodnota v modelu EREW?"
-      ]
+      "wording": "Distribuované a paralelní algoritmy - algoritmy řazení, select, algoritmy vyhledávání."
     },
     {
       "qid": "12",
       "subject": "PRL",
       "name": "Model PRAM a suma prefixů",
-      "wording": "Model PRAM, suma prefixů a její aplikace.",
-      "questions": [
-        "Co je model PRAM? Popište režimy přístupu do sdílené paměti [EREW, CREW, ERCW, CRCW] a způsoby řešení konfliktů při zápisu [common, arbitrary, priority].",
-        "Definujte sumu prefixů – jaký je její vstup [binární asociativní operátor a posloupnost] a výstup? Ukažte na příkladu.",
-        "Jak se suma prefixů počítá paralelně na stromě [up-sweep a down-sweep, scan/reduce/prescan] a jaká je časová složitost oproti sekvenční variantě?",
-        "Proč lze sumu prefixů počítat na stromě paralelně? Musí být operátor asociativní – a musí být i komutativní?",
-        "Jaké jsou aplikace sumy prefixů [packing problem, radix sort, použití v quicksortu]?"
-      ]
+      "wording": "Model PRAM, suma prefixů a její aplikace."
     },
     {
       "qid": "13",
       "subject": "PRL",
       "name": "Paralelní algoritmy nad seznamy, stromy a grafy",
-      "wording": "Distribuované a paralelní algoritmy - algoritmy nad seznamy, stromy a grafy.",
-      "questions": [
-        "Vysvětlete algoritmus list ranking a jeho vylepšenou variantu [list ranking revisited] – v čem spočívá problém chybějícího globálního pohledu?",
-        "Popište základy Eulerovy cesty [Euler tour] nad stromy a k čemu se používá.",
-        "Odvoďte, proč mají paralelní algoritmy nad seznamy logaritmickou časovou složitost [exponenciální prodlužování délky kroku – pointer jumping].",
-        "Popište paralelní grafové algoritmy – např. Kruskalův algoritmus pro minimální kostru."
-      ]
+      "wording": "Distribuované a paralelní algoritmy - algoritmy nad seznamy, stromy a grafy."
     },
     {
       "qid": "14",
       "subject": "PRL",
       "name": "Interakce mezi procesy a paralelismus",
-      "wording": "Interakce mezi procesy a typické problémy paralelismu (synchronizační a komunikační mechanismy).",
-      "questions": [
-        "K čemu slouží synchronizace procesů a co je kritická sekce? Jaké typické problémy paralelismu znáte [deadlock, starvation, livelock]?",
-        "Vysvětlete semafor – jak je implementovaný [čítač a fronta čekajících procesů ve sdílené paměti] a jak fungují jeho operace down/up?",
-        "Jaká je hardwarová podpora synchronizace procesů – atomické instrukce Test&Set a Swap?",
-        "Co je deadlock, jaké jsou nutné podmínky jeho vzniku a jak ho lze detekovat a předcházet mu?",
-        "Popište problém producent–konzument a jeho řešení pomocí semaforů. Co jsou monitory?"
-      ]
+      "wording": "Interakce mezi procesy a typické problémy paralelismu (synchronizační a komunikační mechanismy)."
     },
     {
       "qid": "15",
       "subject": "PRL",
       "name": "Distribuovaný konsensus a MPI",
-      "wording": "Distribuovaný konsensus, broadcast, vzájemné vyloučení. Knihovna MPI.",
-      "questions": [
-        "Vysvětlete vlastnosti distribuovaného broadcastu Validity a Agreement a rozdíl mezi best-effort a spolehlivým [reliable] vysíláním.",
-        "Jaké druhy uspořádání zpráv existují u skupinové komunikace – FIFO, kauzální [relace happened-before] a totální uspořádání?",
-        "Popište Lamportův algoritmus logických hodin a jeho použití pro vzájemné vyloučení v distribuovaných systémech.",
-        "Vysvětlete základní pojmy MPI: co je rank, komunikátor, skupina a kontext? K čemu slouží MPI_Init a jak proces zjistí svůj rank?",
-        "Jaké kolektivní komunikace v MPI znáte [broadcast, scatter, gather, reduce] a jak se liší od párové komunikace send/recv?"
-      ]
+      "wording": "Distribuovaný konsensus, broadcast, vzájemné vyloučení. Knihovna MPI."
     },
     {
       "qid": "16",
       "subject": "SUI",
       "name": "Generalizace strojového učení",
-      "wording": "Problém generalizace strojového učení a přístup k jeho řešení (trénovací, validační a testovací sada, regularizace, předtrénování, multi-task learning, augmentace dat, dropout, ...).",
-      "questions": [
-        "Co je to generalizace modelu strojového učení a jak poznáte, že je model přetrénovaný [overfitting] nebo podtrénovaný [underfitting]?",
-        "K čemu slouží rozdělení dat na trénovací, validační a testovací sadu? Proč potřebujeme validační i testovací sadu, když fungují podobně?",
-        "Vysvětlete L1 a L2 regularizaci – jaký člen se přičítá k loss funkci [suma absolutních hodnot vah vs. suma vah na druhou] a co je cílem regularizace?",
-        "Jak funguje dropout vrstva na úrovni neuronů a proč pomáhá proti přeučení?",
-        "Jakými způsoby lze augmentovat trénovací data? Uveďte i augmentaci specifickou pro sekvence nebo audio.",
-        "Vysvětlete multi-task learning a uveďte příklad jeho použití."
-      ]
+      "wording": "Problém generalizace strojového učení a přístup k jeho řešení (trénovací, validační a testovací sada, regularizace, předtrénování, multi-task learning, augmentace dat, dropout, ...)."
     },
     {
       "qid": "17",
       "subject": "SUI",
       "name": "Generativní a diskriminativní klasifikace",
-      "wording": "Generativní modely a diskriminativní přístup ke klasifikaci (gaussovský klasifikátor, logistická regrese, ...).",
-      "questions": [
-        "Jaký je rozdíl mezi generativním a diskriminativním přístupem ke klasifikaci?",
-        "Vysvětlete základní princip GMM [Gaussian Mixture Model] a způsob jeho trénování.",
-        "Vysvětlete logistickou regresi jako diskriminativní klasifikátor.",
-        "Popište naivní Bayesův klasifikátor. Napište vzorec podmíněné pravděpodobnosti a vysvětlete, co v něm reprezentují jednotlivé proměnné z pohledu klasifikace.",
-        "Co je klasifikace a predikce a jak vyhodnocujeme klasifikátor [chybová matice, cross-validace]?"
-      ]
+      "wording": "Generativní modely a diskriminativní přístup ke klasifikaci (gaussovský klasifikátor, logistická regrese, ...)."
     },
     {
       "qid": "18",
       "subject": "SUI",
       "name": "Neuronové sítě a jejich trénování",
-      "wording": "Neuronové sítě a jejich trénování (metoda gradientního sestupu, účelová (loss) funkce, výpočetní graf, aktivační funkce, zápis pomocí maticového násobení, ...).",
-      "questions": [
-        "Nakreslete perceptron a zapište výpočet vrstvy neuronové sítě pomocí maticového násobení [W·x + b, nezapomeňte na bias].",
-        "Jaké znáte aktivační funkce? Nakreslete graf ReLU nebo sigmoidu a vysvětlete, jak jejich derivace souvisí s problémem mizejícího gradientu.",
-        "K čemu slouží loss funkce? Uveďte příklady [MSE, cross-entropy] a kdy se která používá [regrese vs. klasifikace].",
-        "Popište jeden krok gradientního sestupu – vzorec pro aktualizaci vah a roli learning rate.",
-        "Jak probíhá trénování neuronové sítě – dopředný a zpětný průchod, backpropagation a výpočetní graf?",
-        "Jaký je rozdíl mezi gradient descent, stochastic gradient descent a minibatch gradient descent?"
-      ]
+      "wording": "Neuronové sítě a jejich trénování (metoda gradientního sestupu, účelová (loss) funkce, výpočetní graf, aktivační funkce, zápis pomocí maticového násobení, ...)."
     },
     {
       "qid": "19",
       "subject": "SUI",
       "name": "Neuronové sítě pro strukturovaná data",
-      "wording": "Neuronové sítě pro strukturovaná data (konvoluční a rekurentní sítě, motivace, základní vlastnosti, použití).",
-      "questions": [
-        "Jak fungují konvoluční vrstvy v CNN? Co je konvoluční jádro [filtr], jak se konvoluce vypočítá a co je jejím výsledkem?",
-        "Nakreslete a popište architekturu konvoluční neuronové sítě – konvoluční vrstvy, pooling vrstvy a plně propojené vrstvy, včetně dimenzionality dat a jader.",
-        "Jak principiálně fungují rekurentní sítě, na jaká data se používají a proč vanilla RNN trpí problémem mizejícího gradientu?",
-        "Jak fungují LSTM a GRU – jaká hradla obsahují a k čemu slouží?",
-        "Jaký je rozdíl mezi rekurentními sítěmi a transformery?",
-        "Co jsou strukturovaná data? Uveďte příklady a vhodné typy neuronových sítí pro jejich zpracování."
-      ]
+      "wording": "Neuronové sítě pro strukturovaná data (konvoluční a rekurentní sítě, motivace, základní vlastnosti, použití)."
     },
     {
       "qid": "20",
       "subject": "SUI",
       "name": "Prohledávání stavového prostoru",
-      "wording": "Prohledávání stavového prostoru (informované a neinformované metody, lokální prohledávání, prohledávání v nejistém prostředí, hraní sekvenčních her, CSP úlohy).",
-      "questions": [
-        "Definujte stavový prostor a vysvětlete rozdíl mezi informovanými a neinformovanými metodami prohledávání.",
-        "Popište BFS a DFS – jak se liší [fronta FIFO vs. zásobník LIFO], jaká je jejich časová a prostorová složitost a zda jsou úplné a optimální.",
-        "Vysvětlete algoritmus A* [f(x) = g(x) + h(x)]. Jaké vlastnosti musí splňovat heuristika [přípustnost/spodní odhad] a jakou heuristiku byste použili v praxi [např. vzdušná čára v navigaci]?",
-        "Co jsou CSP úlohy a jak fungují metody jejich řešení [forward checking, min-conflicts]?",
-        "Vysvětlete hraní sekvenčních her: algoritmus minimax a alfa-beta prořezávání – jaká podmínka musí platit, aby se pokračovalo v prohledávání?",
-        "Popište lokální prohledávání a jeho algoritmy [hill climbing, simulované žíhání]."
-      ]
+      "wording": "Prohledávání stavového prostoru (informované a neinformované metody, lokální prohledávání, prohledávání v nejistém prostředí, hraní sekvenčních her, CSP úlohy)."
     },
     {
       "qid": "21",
       "subject": "TIN",
       "name": "Klasifikace formálních jazyků",
-      "wording": "Klasifikace formálních jazyků (Chomského hierarchie), vlastnosti formálních jazyků a jejich rozhodnutelnost.",
-      "questions": [
-        "Nakreslete a popište Chomského hierarchii: jednotlivé třídy jazyků, tvar pravidel gramatik pro každou třídu a čím jsou jednotlivé třídy přijímány [KA, ZA, LOA, TS].",
-        "Co formálně znamená, že je třída jazyků uzavřená vůči nějaké operaci? Vysvětlete např. na sjednocení, včetně kvantifikátorů [pro každé dva jazyky z dané třídy…].",
-        "Na které operace [sjednocení, průnik, doplněk] jsou uzavřeny regulární jazyky a na které bezkontextové jazyky? Jak byste uzavřenost, resp. neuzavřenost dokázali?",
-        "Na kterou operaci nejsou rekurzivně vyčíslitelné jazyky uzavřeny a jak tato neuzavřenost souvisí s nerozhodnutelností [problém zastavení a co-HP]?",
-        "Jak je to s rozhodnutelností problémů pro jednotlivé třídy jazyků? Je problém náležitosti [membership] a problém prázdnosti rozhodnutelný např. pro regulární jazyky a jak byste to ukázali?",
-        "Existuje jazyk, který neleží ve třídě rekurzivně vyčíslitelných jazyků? Uveďte příklad. Uveďte také příklad jazyka, který je bezkontextový, ale není regulární."
-      ]
+      "wording": "Klasifikace formálních jazyků (Chomského hierarchie), vlastnosti formálních jazyků a jejich rozhodnutelnost."
     },
     {
       "qid": "22",
       "subject": "TIN",
       "name": "Konečné automaty",
-      "wording": "Konečné automaty (jazyky přijímané KA, varianty KA, Myhill-Nerodova věta, regulární výrazy).",
-      "questions": [
-        "Definujte formálně konečný automat jako pětici a popište jeho přechodovou funkci. Jak se liší přechodová funkce DKA, NKA a RKA [s ε-přechody]?",
-        "Sestrojte DKA nad abecedou alfanumerických znaků, který přijímá řetězce obsahující alespoň jedno písmeno [varianta: řetězce končící písmenem].",
-        "Vysvětlete determinizaci NKA na DKA: jak vznikají nové stavy a kolik stavů může mít výsledný DKA v nejhorším případě? Popište i princip minimalizace KA pomocí relace nerozlišitelnosti stavů.",
-        "Co říká Myhillova–Nerodova věta [tři ekvivalentní tvrzení] a jaká je její souvislost s minimálním DKA?",
-        "Definujte regulární množiny a regulární výrazy. Jakým dalším formálním prostředkům pro popis regulárních jazyků jsou ekvivalentní?",
-        "Je jazyk {a^n b^n | n ≥ 0} regulární? Jak byste dokázali, že není [pumping lemma pro regulární jazyky]?"
-      ]
+      "wording": "Konečné automaty (jazyky přijímané KA, varianty KA, Myhill-Nerodova věta, regulární výrazy)."
     },
     {
       "qid": "23",
       "subject": "TIN",
       "name": "Zásobníkové automaty",
-      "wording": "Zásobníkové automaty (jazyky přijímané ZA, varianty ZA).",
-      "questions": [
-        "Definujte formálně zásobníkový automat jako sedmici, včetně přechodové funkce a konfigurace.",
-        "Jak se liší přechodová funkce NZA a DZA? Jaké podmínky musí splňovat zásobníkový automat, aby byl deterministický?",
-        "Mají DZA a NZA stejnou vyjadřovací sílu? Uveďte příklad jazyka, který přijímá NZA, ale ne DZA [např. ww^R], a vysvětlete proč.",
-        "Jakými způsoby může ZA přijímat jazyk [přechodem do koncového stavu, vyprázdněním zásobníku, obojím] a mají tyto varianty stejnou vyjadřovací sílu?",
-        "Popište [stačí slovně] zásobníkový automat, který přijímá jazyk slov se stejným počtem symbolů a a b [varianta: jazyk správně uzávorkovaných výrazů].",
-        "Jakou třídu jazyků přijímají zásobníkové automaty a jaký je jejich vztah k bezkontextovým gramatikám? Uveďte příklad jazyka, který ZA přijmout nedokáže, a k čemu se ZA používají v praxi."
-      ]
+      "wording": "Zásobníkové automaty (jazyky přijímané ZA, varianty ZA)."
     },
     {
       "qid": "24",
       "subject": "TIN",
       "name": "Turingovy stroje",
-      "wording": "Turingovy stroje (jazyky přijímané TS, varianty TS, lineárně omezené automaty).",
-      "questions": [
-        "Definujte formálně Turingův stroj a jeho přechodovou funkci [včetně pohybů hlavy L/R].",
-        "Jaký je rozdíl mezi deterministickým a nedeterministickým TS? Jak se liší jejich přechodová funkce a mají stejnou vyjadřovací sílu?",
-        "Jak lze simulovat NTS pomocí DTS [prohledávání do šířky stromu výpočtů] a jaký to má dopad na časovou složitost?",
-        "Kdy je slovo přijato TS, resp. NTS? Definujte jazyk přijímaný TS a vysvětlete rozdíl mezi přijetím a zastavením.",
-        "Jaké varianty TS znáte [vícepáskový TS, univerzální TS, lineárně omezený automat]? Co je LOA a jakou třídu jazyků přijímá?",
-        "Vyčíslitelné funkce: definujte počáteční funkce, skládání, primitivní rekurzi a minimalizaci. Jaký je rozdíl mezi totální a parciální funkcí a jaký je vztah k Turingovým strojům?"
-      ]
+      "wording": "Turingovy stroje (jazyky přijímané TS, varianty TS, lineárně omezené automaty)."
     },
     {
       "qid": "25",
       "subject": "TIN",
       "name": "Nerozhodnutelnost",
-      "wording": "Nerozhodnutelnost (problém zastavení TS, princip diagonalizace a redukce).",
-      "questions": [
-        "Co znamená, že je problém [jazyk] rozhodnutelný, částečně rozhodnutelný a nerozhodnutelný? Jak to souvisí s [úplným] Turingovým strojem a třídami REC a RE? Uveďte příklady jazyků.",
-        "Vysvětlete problém zastavení [HP] a jeho doplněk co-HP. Co plyne z toho, když jazyk i jeho doplněk patří do L_RE?",
-        "Definujte redukci [totální vyčíslitelná funkce zachovávající náležitost do jazyka]. Co znamená, že A se redukuje na B – který problém je „těžší“ a jak se redukce používá k důkazu nerozhodnutelnosti?",
-        "Vysvětlete princip diagonalizace a předveďte ji na konkrétním důkazu [např. nespočetnost množiny všech jazyků nad Σ, existence jazyka mimo L_RE, nebo nerozhodnutelnost HP].",
-        "Co je Postův korespondenční problém [PCP] a co víme o jeho rozhodnutelnosti?",
-        "Kde se s nerozhodnutelností setkáme v praxi [např. detekce mrtvého kódu v překladačích, analýza programů]?"
-      ]
+      "wording": "Nerozhodnutelnost (problém zastavení TS, princip diagonalizace a redukce)."
     },
     {
       "qid": "26",
       "subject": "TIN",
       "name": "Časová a paměťová složitost",
-      "wording": "Časová a paměťová složitost (asymptotická a amortizovaná složitost, třídy složitosti, úplnost, SAT problém).",
-      "questions": [
-        "Co je časová a prostorová složitost Turingova stroje? Proč jde o funkci N → N a co vyjadřuje? Definujte třídy DTIME a NTIME a analogicky paměťové třídy DSPACE a NSPACE.",
-        "Definujte formálně asymptotické horní ohraničení O(f(n)) a vysvětlete [příp. nakreslete] jeho význam. Jaký je rozdíl oproti Ω a Θ?",
-        "Definujte třídy P a NP [P jako sjednocení DTIME(n^k) přes všechna k] a vysvětlete jejich vztah. Uveďte příklad problému z každé třídy. Jaký by byl praktický dopad, kdyby P = NP?",
-        "Co znamená, že je problém NP-těžký a NP-úplný? Co je polynomiální redukce a co musí platit pro redukční funkci?",
-        "Popište SAT problém: o co jde, do jaké třídy složitosti patří a proč je NP-úplný? Jak by jej řešil nedeterministický TS a jaká je složitost deterministického řešení?",
-        "Co je amortizovaná složitost, k čemu slouží a jaké metody jejího určení znáte [metoda účtů, metoda seskupování]?"
-      ]
+      "wording": "Časová a paměťová složitost (asymptotická a amortizovaná složitost, třídy složitosti, úplnost, SAT problém)."
     },
     {
       "qid": "27",
       "subject": "UPA",
       "name": "Postrelační a rozšířené relační databáze",
-      "wording": "Postrelační a rozšířené relační databáze (objektový a objektově relační databázový model - struktura a operace; vlastnosti objektových databází; podpora práce s XML a JSON dokumenty v databázích).",
-      "questions": [
-        "Proč se relační databáze nazývají relační a co je to relace? Jak se modelují vztahy v relační a jak v objektové databázi [cizí klíče vs. reference přes OID]?",
-        "Jaký je rozdíl mezi relačními, objektově-relačními a objektovými databázemi a jaká je motivace postrelačních databází?",
-        "Jaká je podpora objektově-relačních rysů v SQL [SQL:1999 — uživatelské a strukturované datové typy]?",
-        "Jak lze ukládat XML dokumenty v databázích a jak se nad nimi dotazovat? Jaký je rozdíl mezi XPath a XQuery a co je XMLType?",
-        "Popište strukturu XML [elementy, tagy, atributy] a JSON [klíče, hodnoty, pole], způsoby validace XML [DTD, XSD] a kdy použít XML a kdy JSON. Napište jednoduchý příklad.",
-        "Co je ORM a jak aplikace pracuje s objekty nad relační databází [např. SQLAlchemy]?"
-      ]
+      "wording": "Postrelační a rozšířené relační databáze (objektový a objektově relační databázový model - struktura a operace; vlastnosti objektových databází; podpora práce s XML a JSON dokumenty v databázích)."
     },
     {
       "qid": "28",
       "subject": "UPA",
       "name": "NoSQL databáze",
-      "wording": "NoSQL databáze (porovnání relačních a NoSQL; CAP věta a ACID/BASE principy; typy NoSQL databází; dotazování v NoSQL databázích; agregace dat pomocí Map-Reduce a agregační pipeline).",
-      "questions": [
-        "Porovnejte relační a NoSQL databáze - proč NoSQL potřebujeme a jaký je rozdíl mezi horizontálním a vertikálním škálováním?",
-        "Vyjmenujte typy NoSQL databází s příklady zástupců a oblastmi použití. Jak funguje přímé vyhledávání podle klíče?",
-        "Vysvětlete ACID a BASE. Co znamenají jednotlivé vlastnosti a jak se tyto přístupy liší?",
-        "Vysvětlete CAP větu - co znamenají jednotlivé vlastnosti, proč nelze současně zaručit všechny tři a jak se liší konzistence v CAP a ACID?",
-        "Popište Map-Reduce krok po kroku [map, shuffle/sort, reduce] a agregační pipeline v distribuovaném prostředí."
-      ]
+      "wording": "NoSQL databáze (porovnání relačních a NoSQL; CAP věta a ACID/BASE principy; typy NoSQL databází; dotazování v NoSQL databázích; agregace dat pomocí Map-Reduce a agregační pipeline)."
     },
     {
       "qid": "29",
       "subject": "UPA",
       "name": "Příprava dat pro data mining",
-      "wording": "Porozumění datům a jejich příprava pro data mining (důvody a cíle; popisné charakteristiky dat a vizualizační techniky; korelační analýza; metody čištění; redukce dat a řešení nevyváženosti; normalizace dat).",
-      "questions": [
-        "Proč a s jakým cílem připravujeme data pro data mining?",
-        "Jak probíhá čištění dat — řešení chybějících hodnot [doplnění ručně, střední hodnotou], vyhlazení pomocí binningu a odstraňování odlehlých hodnot?",
-        "Jaké popisné charakteristiky dat znáte a co zjišťuje korelační analýza?",
-        "Jaké jsou metody redukce dat — výběr, extrakce a konstrukce rysů, PCA?",
-        "Jak se řeší nevyváženost dat u klasifikačních úloh — podvzorkování, nadvzorkování, SMOTE?",
-        "Jaké znáte metody normalizace dat? Napište vzorce pro min-max a z-score normalizaci."
-      ]
+      "wording": "Porozumění datům a jejich příprava pro data mining (důvody a cíle; popisné charakteristiky dat a vizualizační techniky; korelační analýza; metody čištění; redukce dat a řešení nevyváženosti; normalizace dat)."
     },
     {
       "qid": "30",
       "subject": "UPA",
       "name": "Ontologie a sémantický web",
-      "wording": "Ontologie a sémantický web (linked data, datový model RDF, ontologie, RDF schema a OWL, strukturovaná data na WWW).",
-      "questions": [
-        "Co je sémantický web a čím se liší od klasického webu [data vs. dokumenty]? Co jsou linked data?",
-        "Popište datový model RDF — trojici subjekt–predikát–objekt a roli URI.",
-        "Co je ontologie, k čemu slouží a jaké znáte konkrétní příklady? Jak vypadají dotazy nad sémantickými daty?",
-        "Pomocí čeho se definují ontologie — co nabízí RDF Schema a co OWL?"
-      ]
+      "wording": "Ontologie a sémantický web (linked data, datový model RDF, ontologie, RDF schema a OWL, strukturovaná data na WWW)."
     },
     {
       "qid": "31",
       "subject": "UPA",
       "name": "Prostorové databáze a indexace",
-      "wording": "Prostorové databáze, indexace (nejen) v prostorových DB (problematika mapování prostoru, kD-Tree a Grid File vč. jejich variant a R-Tree).",
-      "questions": [
-        "Co ukládáme v prostorových databázích [body, úsečky, polygony] a jaké operace nad nimi provádíme [průnik, vzdálenost, plocha]?",
-        "Proč nelze prostorová data indexovat klasickými metodami jako B-strom? [Ztráta sousednosti bodů — indexace jen podle jedné dimenze.]",
-        "Popište kD-strom a adaptivní kD-strom — princip dělení prostoru, jaké problémy u klasického kD-stromu vznikají [nevyváženost, odebírání prvků] a co adaptivní varianta řeší.",
-        "Popište Grid File, jeho nevýhody [shlukování] a jak je řeší Twin Grid File.",
-        "Popište R-strom a R+-strom pro indexaci plošných útvarů a v čem je nevýhoda R-stromu."
-      ]
+      "wording": "Prostorové databáze, indexace (nejen) v prostorových DB (problematika mapování prostoru, kD-Tree a Grid File vč. jejich variant a R-Tree)."
     },
     {
       "qid": "32",
       "subject": "MSP",
       "name": "Pravděpodobnost a náhodné veličiny",
-      "wording": "Pravděpodobnost a náhodné veličiny (podmíněná pravděpodobnost, nezávislost, náhodná veličina a její funkční a číselné charakteristiky, významná rozdělení pravděpodobnosti).",
-      "questions": [
-        "Definujte pravděpodobnostní prostor, náhodný jev, podmíněnou pravděpodobnost a nezávislost. Vše ukažte na jednoduchém příkladu s kostkou.",
-        "Napište Bayesův vzorec, pojmenujte jeho jednotlivé části a vysvětlete, jak se získá evidence. Co znamená parametrické rozdělení a konjugovaný prior?",
-        "Definujte náhodnou veličinu a rozlište diskrétní a spojitou veličinu. Vysvětlete jejich funkční charakteristiky a nakreslete jednoduchý diskrétní a spojitý příklad.",
-        "Vysvětlete číselné charakteristiky náhodné veličiny. Vyjmenujte významná diskrétní a spojitá rozdělení, popište jejich parametry a uveďte příklady použití.",
-        "Jak z naměřených dat odhadnete pravděpodobnost jevu a hustotu? Jak počítač generuje pseudonáhodné hodnoty a jak je lze transformovat na požadované rozdělení?"
-      ]
+      "wording": "Pravděpodobnost a náhodné veličiny (podmíněná pravděpodobnost, nezávislost, náhodná veličina a její funkční a číselné charakteristiky, významná rozdělení pravděpodobnosti)."
     },
     {
       "qid": "33",
       "subject": "MSP",
       "name": "Bodové a intervalové odhady",
-      "wording": "Bodové a intervalové odhady (vlastnosti odhadů, metoda maximální věrohodnosti, Fisherova informace, asymptotické vlastnosti odhadů, asymptotické konfidenční intervaly).",
-      "questions": [
-        "Na příkladu [např. zjišťování průměrné výšky studentů FIT] vysvětlete náhodný výběr, bodový odhad a intervalový odhad.",
-        "Co znamená spolehlivost intervalového odhadu? Jak vypadá interval spolehlivosti při spolehlivosti 1 a při spolehlivosti 0?"
-      ]
+      "wording": "Bodové a intervalové odhady (vlastnosti odhadů, metoda maximální věrohodnosti, Fisherova informace, asymptotické vlastnosti odhadů, asymptotické konfidenční intervaly)."
     },
     {
       "qid": "34",
       "subject": "MSP",
       "name": "Testování statistických hypotéz",
-      "wording": "Testování statistických hypotéz (základní principy, Chyba I. a II. druhu, síla testu, testy založené na normálním rozdělení, věrohodnostní poměr, základní neparametrické testy a testy pro kategoriální proměnné).",
-      "questions": [
-        "Vysvětlete základní princip testování statistických hypotéz: co je nulová a alternativní hypotéza, kdy nulovou hypotézu zamítáme a jaký je rozdíl mezi jednostranným a oboustranným testem.",
-        "Co je hladina významnosti alfa, kritický obor a p-hodnota? Co je chyba I. a II. druhu a co je síla testu?",
-        "Vysvětlete t-test – kdy a k čemu se používá? Jaký test použijete pro porovnání více než dvou výběrů [ANOVA]?",
-        "Popište test dobré shody – co přesně testujeme a jak byste postupovali pro naměřená data [rozdělení do intervalů, odhad rozdělení, porovnání s histogramem]?",
-        "Navrhněte statistický test pro konkrétní experiment (např. z vaší diplomové práce): formulujte nulovou a alternativní hypotézu, zdůvodněte volbu testu a popište, kdy by nastaly chyby I. a II. druhu."
-      ]
+      "wording": "Testování statistických hypotéz (základní principy, Chyba I. a II. druhu, síla testu, testy založené na normálním rozdělení, věrohodnostní poměr, základní neparametrické testy a testy pro kategoriální proměnné)."
     },
     {
       "qid": "35",
       "subject": "MSP",
       "name": "Lineární modely",
-      "wording": "Lineární modely (Lineární regresní model, Gaussova-Markovova věta, odhady parametrů, testy hypotéz v lineárních modelech, ANOVA).",
-      "questions": [
-        "Vysvětlete lineární regresní model: napište kritérium nejmenších čtverců [Sum(y − f(x))²] a popište, jak se provádí minimalizace pomocí derivací."
-      ]
+      "wording": "Lineární modely (Lineární regresní model, Gaussova-Markovova věta, odhady parametrů, testy hypotéz v lineárních modelech, ANOVA)."
     },
     {
       "qid": "36",
       "subject": "MSP",
       "name": "Markovské řetězce a MDP",
-      "wording": "Markovské řetězce a Markovské rozhodovací procesy (základní techniky pro jejich analýzu).",
-      "questions": [
-        "Definujte Markovský řetězec formálně [uspořádaná n-tice] včetně podmínek pro matici přechodů a nakreslete jednoduchý příklad [součet pravděpodobností hran z každého stavu musí být 1].",
-        "Vysvětlete tranzientní analýzu Markovského řetězce – jak se počítá násobením počátečního vektoru pravděpodobností maticí přechodů?",
-        "Vysvětlete steady-state analýzu – jakou roli hrají silně souvislé komponenty a kdy steady-state neexistuje [periodické řetězce]?",
-        "Co je vlastnost memorylessness Markovských řetězců? Vysvětlete na příkladu z reálného života.",
-        "Co je Markovský rozhodovací proces [MDP]? Popište schedulery, jejich druhy a jaký scheduler stačí pro řešení dosažitelnosti [deterministic memoryless].",
-        "Jakými způsoby se řeší dosažitelnost [reachability] v MDP a jaká je jejich složitost – enumerace schedulerů, lineární programování [polynomiální], value iteration?"
-      ]
+      "wording": "Markovské řetězce a Markovské rozhodovací procesy (základní techniky pro jejich analýzu)."
     },
     {
       "qid": "37",
       "subject": "MSP",
       "name": "Randomizované algoritmy",
-      "wording": "Randomizované algoritmy (Monte Carlo a Las Vegas algoritmy, základní techniky pro jejich analýzu).",
-      "questions": [
-        "Jaký je rozdíl mezi Monte Carlo a Las Vegas algoritmy? Proč vnášíme do algoritmů náhodnost a jak ovlivňuje časovou složitost?",
-        "Uveďte příklad Las Vegas algoritmu [randomizovaný quicksort] – co se randomizuje a jaká je očekávaná složitost oproti nejhoršímu případu?",
-        "Co je amplifikace u Monte Carlo algoritmů a jak zlepšuje pravděpodobnost správného výsledku?",
-        "Jak byste spočítali určitý integrál metodou Monte Carlo?",
-        "Uveďte příklad Monte Carlo algoritmu [např. min-cut] – co se v něm randomizuje a co se stane, když nenajde optimální řešení?"
-      ]
+      "wording": "Randomizované algoritmy (Monte Carlo a Las Vegas algoritmy, základní techniky pro jejich analýzu)."
     },
     {
       "qid": "38",
       "subject": "AIS",
       "name": "Získávání a modelování požadavků",
-      "wording": "Získávání a modelování požadavků (evoluce požadavků; model FURPS+; techniky získávání požadavků; artefakty Unified Process související s požadavky; tvorba modelu případů použití).",
-      "questions": [
-        "Proč vůbec získáváme a modelujeme požadavky? Jaké znáte techniky získávání požadavků [dotazníky, pozorování, prototypy]?",
-        "Popište model FURPS+ — co znamenají jednotlivá písmena? Uveďte ke každému příklad a vysvětlete rozdíl mezi FURPS a FURPS+.",
-        "Jaké artefakty Unified Process souvisejí s požadavky a jaké diagramy jsou jejich výstupem?",
-        "Nakreslete diagram případů použití na konkrétním příkladu a popište jeho prvky [aktér, vazby include a extend]."
-      ]
+      "wording": "Získávání a modelování požadavků (evoluce požadavků; model FURPS+; techniky získávání požadavků; artefakty Unified Process související s požadavky; tvorba modelu případů použití)."
     },
     {
       "qid": "39",
       "subject": "AIS",
       "name": "Logická architektura software",
-      "wording": "Logická architektura software (pojem logické architektury; vrstvená architektura; závislosti vrstev a balíčků; princip oddělení pohledu; vzor Model-View-Controller).",
-      "questions": [
-        "Co je logická architektura software? Jaké vrstvy rozlišujeme ve vrstvené architektuře a jakým UML diagramem ji modelujeme?",
-        "Co je závislost mezi vrstvami a balíčky, proč nám vadí cyklická závislost a jak ji odstraníme [např. pomocí rozhraní]?",
-        "Proč se snažíme oddělit pohled [UI] do samostatné vrstvy?",
-        "Popište vzor Model-View-Controller. Jaký je vztah mezi modelem a uživatelským rozhraním [nepřímá vazba]?",
-        "Jak souvisí návrhový vzor Observer s architekturou MVC?"
-      ]
+      "wording": "Logická architektura software (pojem logické architektury; vrstvená architektura; závislosti vrstev a balíčků; princip oddělení pohledu; vzor Model-View-Controller)."
     },
     {
       "qid": "40",
       "subject": "AIS",
       "name": "Objektově orientovaný návrh",
-      "wording": "Objektově orientovaný návrh (podstata OO návrhu; vstupy a výstupy OO návrhu; návrh řízený zodpovědností; principy návrhu GRASP, principy SOLID).",
-      "questions": [
-        "Co je podstatou objektově orientovaného návrhu? Jaké jsou jeho vstupy a výstupy?",
-        "Co je návrh řízený zodpovědností [RDD]? Jaké hlavní typy zodpovědností rozlišujeme [knowing a doing] a jak se zobrazují v atributech a metodách?",
-        "Vyjmenujte a popište principy GRASP [Creator, Information Expert, Controller, Low Coupling, High Cohesion]. Jaké druhy řadičů znáte?",
-        "Vyjmenujte principy SOLID, každý stručně popište a ukažte na příkladu tříd. Jak zaručíme Open/Closed Principle?",
-        "Co znamená nízká vazba [low coupling] a vysoká koheze [high cohesion]?",
-        "Jaké jsou základní principy OOP [zapouzdření, dědičnost, polymorfismus]? K čemu slouží rozhraní a abstrakce?"
-      ]
+      "wording": "Objektově orientovaný návrh (podstata OO návrhu; vstupy a výstupy OO návrhu; návrh řízený zodpovědností; principy návrhu GRASP, principy SOLID)."
     },
     {
       "qid": "41",
       "subject": "AIS",
       "name": "Návrhové vzory",
-      "wording": "Návrhové vzory (podstata a význam návrhových vzorů; vzory Singleton, Abstract Factory, Strategy, Composite, Facade, Observer; podstata a význam návrhových anti-vzorů, příklad návrhového anti-vzoru).",
-      "questions": [
-        "Co jsou návrhové vzory, proč je používáme a jak se dělí [creational, structural, behavioral]?",
-        "Popište vzor Observer, nakreslete jeho UML diagram a vysvětlete jednotlivé vazby. Jaké jsou dva typy notifikace [push vs. pull]?",
-        "Popište vzor Abstract Factory, nakreslete jeho UML diagram a uveďte konkrétní příklad použití. Jak se liší od vzoru Prototype?",
-        "Nakreslete v UML vzory Strategy a Composite a popište vztahy mezi třídami.",
-        "Co jsou návrhové anti-vzory a uveďte příklad některého z nich."
-      ]
+      "wording": "Návrhové vzory (podstata a význam návrhových vzorů; vzory Singleton, Abstract Factory, Strategy, Composite, Facade, Observer; podstata a význam návrhových anti-vzorů, příklad návrhového anti-vzoru)."
     },
     {
       "qid": "42",
       "subject": "AIS",
       "name": "TDD, refaktorizace a správa kódu",
-      "wording": "Návrh řízený testem, refaktorizace, vlastnictví a správa zdrojového kódu v týmu (motivace, podstata, souvislosti, přínos pro zajištění kvality software; repositáře a větvení zdrojového kódu).",
-      "questions": [
-        "Co je návrh řízený testem [TDD] a jaké jsou jeho tři fáze?",
-        "Co je refaktorizace [změna kódu bez změny funkcionality]? Uveďte příklady refaktorizačních transformací a řekněte, jak ověříme, že jsme nic nerozbili.",
-        "Je Git decentralizovaný? Navrhněte postup tvorby nové funkcionality v týmovém projektu [feature branch, merge request, CI, code review].",
-        "Jaké znáte typy vlastnictví zdrojového kódu v týmu?"
-      ]
+      "wording": "Návrh řízený testem, refaktorizace, vlastnictví a správa zdrojového kódu v týmu (motivace, podstata, souvislosti, přínos pro zajištění kvality software; repositáře a větvení zdrojového kódu)."
     },
     {
       "qid": "43",
       "subject": "MPR",
       "name": "Management projektů - rozsah",
-      "wording": "Znalostní oblasti managementu projektů (vyjmenovat, každou oblast stručně charakterizovat). Management rozsahu projektu (procesy, metody, strukturovaná dekompozice práce).",
-      "questions": [
-        "Vyjmenujte znalostní oblasti managementu projektů [hlavní i podpůrné, např. management komunikace] a každou stručně charakterizujte. Z čeho hlavní oblasti vycházejí [trojimperativ]?",
-        "Definujte pojem projekt a vysvětlete trojimperativ projektu.",
-        "Jaké jsou obecné procesní skupiny projektu [zahajovací, plánovací, prováděcí, kontrolní, uzavírací]? Které znalostní oblasti jsou hlavní [tripartita] a které podpůrné?"
-      ]
+      "wording": "Znalostní oblasti managementu projektů (vyjmenovat, každou oblast stručně charakterizovat). Management rozsahu projektu (procesy, metody, strukturovaná dekompozice práce)."
     },
     {
       "qid": "44",
       "subject": "MPR",
       "name": "Management času a nákladů",
-      "wording": "Management času a nákladů v rámci projektů (procesy, metody, metoda kritické cesty CPM - Critical Path Method, metoda odhadu pracnosti FPA - Function Point Analysis, řízení dosažené hodnoty projektu EVM - Earned Value Management, prognózování).",
-      "questions": [
-        "Jaké procesy a metody zahrnuje management času a nákladů projektu [identifikace činností, plánování, sepisované dokumenty]?",
-        "Vysvětlete metodu kritické cesty [CPM]: nakreslete síťový diagram a proveďte výpočty nejdříve možných a nejpozději přípustných časů, rezerv a určení kritické cesty.",
-        "Jaký je rozdíl mezi metodami CPM a PERT?",
-        "Vysvětlete řízení dosažené hodnoty projektu [EVM]: co znamenají jednotlivé veličiny, jaké jsou jejich poměry, kde se chceme pohybovat a jak EVM slouží k prognózování?"
-      ]
+      "wording": "Management času a nákladů v rámci projektů (procesy, metody, metoda kritické cesty CPM - Critical Path Method, metoda odhadu pracnosti FPA - Function Point Analysis, řízení dosažené hodnoty projektu EVM - Earned Value Management, prognózování)."
     },
     {
       "qid": "45",
       "subject": "MPR",
       "name": "Management rizik",
-      "wording": "Management rizik v rámci projektů (procesy, metody, rozhodovací strom, matice pravděpodobnosti a dopadu, analýza očekávané peněžní hodnoty, kategorie rizik v projektech IT, eliminace rizik v softwarových projektech).",
-      "questions": [
-        "Co jsou rizika v projektu a jaké jsou procesy managementu rizik? Každý stručně popište.",
-        "Co je matice pravděpodobnosti a dopadu, k čemu a kdy se používá? Jak souvisejí aktiva s riziky?",
-        "Popište rozhodovací strom a analýzu očekávané peněžní hodnoty [EMV]."
-      ]
+      "wording": "Management rizik v rámci projektů (procesy, metody, rozhodovací strom, matice pravděpodobnosti a dopadu, analýza očekávané peněžní hodnoty, kategorie rizik v projektech IT, eliminace rizik v softwarových projektech)."
     },
     {
       "qid": "46",
       "subject": "MPR",
       "name": "Management kvality",
-      "wording": "Management kvality v rámci projektu (procesy, metody, Paretova analýza, diagram příčin a účinků, kvalitativní charakteristiky softwarových produktů).",
-      "questions": [
-        "Jaké jsou procesy managementu kvality v projektu [plánování, zajišťování a kontrola kvality]? Stručně je popište.",
-        "Vysvětlete Paretovu analýzu a popište její graf.",
-        "Popište diagram příčin a účinků [Ishikawův diagram] a jak se používá při hledání příčin problémů.",
-        "Vyjmenujte kvalitativní charakteristiky softwarových produktů."
-      ]
+      "wording": "Management kvality v rámci projektu (procesy, metody, Paretova analýza, diagram příčin a účinků, kvalitativní charakteristiky softwarových produktů)."
     },
     {
       "qid": "47",
       "subject": "PIS",
       "name": "OLAP a datové sklady",
-      "wording": "OLAP - určení, rozdíly oproti OLTP, datový model (datová kostka a operace, zobrazení kostky), datové sklady (struktura, komponenty).",
-      "questions": [
-        "Charakterizujte OLAP a vysvětlete, jak se liší od OLTP. Co znamenají tyto zkratky a kde se která technologie používá?",
-        "Popište multidimenzionální datovou kostku: co jsou dimenze, fakta a agregační funkce? Uveďte příklady.",
-        "Vyjmenujte operace nad datovou kostkou [drill-down, roll-up, slice, dice, pivot] a u každé vysvětlete, co dělá.",
-        "Kolik existuje různých pohledů na n-dimenzionální kostku [n!] a jak se data zobrazují uživateli [kontingenční tabulka]?",
-        "K čemu slouží proces ETL a uveďte příklad, co se dělá ve fázi transformace.",
-        "Popište strukturu a komponenty datového skladu, jeho základní vlastnosti a co je svaz kuboidů."
-      ]
+      "wording": "OLAP - určení, rozdíly oproti OLTP, datový model (datová kostka a operace, zobrazení kostky), datové sklady (struktura, komponenty)."
     },
     {
       "qid": "48",
       "subject": "PIS",
       "name": "Objektově orientované databázové systémy",
-      "wording": "Objektově orientované databázové systémy - kolekce a struktura, objekt, dědičnost, vztahy.",
-      "questions": [
-        "Definujte pojmy kolekce, struktura a objekt v objektově orientovaných databázích. Čím je definováno schéma objektové databáze [třída]?",
-        "Co je OID — je to hodnota, nebo reference? Jak se k objektům přistupuje a proč je potřeba index na vyhledávání?",
-        "Jaké vztahy mezi objekty a jaká dědičnost existují v objektově orientovaných databázích?"
-      ]
+      "wording": "Objektově orientované databázové systémy - kolekce a struktura, objekt, dědičnost, vztahy."
     },
     {
       "qid": "49",
       "subject": "PIS",
       "name": "Architektury informačních systémů",
-      "wording": "Architektury informačních systémů - monolitická architektura, mikroslužby, aplikační rozhraní, architektura Jakarta EE.",
-      "questions": [
-        "Popište monolitickou architekturu - z jakých vrstev se skládá, jak se testuje a jaké má výhody a nevýhody?",
-        "Co je mikroslužba, jaké má vlastnosti a rozhraní? Jak jsou mikroslužby vzájemně propojené a v čem se liší od monolitu?",
-        "Jaké typy aplikačních rozhraní v informačních systémech znáte? Porovnejte REST, GraphQL a zprávovou komunikaci podle způsobu volání a použití.",
-        "Popište REST API: jak se HTTP metody mapují na CRUD operace, co obsahuje požadavek a co vrací odpověď [stavové kódy, serializovaná data, JSON]?",
-        "Popište architekturu Jakarta EE - jaké vrstvy a komponenty obsahuje a k čemu slouží?"
-      ]
+      "wording": "Architektury informačních systémů - monolitická architektura, mikroslužby, aplikační rozhraní, architektura Jakarta EE."
     },
     {
       "qid": "50",
       "subject": "PIS",
       "name": "Workflow",
-      "wording": "Workflow a jeho užití - business proces, WFM systém, referenční model, zdroj, aktivita, úloha, jazyky pro popis workflow.",
-      "questions": [
-        "Co je workflow a business proces? K čemu workflow slouží a jaká je jeho hlavní výhoda [změna procesů bez přepisování systému]?",
-        "Popište WFM systém a referenční model workflow.",
-        "Jaké jazyky pro popis workflow znáte [grafický BPMN, procedurální BPEL] a do čeho se serializují [XML]?",
-        "Z čeho se skládá proces [abstraktní aktivita vs. konkrétní úloha, zdroje]? Popište na příkladu, co se ve WFM systému stane, když do firmy přijde faktura."
-      ]
+      "wording": "Workflow a jeho užití - business proces, WFM systém, referenční model, zdroj, aktivita, úloha, jazyky pro popis workflow."
     },
     {
       "qid": "51",
       "subject": "BIS",
       "name": "Hrozby, malware a bezpečnost",
-      "wording": "Hrozby, slabá místa, aktiva, škodlivý software (malware), funkce prosazující bezpečnost (řízení přístupu, autentizace, skryté kanály, audit, přenos dat).",
-      "questions": [
-        "Definujte pojmy hrozba, slabé místo [zranitelnost], aktivum a riziko a uveďte příklady. Jaké typy hrozeb a aktiv rozlišujeme?",
-        "Jaké jsou kategorie bezpečnostních funkcí a cílů [důvěrnost, integrita, dostupnost, účtovatelnost]? Popište je.",
-        "Jak zjistíme, zda náš systém obsahuje slabá místa [penetrační testování, audit]? Co je CVE a z čeho se skládá jeho identifikátor?",
-        "Co je malware? Uveďte příklady typů škodlivého softwaru a vysvětlete rozdíl mezi virem a červem [nutnost interakce uživatele].",
-        "Popište řízení přístupu: jaký je rozdíl mezi MAC a DAC a jak MAC funguje [např. SELinux — vyhodnocování akcí proti pravidlům místo oprávnění]?",
-        "Co jsou skryté kanály [rozdíl mezi paměťovými a časovými] a jaké znáte způsoby autentizace uživatele?"
-      ]
+      "wording": "Hrozby, slabá místa, aktiva, škodlivý software (malware), funkce prosazující bezpečnost (řízení přístupu, autentizace, skryté kanály, audit, přenos dat)."
     },
     {
       "qid": "52",
       "subject": "BIS",
       "name": "Kritéria hodnocení bezpečnosti IS",
-      "wording": "Kritéria hodnocení bezpečnosti informačních systémů, historie, kritéria CC (Common Criteria), standardy pro management bezpečnosti, rodina standardů ISO 27000.",
-      "questions": [
-        "Proč řešíme bezpečnost systematicky pomocí kritérií hodnocení? Popište historický vývoj od Orange Book po Common Criteria.",
-        "Popište Common Criteria: co je protection profile, funkční třídy a úrovně zaručitelnosti [EAL]? K čemu certifikace slouží v praxi?",
-        "Co je rodina standardů ISO 27000 a ISMS? Jak byste budovali ISMS v organizaci a jak zajistíte, že se bude dodržovat [rozhodnutí managementu]?",
-        "Co je PDCA cyklus a proč je to cyklický proces?",
-        "Jaký je rozdíl mezi bezpečnostní politikou a guidelines? Uváděli byste v bezpečnostní politice konkrétní šifrovací algoritmus [např. AES]? Proč ne?"
-      ]
+      "wording": "Kritéria hodnocení bezpečnosti informačních systémů, historie, kritéria CC (Common Criteria), standardy pro management bezpečnosti, rodina standardů ISO 27000."
     },
     {
       "qid": "53",
       "subject": "BIS",
       "name": "Analýza rizik bezpečnosti IS",
-      "wording": "Analýza rizik bezpečnosti informačních systémů (vstupy, výstupy, jednotlivé generace).",
-      "questions": [
-        "Co je analýza rizik bezpečnosti IS, jaké jsou její vstupy a výstupy a jak probíhá?",
-        "Vysvětlete veličiny SLE [Single Loss Expectancy] a ALE a jejich jednotlivé parametry. Kdy se bezpečnostní opatření ekonomicky vyplatí?",
-        "Co je matice rizik? Nakreslete ji [popište] a vysvětlete, k čemu slouží.",
-        "Popište jednotlivé generace metod analýzy rizik [od dotazníků po specializované metody, např. CRAMM]."
-      ]
+      "wording": "Analýza rizik bezpečnosti informačních systémů (vstupy, výstupy, jednotlivé generace)."
     },
     {
       "qid": "54",
       "subject": "PDB",
       "name": "Klíč-hodnota mapování v NoSQL",
-      "wording": "Význam klíčů a hodnot a mapování klíč-hodnota v NoSQL databázích růzých typů (sloupcové a s širokými sloupci, dokumentové, grafové, databáze pro časové řady).",
-      "questions": [
-        "Co představuje klíč a co hodnota v NoSQL databázích? Popište, jak se mapování klíč-hodnota realizuje v jednotlivých typech: dokumentové, sloupcové a wide-column, grafové a databáze pro časové řady.",
-        "Popište víceúrovňové mapování v databázích se širokými sloupci typu BigTable — řádkový klíč, rodina sloupců, sloupec, časové razítko. Čím se wide-column databáze liší od klasické sloupcové?"
-      ]
+      "wording": "Význam klíčů a hodnot a mapování klíč-hodnota v NoSQL databázích růzých typů (sloupcové a s širokými sloupci, dokumentové, grafové, databáze pro časové řady)."
     },
     {
       "qid": "55",
       "subject": "PDB",
       "name": "Indexování v distribuovaných NoSQL",
-      "wording": "Vyhledávání a indexování v distribuovaných NoSQL databázích; LSM stromy, adresářové služby, konzistentní hash a distribuovaná hash tabulka (DHT), DHT protokol Chord.",
-      "questions": [
-        "Proč se v distribuovaných NoSQL databázích nehodí B+ strom a jak funguje LSM strom [memtable, flush do SSTables, kompakce]? Jak lze SSTables na uzlu dále indexovat [Bloom filtr]?",
-        "Vysvětlete DHT protokol Chord: kruhová topologie s konzistentním hashováním a finger table — co obsahují její řádky a proč rostou skoky exponenciálně?"
-      ]
+      "wording": "Vyhledávání a indexování v distribuovaných NoSQL databázích; LSM stromy, adresářové služby, konzistentní hash a distribuovaná hash tabulka (DHT), DHT protokol Chord."
     },
     {
       "qid": "56",
       "subject": "PDB",
       "name": "Algoritmy a komprese v NoSQL",
-      "wording": "Typické algoritmy NoSQL a sloupcových relačních DB (nejbližší, k nejbližších), komprese (slovníková, prefixová, RLE, klusterizace, časových řad) a její vliv na optimalizaci čtení a zápisu.",
-      "questions": [
-        "Proč je sloupcové uložení dat výhodnější pro kompresi než řádkové? Popište slovníkové kódování a vysvětlete, jak probíhá vyhledávání přímo v komprimovaných datech.",
-        "Jaké kompresní metody se v NoSQL a sloupcových databázích používají [slovníková, prefixová, RLE, komprese časových řad] a jaký je jejich vliv na optimalizaci čtení a zápisu [trade-off]?"
-      ]
+      "wording": "Typické algoritmy NoSQL a sloupcových relačních DB (nejbližší, k nejbližších), komprese (slovníková, prefixová, RLE, klusterizace, časových řad) a její vliv na optimalizaci čtení a zápisu."
     },
     {
       "qid": "57",
       "subject": "PDB",
       "name": "Distribuované ukládání dat",
-      "wording": "Problematika distribuovaného ukládání a přístupu k datům.",
-      "questions": [
-        "Jaké jsou hlavní výzvy distribuovaného ukládání dat? Vysvětlete sharding [strategie rozdělení dat] a replikaci — rozdíl mezi master-slave a multi-master přístupem.",
-        "Jak funguje konzistentní hashování a jaký problém řeší při přidávání a odebírání uzlů? Jaký je rozdíl mezi silnou a výslednou [eventual] konzistencí?"
-      ]
+      "wording": "Problematika distribuovaného ukládání a přístupu k datům."
     },
     {
       "qid": "58",
       "subject": "ZZN",
       "name": "Dolování asociačních pravidel",
-      "wording": "Dolování asociačních pravidel (pojmy frekventovaná množina; asociační pravidlo; podpora; spolehlivost; algoritmy pro dolování asociačních pravidel).",
-      "questions": [
-        "Definujte asociační pravidlo, frekventovanou množinu, podporu a spolehlivost. Jak podpora a spolehlivost souvisejí s pravděpodobností? Uveďte příklady.",
-        "Popište algoritmus Apriori a jeho nedostatky.",
-        "Porovnejte algoritmy Apriori a FP-strom — který je lepší a proč?"
-      ]
+      "wording": "Dolování asociačních pravidel (pojmy frekventovaná množina; asociační pravidlo; podpora; spolehlivost; algoritmy pro dolování asociačních pravidel)."
     },
     {
       "qid": "59",
       "subject": "ZZN",
       "name": "Klasifikace a predikce",
-      "wording": "Klasifikace a predikce (princip a fáze klasifikace; rozdíl mezi klasifikací a predikcí; princip klasifikace rozhodovacím stromem, bayesovskou naivní klasifikací, neuronovou sítí, lineární a nelineární regrese, metody hodnocení kvality klasifikace).",
-      "questions": [
-        "Co je klasifikace a co predikce? Jaký je mezi nimi rozdíl a jaké jsou fáze klasifikace?",
-        "Jak dělíme dataset na trénovací, validační a testovací část? K čemu slouží validační část a proč se přesnost nezjišťuje na trénovacích datech? Co je křížová validace a kdy ji použijeme?",
-        "Popište klasifikaci rozhodovacím stromem — jak se vybírá atribut pro vnitřní uzel [entropie, ID3, C4.5, Gini index]?",
-        "Popište princip naivní bayesovské klasifikace [předpoklad nezávislosti proměnných] a porovnejte ji s klasifikací neuronovou sítí [síť jako funkce přiřazující vstupům třídu].",
-        "Popište lineární regresi [minimalizace čtverců chyb k přímce]. Podle čeho byste volili mezi lineární a nelineární regresí?"
-      ]
+      "wording": "Klasifikace a predikce (princip a fáze klasifikace; rozdíl mezi klasifikací a predikcí; princip klasifikace rozhodovacím stromem, bayesovskou naivní klasifikací, neuronovou sítí, lineární a nelineární regrese, metody hodnocení kvality klasifikace)."
     },
     {
       "qid": "60",
       "subject": "ZZN",
       "name": "Shluková analýza",
-      "wording": "Shluková analýza (Princip shlukové analýzy; vzdálenostní funkce; princip rozdělujících metod k-means a k-medoids, princip hierarchických metod; princip metod založených na hustotě).",
-      "questions": [
-        "Co je shluková analýza a jaký je její princip [podobné objekty ve shluku, maximální vzdálenost mezi shluky]? K čemu se používá?",
-        "Co je vzdálenostní funkce a jaké axiomy musí splňovat? Uveďte konkrétní funkce [Euklidovská, Manhattan] a řekněte, jak se pracuje s numerickými a nominálními hodnotami.",
-        "Popište metody k-means a k-medoids a rozdíly mezi nimi. Která z nich je odolná vůči odlehlým hodnotám a proč?",
-        "Popište princip hierarchických metod shlukování a jejich hlavní nevýhodu.",
-        "Popište princip metod založených na hustotě [DBSCAN]. Jaký tvar shluků dokážou najít oproti k-means [nekonvexní shluky] a proč jsou odolné vůči odlehlým hodnotám?"
-      ]
+      "wording": "Shluková analýza (Princip shlukové analýzy; vzdálenostní funkce; princip rozdělujících metod k-means a k-medoids, princip hierarchických metod; princip metod založených na hustotě)."
     },
     {
       "qid": "61",
       "subject": "ZZN",
       "name": "Dolování textu",
-      "wording": "Dolování textu (základní charakteristika, předzpracování textových dokumentů a jejich reprezentace; vyhledávání informací).",
-      "questions": [
-        "Co je dolování textu a čím se liší od dolování ve strukturovaných datech? Popište předzpracování textových dokumentů: tokenizace, odstranění stop slov, stemming vs. lematizace.",
-        "Vysvětlete reprezentaci dokumentů modelem vektorového prostoru [bag-of-words] a vážení TF-IDF. Jak se hodnotí kvalita vyhledávání informací [precision a recall]?"
-      ]
+      "wording": "Dolování textu (základní charakteristika, předzpracování textových dokumentů a jejich reprezentace; vyhledávání informací)."
     },
     {
       "qid": "62",
       "subject": "ZZN",
       "name": "Dolování v netradičních datech",
-      "wording": "Dolování v netradičních datech (v proudu dat, sekvencích, grafech, trajektoriích - specifika a přístupy k řešení).",
-      "questions": [
-        "Popište dolování v grafech: co se v grafech hledá [frekventované podgrafy], jaký algoritmus se používá [varianta Apriori] a jakou roli hraje minimální podpora?",
-        "Jaká jsou specifika dolování v proudu dat — proč je potřeba vzorkovat, jak se hledají frekventované množiny v oknech a proč se toleruje nepřesnost výsledku?"
-      ]
+      "wording": "Dolování v netradičních datech (v proudu dat, sekvencích, grafech, trajektoriích - specifika a přístupy k řešení)."
     }
   ]
 }

@@ -40,7 +40,7 @@ const CONFIG = [
   // [name, type, image default, comment shown in the sticky note]
   ['ALLOWED_CHAT_IDS', 'string', '', 'Your Telegram chat ID (the bot tells you on first message). Comma-separated.'],
   ['SCHOOL_LABEL', 'string', 'VUT FIT, špecializácia NISD', 'Used in the prompts'],
-  ['CATALOG_FILE', 'string', '/opt/szz/catalog/vut-fit-nisd-2026.json', 'Topics, official wording and committee questions'],
+  ['CATALOG_FILE', 'string', '/opt/szz/catalog/vut-fit-nisd-2026.json', 'Official topic list and wording (the committee questions are in your notes)'],
   ['ONLY_READY_TOPICS', 'boolean', true, 'Pick only notes with status: ready (if any note has a status)'],
   ['COMMITTEE_MEMBERS', 'string', '', 'Surnames of your committee, comma-separated; empty = all committees'],
   ['COMMITTEE_SINCE_YEAR', 'number', 2019, 'Count records from this year on'],
@@ -378,6 +378,7 @@ function buildQuiz() {
     credentials: telegramCred(),
   });
   w.add('Notes: Topic', 'n8n-nodes-base.executeWorkflow', 1.2, [5080, -300], notesCall({ operation: 'topic', ref: '={{ $json.noteRef }}', imageDir: `={{ ${cfg('TEMP_DIR')} + '/topic/' + $json.qid }}` }), { alwaysOutputData: true });
+  w.add('Notes: Questions', 'n8n-nodes-base.executeWorkflow', 1.2, [5190, -480], notesCall({ operation: 'questions' }), { executeOnce: true, alwaysOutputData: true });
   w.code('Build Exam Prompt', 'quiz/build-exam-prompt.js', [5300, -300]);
 
   w.connect('Action', 'Create Session Table', 0);
@@ -385,7 +386,7 @@ function buildQuiz() {
   w.connect('Distribution?', 'Format Distribution', 0);
   w.connect('Distribution?', 'Notes: Topic', 1);
   w.connect('Format Distribution', 'Send Distribution');
-  w.chain('Notes: Topic', 'Build Exam Prompt', 'Examiner Turn');
+  w.chain('Notes: Topic', 'Notes: Questions', 'Build Exam Prompt', 'Examiner Turn');
 
   // ---- answer in a running exam (one turn at a time)
   w.add('Load Session', 'n8n-nodes-base.dataTable', 1.1, [3540, 200], { operation: 'get', dataTableId: table('szz_sessions'), matchType: 'allConditions', filters: byChat, returnAll: true }, {
@@ -603,7 +604,7 @@ function buildQuiz() {
 // and its storage format; any workflow with the same inputs and outputs can be one.
 
 // Port contract: every call has these inputs (unused ones are empty).
-//   operation  index | topic | committee | history | save_exam
+//   operation  index | topic | committee | history | save_exam | questions
 //   ref        topic: the note reference that index returned
 //   imageDir   topic: folder to put the topic's images in (SZZ Quiz lets Claude read it)
 //   exam       save_exam: the exam record as JSON (see quiz/exam-record.js)
@@ -614,6 +615,7 @@ const PORT_CONTRACT = [
   '- **committee** → one item per committee record: `examiner`, `qid`, `year`',
   '- **history** → one item per past exam: `date`, `qid`, `grade`, `asked`, `covered`, `weak`',
   '- **save_exam** (`exam`: date, time, qid, subject, topicName, asked, grade, covered[], weak[], transcript[], verdictText) → stores it',
+  '- **questions** → one item per committee question in your question banks: `qid`, `question`',
 ].join('\n');
 const ADAPTERS = {
   markdown: { id: IDS.notesMarkdown, name: 'SZZ Notes · Markdown' },
@@ -654,6 +656,7 @@ const MARKDOWN_SETTINGS = [
   ['TOPICS_FOLDER', 'string', 'SZZ', 'Folder in NOTES_ROOT with the topic notes (frontmatter `qid: <n>`, `status: ready`)'],
   ['COMMITTEE_FILE', 'string', 'Resources/komise-all.csv', 'komise-all.csv in NOTES_ROOT; empty = topics are picked without committee frequency'],
   ['EXAM_LOG_FOLDER', 'string', 'SZZ/Exams/Logs', 'Where exams are saved as notes (and read back for topic picking); empty = not saved'],
+  ['QUESTIONS_FOLDER', 'string', 'SZZ/Exams/Questions', 'Question banks: a note per topic (frontmatter `type: szz-questions`, `qid`, `questions:` list) the examiner asks from'],
 ];
 
 function buildNotesMarkdown() {
@@ -664,14 +667,15 @@ function buildNotesMarkdown() {
   );
   w.add('Called by SZZ Notes', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [0, 0], { workflowInputs: { values: PORT_INPUTS.map((name) => ({ name })) } });
   const settingsNote = adapterSettings(w, 'markdown', MARKDOWN_SETTINGS, [240, 0]);
-  w.add('Operation', 'n8n-nodes-base.switch', 3.2, [480, 0], switchOn('={{ $json.operation }}', ['index', 'topic', 'committee', 'history', 'save_exam']));
+  w.add('Operation', 'n8n-nodes-base.switch', 3.2, [480, 0], switchOn('={{ $json.operation }}', ['index', 'topic', 'committee', 'history', 'save_exam', 'questions']));
   w.code('List Topic Notes', 'notes-markdown/index.js', [720, -240]);
   w.code('Read Topic Note', 'notes-markdown/topic.js', [720, -80]);
   w.code('Read Committee Records', 'notes-markdown/committee.js', [720, 80]);
   w.code('Read Exam History', 'notes-markdown/history.js', [720, 240]);
   w.code('Save Exam Note', 'notes-markdown/save-exam.js', [720, 400]);
+  w.code('Read Question Banks', 'notes-markdown/questions.js', [720, 560]);
   w.chain('Called by SZZ Notes', 'Settings', 'Operation');
-  ['List Topic Notes', 'Read Topic Note', 'Read Committee Records', 'Read Exam History', 'Save Exam Note'].forEach((n, i) => w.connect('Operation', n, i));
+  ['List Topic Notes', 'Read Topic Note', 'Read Committee Records', 'Read Exam History', 'Save Exam Note', 'Read Question Banks'].forEach((n, i) => w.connect('Operation', n, i));
   w.note(`## Notes adapter: Markdown folder\nPick it in **SZZ Notes** → Notes Adapter. Mount your vault into the container (\`-v /path/to/vault:/notes\`).\n\n${settingsNote}`, [-60, -560], 700, 360, 4);
   return w.toJSON({ callerPolicy: 'workflowsFromSameOwner' });
 }
@@ -712,6 +716,7 @@ const NOTION_SETTINGS = [
   ['TOPICS_DATABASE', 'string', '', 'Link to the topics database (⋯ → Copy link): a page per topic with properties `qid` (number) and `status` (select, `ready`)'],
   ['COMMITTEE_DATABASE', 'string', '', 'Link to komise-all.csv imported into Notion (columns Komisař, Číslo okruhu, Rok); empty = no committee frequency'],
   ['EXAMS_DATABASE', 'string', '', 'Link to your exams database (properties date, qid, subject, topic, grade, asked, covered, weak; missing ones are skipped); empty = not saved'],
+  ['QUESTIONS_DATABASE', 'string', '', 'Link to the questions database: a row per committee question (title = the question, property `qid`)'],
 ];
 
 function buildNotesNotion() {
@@ -720,7 +725,7 @@ function buildNotesNotion() {
   const notion = { credentials: notionCred() };
   w.add('Called by SZZ Notes', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [0, 0], { workflowInputs: { values: PORT_INPUTS.map((name) => ({ name })) } });
   const settingsNote = adapterSettings(w, 'notion', NOTION_SETTINGS, [240, 0]);
-  w.add('Operation', 'n8n-nodes-base.switch', 3.2, [480, 0], switchOn('={{ $json.operation }}', ['index', 'topic', 'committee', 'history', 'save_exam']));
+  w.add('Operation', 'n8n-nodes-base.switch', 3.2, [480, 0], switchOn('={{ $json.operation }}', ['index', 'topic', 'committee', 'history', 'save_exam', 'questions']));
   w.chain('Called by SZZ Notes', 'Settings', 'Operation');
 
   // topic page → markdown, images downloaded for Claude
@@ -767,19 +772,20 @@ function buildNotesNotion() {
     }),
     notion,
   );
-  w.add('Read As', 'n8n-nodes-base.switch', 3.2, [1680, 260], switchOn(`={{ ${op} }}`, ['index', 'committee', 'history']));
+  w.add('Read As', 'n8n-nodes-base.switch', 3.2, [1680, 260], switchOn(`={{ ${op} }}`, ['index', 'committee', 'history', 'questions']));
   w.code('Topic Pages', 'notes-notion/topics.js', [1920, 120]);
   w.code('Committee Rows', 'notes-notion/committee.js', [1920, 280]);
   w.code('Exam Rows', 'notes-notion/history.js', [1920, 440]);
+  w.code('Question Rows', 'notes-notion/questions.js', [1920, 600]);
   w.add('Get Data Source', 'n8n-nodes-base.httpRequest', 4.2, [1440, 40], notionRequest('GET', '/data_sources/{{ $json.data_sources[0].id }}'), notion);
   w.code('Exam Page', 'notes-notion/exam-page.js', [1680, 40]);
   w.add('Create Exam Page', 'n8n-nodes-base.httpRequest', 4.2, [1920, -60], notionRequest('POST', '/pages', { body: '={{ $json }}' }), notion);
-  [0, 2, 3, 4].forEach((i) => w.connect('Operation', 'Database ID', i));
+  [0, 2, 3, 4, 5].forEach((i) => w.connect('Operation', 'Database ID', i));
   w.chain('Database ID', 'Get Database', 'Save?');
   w.connect('Save?', 'Get Data Source', 0);
   w.connect('Save?', 'Query Database', 1);
   w.chain('Query Database', 'Read As');
-  ['Topic Pages', 'Committee Rows', 'Exam Rows'].forEach((n, i) => w.connect('Read As', n, i));
+  ['Topic Pages', 'Committee Rows', 'Exam Rows', 'Question Rows'].forEach((n, i) => w.connect('Read As', n, i));
   w.chain('Get Data Source', 'Exam Page', 'Create Exam Page');
 
   w.note(

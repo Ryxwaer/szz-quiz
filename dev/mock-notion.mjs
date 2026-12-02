@@ -4,6 +4,7 @@
 //   topics    → topic notes in <notes>/<topics folder> (frontmatter qid, subject, status)
 //   committee → <notes>/<committee csv>
 //   exams     → exam logs in <notes>/<logs folder>, plus pages created through the API
+//   questions → question banks in <notes>/<questions folder>, one row per question
 // Implements: GET /v1/databases/:id, GET /v1/data_sources/:id, POST /v1/data_sources/:id/query
 // (paged), GET /v1/pages/:id/markdown, POST /v1/pages; images are served from /files/...
 // with an expiring-link-like query string. GET /log lists the requests; GET /created the pages.
@@ -13,11 +14,12 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, basename, relative } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
-const [port = 5695, notes, topicsDir = 'SZZ', csvFile = 'Resources/komise-all.csv', logsDir = 'SZZ/Exams/Logs'] = process.argv.slice(2);
+const [port = 5695, notes, topicsDir = 'SZZ', csvFile = 'Resources/komise-all.csv', logsDir = 'SZZ/Exams/Logs', questionsDir = 'SZZ/Exams/Questions'] = process.argv.slice(2);
 export const DB = {
   topics: '1a000000000000000000000000000001',
   committee: '1a000000000000000000000000000002',
   exams: '1a000000000000000000000000000003',
+  questions: '1a000000000000000000000000000004',
 };
 const dsId = (db) => db.replace(/^1a/, '2b');
 const base = `http://127.0.0.1:${port}`;
@@ -66,7 +68,7 @@ const toNotionMarkdown = (body) =>
     .replace(/!\[\[([^\]|#]+)[^\]]*\]\]/g, (m, name) => (images.has(basename(name.trim())) ? `![](${base}/files/${encodeURIComponent(basename(name.trim()))}?X-Amz-Signature=abc&X-Amz-Expires=3600)` : m))
     .trim();
 
-const pages = { topics: [], committee: [], exams: [] };
+const pages = { topics: [], committee: [], exams: [], questions: [] };
 let n = 0;
 const uuid = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
 for (const file of files(join(notes, topicsDir), (x) => x.endsWith('.md'))) {
@@ -88,6 +90,13 @@ if (existsSync(join(notes, logsDir))) {
     if (fields.type !== 'szz-exam') continue;
     const list = (v) => (Array.isArray(v) ? v.join('\n') : '');
     pages.exams.push(page(uuid(), DB.exams, { Name: prop.title(basename(file, '.md')), date: prop.date(fields.date), qid: prop.number(fields.qid), subject: prop.select(fields.subject), grade: prop.select(fields.grade), asked: prop.text(fields.asked ?? ''), covered: prop.text(list(fields.covered)), weak: prop.text(list(fields.weak)) }, body.trim()));
+  }
+}
+if (existsSync(join(notes, questionsDir))) {
+  for (const file of files(join(notes, questionsDir), (x) => x.endsWith('.md'))) {
+    const { fields } = frontmatter(readFileSync(file, 'utf8'));
+    if (fields.type !== 'szz-questions' || !Array.isArray(fields.questions)) continue;
+    for (const q of fields.questions) pages.questions.push(page(uuid(), DB.questions, { 'Otázka': prop.title(q), qid: prop.number(fields.qid), subject: prop.select(fields.subject) }, ''));
   }
 }
 const schema = {
@@ -175,4 +184,4 @@ createServer(async (req, res) => {
     return send(res, 200, p);
   }
   return send(res, 400, { object: 'error', status: 400, code: 'invalid_request_url', message: `mock: ${req.method} ${path} not implemented` });
-}).listen(port, () => console.log(`mock Notion API on ${base}: ${pages.topics.length} topics, ${pages.committee.length} committee records, ${pages.exams.length} exams`));
+}).listen(port, () => console.log(`mock Notion API on ${base}: ${pages.topics.length} topics, ${pages.committee.length} committee records, ${pages.exams.length} exams, ${pages.questions.length} questions`));

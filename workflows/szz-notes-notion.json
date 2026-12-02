@@ -60,6 +60,12 @@
               "name": "EXAMS_DATABASE",
               "type": "string",
               "value": ""
+            },
+            {
+              "id": "c45deaec-6287-c64d-7d49-32326bfcca75",
+              "name": "QUESTIONS_DATABASE",
+              "type": "string",
+              "value": ""
             }
           ]
         },
@@ -89,7 +95,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "310aed6d-c9b8-9f01-194f-1c45615ccbbc",
+                    "id": "8e58712f-dea2-f8ad-58eb-f7d4b08dc9aa",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "index",
                     "operator": {
@@ -113,7 +119,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "8e58712f-dea2-f8ad-58eb-f7d4b08dc9aa",
+                    "id": "85242337-3c75-7981-72b7-48f648f9bc64",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "topic",
                     "operator": {
@@ -137,7 +143,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "85242337-3c75-7981-72b7-48f648f9bc64",
+                    "id": "aa4f89cf-e420-84cf-418d-f090dc161958",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "committee",
                     "operator": {
@@ -161,7 +167,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "aa4f89cf-e420-84cf-418d-f090dc161958",
+                    "id": "3656bfa5-d08b-3d7f-3cf8-5f27cf654800",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "history",
                     "operator": {
@@ -185,7 +191,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "3656bfa5-d08b-3d7f-3cf8-5f27cf654800",
+                    "id": "d6a232cb-0aa5-08fa-961d-d54037a5c0dc",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "save_exam",
                     "operator": {
@@ -198,6 +204,30 @@
               },
               "renameOutput": true,
               "outputKey": "save_exam"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fc662294-0028-9a97-1eec-7ac5f15e97f7",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "questions",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "questions"
             }
           ]
         },
@@ -223,7 +253,7 @@
           },
           "conditions": [
             {
-              "id": "d6a232cb-0aa5-08fa-961d-d54037a5c0dc",
+              "id": "7cab7857-2659-1b9f-846e-aac22d0af209",
               "leftValue": "={{ $json.ref }}",
               "rightValue": "",
               "operator": {
@@ -314,7 +344,7 @@
           },
           "conditions": [
             {
-              "id": "fc662294-0028-9a97-1eec-7ac5f15e97f7",
+              "id": "fb361d99-97d1-1273-59f9-a7bb8e93ac78",
               "leftValue": "={{ $json.images.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -399,7 +429,7 @@
         160
       ],
       "parameters": {
-        "jsCode": "// Which Notion database this operation uses (Settings): a database link, its ID, or a\n// \"Copy link to view\" URL all work. Not set → nothing to read or save.\nconst input = $('Settings').first().json;\nconst link = { index: input.TOPICS_DATABASE, committee: input.COMMITTEE_DATABASE, history: input.EXAMS_DATABASE, save_exam: input.EXAMS_DATABASE }[input.operation];\nif (!link) return input.operation === 'save_exam' ? [{ json: { saved: false } }] : [];\n\nconst id = String(link).replace(/-/g, '').match(/[0-9a-f]{32}(?![0-9a-f])/i)?.[0];\nif (!id) throw new Error(`Not a Notion database link: ${link}`);\nreturn [{ json: { operation: input.operation, databaseId: id } }];\n"
+        "jsCode": "// Which Notion database this operation uses (Settings): a database link, its ID, or a\n// \"Copy link to view\" URL all work. Not set → nothing to read or save.\nconst input = $('Settings').first().json;\nconst link = { index: input.TOPICS_DATABASE, committee: input.COMMITTEE_DATABASE, history: input.EXAMS_DATABASE, save_exam: input.EXAMS_DATABASE, questions: input.QUESTIONS_DATABASE }[input.operation];\nif (!link) return input.operation === 'save_exam' ? [{ json: { saved: false } }] : [];\n\nconst id = String(link).replace(/-/g, '').match(/[0-9a-f]{32}(?![0-9a-f])/i)?.[0];\nif (!id) throw new Error(`Not a Notion database link: ${link}`);\nreturn [{ json: { operation: input.operation, databaseId: id } }];\n"
       }
     },
     {
@@ -453,7 +483,7 @@
           },
           "conditions": [
             {
-              "id": "7cab7857-2659-1b9f-846e-aac22d0af209",
+              "id": "823be07f-9e99-6b3a-c51f-0f634c7cef94",
               "leftValue": "={{ $('Settings').first().json.operation === 'save_exam' }}",
               "rightValue": "",
               "operator": {
@@ -543,7 +573,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "fb361d99-97d1-1273-59f9-a7bb8e93ac78",
+                    "id": "5c08155f-f76c-cbb7-7c29-017bb319c3ca",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "index",
                     "operator": {
@@ -567,7 +597,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "823be07f-9e99-6b3a-c51f-0f634c7cef94",
+                    "id": "6ff081bf-0f29-3aeb-8157-21b4bc893f3c",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "committee",
                     "operator": {
@@ -591,7 +621,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "5c08155f-f76c-cbb7-7c29-017bb319c3ca",
+                    "id": "6c6665e9-f9fc-7d95-94fb-73f6121d92ea",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "history",
                     "operator": {
@@ -604,6 +634,30 @@
               },
               "renameOutput": true,
               "outputKey": "history"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "27594b76-838f-657d-8da2-769ee06ba2bf",
+                    "leftValue": "={{ $('Settings').first().json.operation }}",
+                    "rightValue": "questions",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "questions"
             }
           ]
         },
@@ -647,6 +701,19 @@
       ],
       "parameters": {
         "jsCode": "// One item per past exam in the exams database (rows written by SZZ Quiz, or your own):\n// date, qid, grade, asked, covered, weak.\nconst pages = $input.all().flatMap((item) => item.json.results ?? []);\n\n// A property value as plain text, whatever its type (number, select, text, formula...).\nfunction text(page, name) {\n  const key = Object.keys(page.properties).find((k) => k.toLowerCase() === name.toLowerCase());\n  const p = key && page.properties[key];\n  if (!p) return '';\n  const value = p[p.type];\n  if (value == null) return '';\n  if (['title', 'rich_text'].includes(p.type)) return value.map((t) => t.plain_text).join('');\n  if (['select', 'status'].includes(p.type)) return value.name;\n  if (p.type === 'multi_select') return value.map((o) => o.name).join('\\n');\n  if (p.type === 'date') return value.start;\n  if (p.type === 'formula') return String(value[value.type] ?? '');\n  return String(value);\n}\nconst list = (page, name) => text(page, name).split('\\n').map((s) => s.trim()).filter(Boolean);\n\nreturn pages\n  .filter((page) => !page.in_trash && /^\\d+$/.test(text(page, 'qid')))\n  .map((page) => ({\n    json: {\n      date: text(page, 'date'),\n      qid: String(Number(text(page, 'qid'))),\n      grade: text(page, 'grade'),\n      asked: text(page, 'asked'),\n      covered: JSON.stringify(list(page, 'covered')),\n      weak: JSON.stringify(list(page, 'weak')),\n    },\n  }));\n"
+      }
+    },
+    {
+      "id": "2f57efc3-c5a1-a955-6c6d-d2798273c3b0",
+      "name": "Question Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        600
+      ],
+      "parameters": {
+        "jsCode": "// One item per row of the questions database: qid and the question (the row's title).\nconst pages = $input.all().flatMap((item) => item.json.results ?? []);\n\nconst prop = (page, type) => Object.values(page.properties).find((p) => p.type === type);\nfunction number(page, name) {\n  const key = Object.keys(page.properties).find((k) => k.toLowerCase() === name.toLowerCase());\n  const p = key && page.properties[key];\n  if (!p) return NaN;\n  if (p.type === 'number') return p.number;\n  if (['rich_text', 'title'].includes(p.type)) return Number(p[p.type].map((t) => t.plain_text).join(''));\n  if (p.type === 'select') return Number(p.select?.name);\n  return NaN;\n}\n\nreturn pages\n  .filter((page) => !page.in_trash && Number.isInteger(number(page, 'qid')))\n  .map((page) => ({ qid: String(number(page, 'qid')), question: (prop(page, 'title')?.title ?? []).map((t) => t.plain_text).join('').trim() }))\n  .filter((q) => q.question)\n  .map((q) => ({ json: q }));\n"
       }
     },
     {
@@ -730,8 +797,8 @@
       }
     },
     {
-      "id": "d5585b91-f6b6-66e5-b878-c433b910e266",
-      "name": "Note 23",
+      "id": "ed2532b1-19eb-aefc-5e9b-286c2a11e220",
+      "name": "Note 24",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -739,7 +806,7 @@
         -860
       ],
       "parameters": {
-        "content": "## Notes adapter: Notion\nPick it in **SZZ Notes** → Notes Adapter.\n\n**Setup:** create a Notion connection (notion.so/profile/integrations → internal; read, update and insert content), put its secret in the **Notion** credential, share the page with your databases with it (⋯ → Connections), and fill in Settings.\n\n### Settings\n- **TOPICS_DATABASE**: Link to the topics database (⋯ → Copy link): a page per topic with properties `qid` (number) and `status` (select, `ready`)\n- **COMMITTEE_DATABASE**: Link to komise-all.csv imported into Notion (columns Komisař, Číslo okruhu, Rok); empty = no committee frequency\n- **EXAMS_DATABASE**: Link to your exams database (properties date, qid, subject, topic, grade, asked, covered, weak; missing ones are skipped); empty = not saved",
+        "content": "## Notes adapter: Notion\nPick it in **SZZ Notes** → Notes Adapter.\n\n**Setup:** create a Notion connection (notion.so/profile/integrations → internal; read, update and insert content), put its secret in the **Notion** credential, share the page with your databases with it (⋯ → Connections), and fill in Settings.\n\n### Settings\n- **TOPICS_DATABASE**: Link to the topics database (⋯ → Copy link): a page per topic with properties `qid` (number) and `status` (select, `ready`)\n- **COMMITTEE_DATABASE**: Link to komise-all.csv imported into Notion (columns Komisař, Číslo okruhu, Rok); empty = no committee frequency\n- **EXAMS_DATABASE**: Link to your exams database (properties date, qid, subject, topic, grade, asked, covered, weak; missing ones are skipped); empty = not saved\n- **QUESTIONS_DATABASE**: Link to the questions database: a row per committee question (title = the question, property `qid`)",
         "width": 760,
         "height": 440,
         "color": 4
@@ -781,6 +848,13 @@
         [
           {
             "node": "Has Page?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Database ID",
             "type": "main",
             "index": 0
           }
@@ -958,6 +1032,13 @@
         [
           {
             "node": "Exam Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Question Rows",
             "type": "main",
             "index": 0
           }

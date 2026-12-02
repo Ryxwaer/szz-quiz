@@ -2,14 +2,15 @@
 // Imports an Obsidian SZZ vault into Notion, in the shape the Notion notes adapter reads:
 //   <parent page>
 //   ├── SZZ okruhy           database: one page per topic note (shareable)
+//   ├── SZZ otázky           database: one row per committee question (shareable)
 //   └── SZZ súkromné         page (keep private: examiner names, your exams)
 //       ├── Komise           database: komise-all.csv
 //       └── SZZ skúšky       database: your exam logs
 //
 //   NOTION_TOKEN=ntn_... node tools/notion-import.mjs --vault <path> --parent <page link>
-//     [--topics SZZ] [--committee Resources/komise-all.csv] [--logs SZZ/Exams/Logs]
+//     [--topics SZZ] [--questions SZZ/Exams/Questions] [--committee Resources/komise-all.csv] [--logs SZZ/Exams/Logs]
 //     [--only PRL]           only topics of this subject (try one first)
-//     [--no-committee] [--no-logs]
+//     [--no-questions] [--no-committee] [--no-logs]
 //     [--state <file>]       progress file (default notion-import.state.json); rerun to resume
 //     [--preview <note.md>]  print what a note becomes, without calling Notion
 //
@@ -29,6 +30,7 @@ const vault = opt('vault');
 const parentLink = opt('parent');
 const topicsDir = opt('topics', 'SZZ');
 const committeeCsv = opt('committee', 'Resources/komise-all.csv');
+const questionsDir = opt('questions', 'SZZ/Exams/Questions');
 const logsDir = opt('logs', 'SZZ/Exams/Logs');
 const only = opt('only');
 const stateFile = opt('state', 'notion-import.state.json');
@@ -342,6 +344,29 @@ for (const { file, fields, body } of topicFiles) {
   console.log(`topic ${name}`);
 }
 
+// Question banks (one note per topic: type szz-questions, qid, questions list)
+if (!flag('no-questions') && existsSync(join(vault, questionsDir))) {
+  const questions = await database('questions', parentId, 'SZZ otázky', { 'Otázka': { title: {} }, qid: { number: {} }, subject: { select: {} } }, '❓');
+  const banks = files(join(vault, questionsDir), (n) => n.endsWith('.md'))
+    .map((file) => ({ file, fields: frontmatter(readFileSync(file, 'utf8')).fields }))
+    .filter(({ fields }) => fields.type === 'szz-questions' && Array.isArray(fields.questions))
+    .filter(({ fields }) => !only || wikiTarget(fields.subject) === only)
+    .sort((a, b) => Number(a.fields.qid) - Number(b.fields.qid));
+  for (const { file, fields } of banks) {
+    for (const [i, question] of fields.questions.entries()) {
+      const key = `question:${relative(vault, file)}:${i}`;
+      if (state.done[key]) continue;
+      await notion('POST', '/pages', {
+        parent: { type: 'data_source_id', data_source_id: questions.dataSource },
+        properties: { 'Otázka': { title: richText(question) }, qid: number(fields.qid), subject: select(wikiTarget(fields.subject)) },
+      });
+      state.done[key] = true;
+    }
+    save();
+    console.log(`questions Q${fields.qid}`);
+  }
+}
+
 // Committee records
 if (!flag('no-committee') && existsSync(join(vault, committeeCsv))) {
   const committee = await database(
@@ -468,5 +493,6 @@ function parseCsv(text) {
 console.log('\nDone. Settings for SZZ Notes · Notion:');
 console.log(`  TOPICS_DATABASE     ${state.databases.topics?.url ?? ''}`);
 console.log(`  COMMITTEE_DATABASE  ${state.databases.committee?.url ?? ''}`);
+console.log(`  QUESTIONS_DATABASE  ${state.databases.questions?.url ?? ''}`);
 console.log(`  EXAMS_DATABASE      ${state.databases.exams?.url ?? ''}`);
 if (skipped.length) console.log(`\nNot imported (${skipped.length}):\n- ` + [...new Set(skipped)].join('\n- '));

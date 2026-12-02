@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Builds catalog/<id>.json from an Obsidian SZZ vault laid out like the original:
 //   <vault>/<SUBJECT>/Q<nn> - <name>.md   topic notes, frontmatter qid, official wording as the leading "> ..." line
-//   <vault>/Exams/Questions/Q<n>.md       question banks (type: szz-questions, questions: [...])
+// The catalog holds the official topic list only. The committee questions stay in your notes
+// (Exams/Questions/Q<n>.md), read through SZZ Notes.
 // Usage: node tools/build-catalog.mjs <vault-dir> <output.json>
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
@@ -72,25 +73,13 @@ for (const subject of readdirSync(vaultDir)) {
       subject,
       name: name.replace(/^Q\d+ - /, ''),
       wording: officialWording(text),
-      questions: [],
     });
   }
-}
-
-const byQid = new Map(topics.map((t) => [t.qid, t]));
-const bankDir = join(vaultDir, 'Exams', 'Questions');
-for (const file of readdirSync(bankDir)) {
-  const front = parseFrontmatter(readFileSync(join(bankDir, file), 'utf8'));
-  if (front.type !== 'szz-questions') continue;
-  const topic = byQid.get(String(Number(front.qid)));
-  if (!topic) throw new Error(`Question bank ${file} has no topic note`);
-  topic.questions = front.questions;
 }
 
 topics.sort((a, b) => Number(a.qid) - Number(b.qid));
 for (const t of topics) {
   if (!t.wording) throw new Error(`Q${t.qid}: no official wording found`);
-  if (!t.questions.length) throw new Error(`Q${t.qid}: no questions`);
 }
 
 const catalog = {
@@ -102,4 +91,4 @@ const catalog = {
   topics,
 };
 writeFileSync(outFile, JSON.stringify(catalog, null, 2) + '\n');
-console.log(`${topics.length} topics, ${topics.reduce((n, t) => n + t.questions.length, 0)} questions -> ${outFile}`);
+console.log(`${topics.length} topics -> ${outFile}`);

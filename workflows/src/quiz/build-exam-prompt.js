@@ -13,7 +13,13 @@ const parseList = (value) => {
   }
 };
 
-const questions = topic.questions.map((q, i) => `${i + 1}. ${q}`).join('\n');
+// The committee's questions for this topic, from your notes (SZZ Notes → questions)
+const questions = $('Notes: Questions')
+  .all()
+  .map((item) => item.json)
+  .filter((q) => q.qid === topic.qid && q.question)
+  .map((q, i) => `${i + 1}. ${q.question}`)
+  .join('\n');
 
 const history = topic.history
   .map(
