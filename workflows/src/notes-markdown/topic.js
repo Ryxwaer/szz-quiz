@@ -30,16 +30,22 @@ function filesByName(dir, index = new Map()) {
 }
 
 const noteDir = path.dirname(path.join(notesRoot, file));
-const wikiEmbeds = [...text.matchAll(/!\[\[([^\]|#]+)/g)].map((m) => m[1].trim());
+const wikiEmbeds = [...text.matchAll(/!\[\[([^\]|#]+)(#[^\]|]*)?/g)].map((m) => ({ name: m[1].trim(), fragment: m[2] ?? '' }));
 const markdownEmbeds = [...text.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)]
   .map((m) => decodeURIComponent(m[1]))
   .filter((target) => !/^https?:/i.test(target));
 
 let byName = null;
 const imagePaths = new Set();
-for (const name of wikiEmbeds.filter((n) => IMAGE.test(n))) {
+for (const { name, fragment } of wikiEmbeds) {
+  // Excalidraw drawings: their exported PNG (tools/excalidraw-to-png.mjs or the plugin's
+  // auto-export), for "#^group=<id>" embeds the PNG of that group
+  const drawing = path.basename(name).replace(/\.md$/, '');
+  const group = fragment.match(/\^group=([\w-]+)/)?.[1];
+  const candidates = IMAGE.test(name) ? [path.basename(name)] : /\.excalidraw$/.test(drawing) ? [group && `${drawing}.${group}.png`, `${drawing}.png`].filter(Boolean) : [];
+  if (!candidates.length) continue;
   byName ??= filesByName(notesRoot);
-  const found = byName.get(path.basename(name));
+  const found = candidates.map((n) => byName.get(n)).find(Boolean);
   if (found) imagePaths.add(found);
 }
 for (const target of markdownEmbeds.filter((t) => IMAGE.test(t))) {

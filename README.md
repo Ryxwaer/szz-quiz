@@ -106,8 +106,20 @@ NOTION_TOKEN=ntn_... node tools/notion-import.mjs --vault /path/to/vault --paren
 `--only PRL` imports one subject first, to check the result; run it again without `--only` for
 the rest (it resumes where it stopped). The committee records and your exams go to a separate
 **SZZ súkromné** page: they name examiners, so keep that page private and share only the
-**SZZ okruhy** database. Excalidraw drawings are imported if the Excalidraw plugin exports them
-as SVG/PNG next to the drawing (its "Auto-export" setting); HTML embeds are skipped.
+**SZZ okruhy** database. HTML files you embed (`![[playground.html]]`) become Notion HTML blocks,
+interactive on the page.
+
+**Excalidraw drawings:** Claude (and Notion) can't read `.excalidraw` files, so export them to
+PNG once; both backends then use the PNG wherever the note embeds the drawing (also
+`#^group=` embeds of one group):
+
+```sh
+cd tools && npm install && npx playwright install chromium && cd ..
+node tools/excalidraw-to-png.mjs /path/to/vault
+```
+
+It writes `<drawing>.excalidraw.png` next to each drawing (run it again with `--force` after
+you change a drawing). The Excalidraw plugin's own PNG auto-export works too.
 
 ## How it works
 

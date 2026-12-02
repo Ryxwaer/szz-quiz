@@ -147,9 +147,10 @@ const wikiTarget = (s) => String(s ?? '').replace(/^\[\[|\]\]$/g, '').split('|')
 
 const IMAGE = /\.(png|jpe?g|gif|webp|svg)$/i;
 const imagesByName = new Map(files(vault, (n) => IMAGE.test(n)).map((f) => [basename(f), f]));
+const htmlByName = new Map(files(vault, (n) => /\.html?$/i.test(n)).map((f) => [basename(f), f]));
 const ALLOWED_TAGS = /^<\/?(audio|callout|equation|span|br|b|i|s|u|mention|columns|column|toggle|table|tr|td|th|colgroup|col|image|file|video|pdf|embed|bookmark)\b/i;
 
-// Returns [{ text } | { image: absolute path }], in page order.
+// Returns [{ text } | { image: absolute path } | { html: absolute path }], in page order.
 function convert(body, noteFile, note) {
   const out = [];
   let text = body.trim();
@@ -160,6 +161,8 @@ function convert(body, noteFile, note) {
   text = text
           // ![](youtube link) → video embed
           .replace(/!\[[^\]]*\]\((https?:\/\/(?:www\.)?(?:youtu\.be|youtube\.com)\/[^)\s]+)\)/g, '\n<video source="$1"></video>\n')
+          // <iframe src=…> (e.g. a Google Drive video) → Notion embed
+          .replace(/<iframe[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/iframe>/g, '\n<embed source="$1"></embed>\n')
           // audio players (R2 links) → Notion audio blocks
           .replace(/<audio[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/audio>/g, '\n<audio source="$1"></audio>\n')
           // single-line display math → bare $$ lines
@@ -178,8 +181,8 @@ function convert(body, noteFile, note) {
             const children = title.trim() ? lines : lines.split('\n').slice(1).join('\n').trim();
             return `<callout icon="${icon}">\n${head}${children ? `\n\n${children}` : ''}\n</callout>\n${embeds.map((e) => `\n${e}\n`).join('')}`;
           })
-          // image embeds → placeholders (uploaded separately)
-          .replace(/!\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]/g, (m, target) => {
+          // image and HTML embeds → placeholders (uploaded separately)
+          .replace(/!\[\[([^\]|#]+)(#[^\]|]*)?(?:\|[^\]]*)?\]\]/g, (m, target, fragment) => {
             const name = target.trim();
             if (IMAGE.test(name)) {
               const file = imagesByName.get(basename(name));
@@ -187,9 +190,14 @@ function convert(body, noteFile, note) {
               skipped.push(`${note}: image not found ${name}`);
               return '';
             }
-            // Excalidraw: its exported image (Excalidraw plugin → "Auto-export SVG/PNG")
+            // HTML playgrounds → Notion HTML blocks (rendered interactively)
+            if (/\.html?$/i.test(name) && htmlByName.has(basename(name))) return `\n\u0000${htmlByName.get(basename(name))}\u0000\n`;
+            // Excalidraw: its exported image (tools/excalidraw-to-png.mjs, or the plugin's auto-export);
+            // "#^group=<id>" embeds only that group
             const drawing = basename(name).replace(/\.md$/, '');
-            const exported = [`${drawing}.svg`, `${drawing}.png`, drawing.replace(/\.excalidraw$/, '.svg'), drawing.replace(/\.excalidraw$/, '.png')]
+            const group = fragment?.match(/\^group=([\w-]+)/)?.[1];
+            const exported = [group && `${drawing}.${group}.png`, `${drawing}.png`, `${drawing}.svg`, drawing.replace(/\.excalidraw$/, '.png'), drawing.replace(/\.excalidraw$/, '.svg')]
+              .filter(Boolean)
               .map((n) => imagesByName.get(n))
               .find(Boolean);
             if (/\.excalidraw$/.test(drawing) && exported) return `\n\u0000${exported}\u0000\n`;
@@ -209,17 +217,17 @@ function convert(body, noteFile, note) {
           .replace(/==([^=\n]+)==/g, '<span color="yellow_bg">$1</span>')
           // any other HTML-looking tag is shown as text
           .replace(/<(?=\/?[A-Za-z])/g, (lt, offset, s) => (ALLOWED_TAGS.test(s.slice(offset)) ? lt : '\\<'));
+  if (/\\<(iframe|div)\b/.test(text)) skipped.push(`${note}: HTML (iframe/div) kept as text`);
   text = text.replace(/\u0001(\d+)\u0001/g, (m, i) => code[Number(i)]);
-  if (/<iframe|<div/.test(body)) skipped.push(`${note}: HTML (iframe/div) kept as text`);
 
   for (const [i, chunk] of text.split('\u0000').entries()) {
-    if (i % 2) out.push({ image: chunk });
+    if (i % 2) out.push(/\.html?$/i.test(chunk) ? { html: chunk } : { image: chunk });
     else if (chunk.trim()) out.push({ text: chunk.trim() });
   }
   return out;
 }
 
-const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
+const MIME = { html: 'text/html', htm: 'text/html', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
 async function upload(file) {
   const type = MIME[extname(file).slice(1).toLowerCase()];
   const created = await notion('POST', '/file_uploads', { filename: basename(file), content_type: type });
@@ -258,11 +266,16 @@ async function fillPage(p, blocks, note) {
       await notion('PATCH', `/pages/${p.id}/markdown`, { type: 'insert_content', insert_content: { content: block.text }, markdown_version: 'v2' });
       continue;
     }
+    const file = block.image ?? block.html;
     try {
-      const id = await upload(block.image);
-      await notion('PATCH', `/blocks/${p.id}/children`, { children: [{ type: 'image', image: { type: 'file_upload', file_upload: { id } } }] });
+      const id = await upload(file);
+      // an uploaded .html file in an embed block is an HTML block, rendered on the page
+      const child = block.html
+        ? { type: 'embed', embed: { type: 'file_upload', file_upload: { id } } }
+        : { type: 'image', image: { type: 'file_upload', file_upload: { id } } };
+      await notion('PATCH', `/blocks/${p.id}/children`, { children: [child] });
     } catch (e) {
-      skipped.push(`${note}: image ${relative(vault, block.image)} failed (${e.message.slice(0, 120)})`);
+      skipped.push(`${note}: ${relative(vault, file)} failed (${e.message.slice(0, 120)})`);
     }
   }
 }
@@ -270,7 +283,7 @@ async function fillPage(p, blocks, note) {
 // ---------------------------------------------------------------- import
 if (preview) {
   for (const block of convert(frontmatter(readFileSync(preview, 'utf8')).body, preview, basename(preview))) {
-    console.log(block.text ?? `[image ${relative(vault, block.image)}]`);
+    console.log(block.text ?? (block.html ? `[html ${relative(vault, block.html)}]` : `[image ${relative(vault, block.image)}]`));
     if (block.text && (block.text.match(/<callout\b/g) ?? []).length !== (block.text.match(/<\/callout>/g) ?? []).length) console.log('warning: unclosed <callout> in this part (Notion will reject it)');
   }
   if (skipped.length) console.log(`\nNot imported:\n- ${skipped.join('\n- ')}`);
