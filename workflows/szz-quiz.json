@@ -1,0 +1,3668 @@
+{
+  "id": "SzzQuizMain00001",
+  "name": "SZZ Quiz",
+  "description": "Oral state-exam (SZZ) practice over Telegram: picks a topic, Claude examines you on it, an independent Claude committee grades the transcript.",
+  "nodes": [
+    {
+      "id": "0e8cc06c-f570-4d6f-9938-6ebc131b797f",
+      "name": "Telegram",
+      "type": "CUSTOM.telegramPollingTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ]
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "9ebcf875-4b97-473d-b532-0b9a1de4eccc",
+      "name": "Replay",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "9c939745-262e-4212-aa22-372ec888e61b",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a1d62f84-63d4-4994-9d8a-c4b2047e3ec2",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "529546d6-4530-4264-b8db-3409e9d26f3a",
+              "name": "ALLOWED_CHAT_IDS",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "1b3cfbeb-6f08-4c61-a714-10acf75e2b17",
+              "name": "SCHOOL_LABEL",
+              "type": "string",
+              "value": "VUT FIT, špecializácia NISD"
+            },
+            {
+              "id": "b89db870-52d7-4ab0-a9cd-13052eb32533",
+              "name": "CATALOG_FILE",
+              "type": "string",
+              "value": "/opt/szz/catalog/vut-fit-nisd-2026.json"
+            },
+            {
+              "id": "78795f7e-2e22-4a34-ac80-64fff78a7b75",
+              "name": "NOTES_BACKEND",
+              "type": "string",
+              "value": "markdown"
+            },
+            {
+              "id": "42259a97-ceda-439b-8dae-d4356fd71279",
+              "name": "NOTES_ROOT",
+              "type": "string",
+              "value": "/notes"
+            },
+            {
+              "id": "152f3e6d-1f14-42d6-820f-f505dbbe0c36",
+              "name": "TOPICS_FOLDER",
+              "type": "string",
+              "value": "SZZ"
+            },
+            {
+              "id": "8782c053-f874-45cb-8f28-e313364670a6",
+              "name": "ONLY_READY_TOPICS",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "10db7033-bfcc-473b-8a4d-b1c508a4a944",
+              "name": "COMMITTEE_FILE",
+              "type": "string",
+              "value": "Resources/komise-all.csv"
+            },
+            {
+              "id": "b49fc178-ce55-423d-a40b-bbc1f2056d09",
+              "name": "COMMITTEE_MEMBERS",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "5e3051dc-2a51-4696-9a11-1d6daacf6ab4",
+              "name": "COMMITTEE_SINCE_YEAR",
+              "type": "number",
+              "value": 2019
+            },
+            {
+              "id": "511a05d8-a3bc-41b7-b9b1-eba3a6c2748f",
+              "name": "FREQUENCY_INFLUENCE",
+              "type": "number",
+              "value": 0.5
+            },
+            {
+              "id": "3111e6a1-bbb1-4805-aafe-db6eefbf7655",
+              "name": "GRADE_WINDOW",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "f64c5313-df31-407b-97db-5fd72b719a14",
+              "name": "RECENCY_DAYS",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "55f95382-5e22-4a57-ba8d-58131f911d57",
+              "name": "MODEL_EXAMINER",
+              "type": "string",
+              "value": "sonnet"
+            },
+            {
+              "id": "962a0020-87f3-4a04-80d3-53e1b37db671",
+              "name": "EFFORT_EXAMINER",
+              "type": "string",
+              "value": "medium"
+            },
+            {
+              "id": "392cb594-7e0d-4fb8-90de-bc79be0aa42b",
+              "name": "MODEL_GRADER",
+              "type": "string",
+              "value": "opus"
+            },
+            {
+              "id": "dc7439f0-dcaf-4c81-80d6-65648c264d3d",
+              "name": "EFFORT_GRADER",
+              "type": "string",
+              "value": "high"
+            },
+            {
+              "id": "5b69df10-e070-4e09-b50b-c6122155bca4",
+              "name": "EXAM_LOG_FOLDER",
+              "type": "string",
+              "value": "SZZ/Exams/Logs"
+            },
+            {
+              "id": "1c2db706-bc66-404d-b238-1867c6f3c505",
+              "name": "VOICE_TRANSCRIPTION",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "3af05478-6f8b-4bc3-8c8e-49e8a73930db",
+              "name": "VOICE_REPLIES",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "5958d6c7-7f93-4a39-aa78-68a6620b2f49",
+              "name": "TTS_VOICE",
+              "type": "string",
+              "value": "sk-SK-LukasNeural"
+            },
+            {
+              "id": "381b9829-dd32-44ef-a602-4610bc83075c",
+              "name": "TEMP_DIR",
+              "type": "string",
+              "value": "/tmp/szz"
+            },
+            {
+              "id": "2c73e67a-1f98-45cd-b769-3bef7960ffad",
+              "name": "CLAUDE_WORKDIR",
+              "type": "string",
+              "value": "/home/node/.n8n/claude"
+            },
+            {
+              "id": "7e4f8552-c474-41ea-b37f-8967d758c9d0",
+              "name": "TIMEZONE",
+              "type": "string",
+              "value": "Europe/Prague"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "757d44d1-99af-4f72-9bfd-0ddf70a70dc4",
+      "name": "Error?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8550da6f-aac0-47c1-9c34-bea95cb1fef5",
+              "leftValue": "={{ $json.execution !== undefined && $json.workflow !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "2478eb34-7c15-47bc-868a-712da9d3eeb1",
+      "name": "Error Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        420
+      ],
+      "parameters": {
+        "jsCode": "// Something failed: tell the student (the first chat in ALLOWED_CHAT_IDS), with details.\nconst config = $('Config').first().json;\nconst failure = $('Config').first().json; // the Error Trigger data, passed through Config\n\nconst chatId = String(config.ALLOWED_CHAT_IDS || '').split(/[\\s,]+/).filter(Boolean)[0];\nif (!chatId) return [];\n\nconst node = failure.execution?.error?.node?.name ?? failure.execution?.lastNodeExecuted ?? '?';\nconst message = String(failure.execution?.error?.message ?? 'neznáma chyba').slice(0, 600);\nconst text = `⚠️ Niečo sa pokazilo a tvoja správa sa nespracovala. Skús ju poslať znova.\\n\\nUzol: ${node}\\nChyba: ${message}`;\nreturn [{ json: { chatId, text } }];\n"
+      }
+    },
+    {
+      "id": "31bee6a0-93c8-4031-a17b-96e883105cd7",
+      "name": "Send Error",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        420
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "b230c5d5-49fb-486b-873a-ebf7f36e0c85",
+      "name": "Route Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Turns one Telegram update into a request: what the student wants and from which chat.\n// Also decides whether this chat may use the bot (Config → ALLOWED_CHAT_IDS).\nconst config = $('Config').first().json;\nconst update = $('Config').first().json; // Config passes the trigger data through\n\nconst request = {\n  action: 'ignore', // start | dist | answer | continue | tts_verdict | ignore\n  chatId: null,\n  text: '',\n  voiceFileId: null,\n  photoFileId: null,\n  callbackId: null,\n  qid: null, // \"/quiz 22\" asks for a specific topic\n  subject: null, // \"/quiz TIN\" or any other text filters topics\n  allowed: false,\n  allowlistEmpty: false,\n};\n\nif (update.callback_query) {\n  const query = update.callback_query;\n  request.chatId = String(query.message?.chat?.id ?? query.from.id);\n  request.callbackId = query.id;\n  const buttonActions = { new_question: 'start', continue: 'continue', tts_verdict: 'tts_verdict' };\n  request.action = buttonActions[query.data] ?? 'ignore';\n} else if (update.message) {\n  const message = update.message;\n  request.chatId = String(message.chat.id);\n  const voice = message.voice || message.audio || message.video_note;\n  if (voice) {\n    request.action = 'answer';\n    request.voiceFileId = voice.file_id;\n  } else if (message.photo?.length) {\n    request.action = 'answer';\n    request.photoFileId = message.photo[message.photo.length - 1].file_id; // largest size\n    request.text = (message.caption || '').trim();\n  } else if (message.text) {\n    const text = message.text.trim();\n    const quiz = text.match(/^\\/(quiz|start)(?:@\\w+)?\\b\\s*(.*)$/i);\n    if (/^\\/dist\\b/i.test(text)) {\n      request.action = 'dist';\n    } else if (quiz) {\n      request.action = 'start';\n      const argument = quiz[2].trim();\n      if (/^\\d+$/.test(argument)) request.qid = String(Number(argument));\n      else if (argument) request.subject = argument;\n    } else {\n      request.action = 'answer';\n      request.text = text;\n    }\n  }\n}\n\nconst allowed = String(config.ALLOWED_CHAT_IDS || '')\n  .split(/[\\s,]+/)\n  .filter(Boolean);\nrequest.allowlistEmpty = allowed.length === 0;\nrequest.allowed = allowed.includes(request.chatId) && request.action !== 'ignore';\n\nreturn [{ json: request }];\n"
+      }
+    },
+    {
+      "id": "ee831c5e-e8cd-4bca-a67c-d17c4e3523a8",
+      "name": "Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "60ab1147-c77f-4a66-a7a9-a0694f0aa568",
+              "leftValue": "={{ $json.allowed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "a9499cc3-e7d7-4398-aa6d-59a1acb6d27a",
+      "name": "Allowlist Empty?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "16b10af6-4872-4ccb-af57-36fbfb627f89",
+              "leftValue": "={{ $json.allowlistEmpty && !!$json.chatId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "52c2e841-58e5-4f32-b940-b4e6f2aac9d0",
+      "name": "Send Chat ID",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1340,
+        420
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=Ahoj! Tvoje chat ID je {{ $json.chatId }}.\nVlož ho v n8n do uzla Config → ALLOWED_CHAT_IDS a workflow znova publikuj. Potom napíš /quiz.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "d0626c32-ad41-4164-9108-b9890c264a6d",
+      "name": "Show Typing",
+      "type": "CUSTOM.telegramTypingSession",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        200
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "action": "typing",
+        "maxDurationSeconds": 600
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "dcdb4d2d-3fd4-429f-8d0f-379a83e0052c",
+      "name": "Button?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1340,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1af7d5c8-aadd-44d4-8ad8-f15691f944f3",
+              "leftValue": "={{ $json.callbackId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "be749246-5eb8-4e33-a500-2a105f5ae544",
+      "name": "Answer Button",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1560,
+        40
+      ],
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.callbackId }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "fb4a54f1-26e1-4138-b8a6-dd6948d34eb6",
+      "name": "Voice?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "16112fa2-2b95-40ed-942a-233faa568431",
+              "leftValue": "={{ $json.voiceFileId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "29f9dd30-000e-4352-a877-f85af2232e25",
+      "name": "Transcription On?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1780,
+        360
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4565f377-c964-4ba2-8b50-8bbda9990859",
+              "leftValue": "={{ $('Config').first().json.VOICE_TRANSCRIPTION }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "7fff4f23-c8d4-43d1-a7a7-edffadde0c30",
+      "name": "Download Voice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2000,
+        360
+      ],
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Route Update').first().json.voiceFileId }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "efb1b977-8c71-4338-832b-c8ecfa07b413",
+      "name": "Fix Voice Filename",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// Groq needs a file name with an audio extension; Telegram voice notes are OGG/Opus.\nconst item = $input.first();\nitem.binary.data.fileName = 'voice.ogg';\nitem.binary.data.mimeType = 'audio/ogg';\nreturn [item];\n"
+      }
+    },
+    {
+      "id": "eee23b3d-17cc-42bb-9385-d829783b7030",
+      "name": "Transcribe (Groq)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2440,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "model",
+              "value": "whisper-large-v3"
+            },
+            {
+              "name": "language",
+              "value": "sk"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "groqApi": {
+          "id": "SzzCredGroq00001",
+          "name": "Groq"
+        }
+      }
+    },
+    {
+      "id": "7fc4d324-0182-4298-b597-fdb1a3e1b680",
+      "name": "Echo Transcript",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2660,
+        360
+      ],
+      "parameters": {
+        "chatId": "={{ $('Route Update').first().json.chatId }}",
+        "text": "=🎤 {{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_notification": true
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "1b032583-53de-4cb2-bae2-76fa88f8282c",
+      "name": "Voice To Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        360
+      ],
+      "parameters": {
+        "jsCode": "const text = ($('Transcribe (Groq)').first().json.text || '').trim();\nreturn [{ json: { text } }];\n"
+      }
+    },
+    {
+      "id": "fd75761e-afe3-479b-8eb2-6d83128ceccc",
+      "name": "Voice Off Hint",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2000,
+        520
+      ],
+      "parameters": {
+        "chatId": "={{ $('Route Update').first().json.chatId }}",
+        "text": "Hlasové správy sú vypnuté (Config → VOICE_TRANSCRIPTION a Groq credential). Napíš odpoveď textom.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "6e8bd63e-975e-46a9-9c8b-8ec806c221d7",
+      "name": "Photo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1780,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "43c2f1b8-2b85-49fe-811e-72cc6a84c8ae",
+              "leftValue": "={{ $json.photoFileId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "7c69e64a-5d69-4ec6-a37e-d8c7a20c7d29",
+      "name": "Download Photo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2000,
+        200
+      ],
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Route Update').first().json.photoFileId }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "5d8902d5-59c7-49c7-bb0f-743ae5da1047",
+      "name": "Save Photo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Saves the student's photo to a file, so Claude can read it by path.\nconst fs = require('fs');\nconst path = require('path');\n\nconst config = $('Config').first().json;\nconst fileId = $('Route Update').first().json.photoFileId;\nconst dir = path.join(config.TEMP_DIR, 'photos');\nfs.mkdirSync(dir, { recursive: true });\n\nconst photoPath = path.join(dir, `${fileId}.jpg`);\nfs.writeFileSync(photoPath, await this.helpers.getBinaryDataBuffer(0, 'data'));\nreturn [{ json: { photoPath } }];\n"
+      }
+    },
+    {
+      "id": "8b146d60-934d-4b48-9a8e-e19a97c9a41a",
+      "name": "Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3100,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// One request item for the rest of the workflow, whichever input path ran:\n// text as typed, a voice note as its transcript, a photo as a file path.\nconst request = { ...$('Route Update').first().json };\n\nif ($('Voice To Text').isExecuted) {\n  request.text = $('Voice To Text').first().json.text;\n  request.wasVoice = true;\n}\nif ($('Save Photo').isExecuted) {\n  request.photoPath = $('Save Photo').first().json.photoPath;\n}\nreturn [{ json: request }];\n"
+      }
+    },
+    {
+      "id": "e90ccdba-7808-4946-807d-c4d9f5aa59e8",
+      "name": "Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3320,
+        200
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c94abdd6-ab2b-4417-9370-4d7ec483fd23",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "83b4d1ba-c794-4b8f-9cd2-ac74f39ff8c3",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "dist",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "21f47f4d-db28-4329-817c-fbcb95894bf7",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "answer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "21295e02-5655-40e0-a6c9-10603432f01d",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "continue",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "23e39832-3e34-438c-93f0-fd44ae42646d",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "tts_verdict",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "voice"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ee390995-5977-4c3a-be13-f52519cc26d7",
+      "name": "Create Session Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3540,
+        -300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "szz_sessions",
+        "columns": {
+          "column": [
+            {
+              "name": "chatId",
+              "type": "string"
+            },
+            {
+              "name": "sessionId",
+              "type": "string"
+            },
+            {
+              "name": "phase",
+              "type": "string"
+            },
+            {
+              "name": "qid",
+              "type": "string"
+            },
+            {
+              "name": "subject",
+              "type": "string"
+            },
+            {
+              "name": "topicName",
+              "type": "string"
+            },
+            {
+              "name": "transcript",
+              "type": "string"
+            },
+            {
+              "name": "verdictText",
+              "type": "string"
+            },
+            {
+              "name": "busyAt",
+              "type": "string"
+            },
+            {
+              "name": "pending",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "e2cb1906-4c77-4e28-9c01-8f5d2feb51e1",
+      "name": "Create Exam Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3760,
+        -300
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "szz_exams",
+        "columns": {
+          "column": [
+            {
+              "name": "date",
+              "type": "string"
+            },
+            {
+              "name": "qid",
+              "type": "string"
+            },
+            {
+              "name": "subject",
+              "type": "string"
+            },
+            {
+              "name": "topic",
+              "type": "string"
+            },
+            {
+              "name": "asked",
+              "type": "string"
+            },
+            {
+              "name": "grade",
+              "type": "string"
+            },
+            {
+              "name": "covered",
+              "type": "string"
+            },
+            {
+              "name": "weak",
+              "type": "string"
+            },
+            {
+              "name": "transcript",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "6226dfd9-8e88-40ad-9624-7f95fd0f5777",
+      "name": "Notes: Index",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3980,
+        -300
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "operation": "index",
+            "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
+            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "file": "",
+            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
+            "logPath": "",
+            "content": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "operation",
+              "displayName": "operation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "notesRoot",
+              "displayName": "notesRoot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "topicsFolder",
+              "displayName": "topicsFolder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "file",
+              "displayName": "file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committeeFile",
+              "displayName": "committeeFile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "logPath",
+              "displayName": "logPath",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "4138bd57-cab8-416b-ac08-84afc7f7fd81",
+      "name": "Notes: Committee Records",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4200,
+        -300
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "operation": "committee",
+            "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
+            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "file": "",
+            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
+            "logPath": "",
+            "content": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "operation",
+              "displayName": "operation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "notesRoot",
+              "displayName": "notesRoot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "topicsFolder",
+              "displayName": "topicsFolder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "file",
+              "displayName": "file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committeeFile",
+              "displayName": "committeeFile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "logPath",
+              "displayName": "logPath",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "024dcab2-7f83-4fba-9f81-1cab3ab0555f",
+      "name": "Notes: Exam History",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4420,
+        -460
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "operation": "history",
+            "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
+            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "file": "",
+            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
+            "logPath": "={{ $('Config').first().json.EXAM_LOG_FOLDER }}",
+            "content": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "operation",
+              "displayName": "operation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "notesRoot",
+              "displayName": "notesRoot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "topicsFolder",
+              "displayName": "topicsFolder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "file",
+              "displayName": "file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committeeFile",
+              "displayName": "committeeFile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "logPath",
+              "displayName": "logPath",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "2be9c60b-e290-41ae-86e4-39ee13d16716",
+      "name": "Load Exam History",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4420,
+        -300
+      ],
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_exams"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "926d7d1b-e918-46a4-9a53-002a51e8ce3a",
+      "name": "Pick Topic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4640,
+        -300
+      ],
+      "parameters": {
+        "jsCode": "// Picks the next exam topic, or (for /dist) simulates how often each topic would be picked.\n//\n// Weight of a topic = how often committees asked it × how well you did × how recently.\n// - Topics you were never examined on go first.\n// - Frequency comes from the committee records in your notes (komise-all.csv). With\n//   COMMITTEE_MEMBERS set, only those examiners count.\n// - Grade factor averages your last GRADE_WINDOW grades (missing ones count as C),\n//   so weak topics come back more often.\n// - Recency drops a topic to 0 on the day you were examined and ramps back over RECENCY_DAYS.\nconst fs = require('fs');\n\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\n\nconst GRADE_FACTORS = { A: 0.3, B: 0.5, C: 1.0, D: 1.5, E: 1.5, F: 1.5 };\nconst FALLBACK_GRADE = 'C';\nconst NEVER_ASKED_BONUS = 0.3; // keeps never-asked topics in the pool\nconst GRADE_WINDOW = Number(config.GRADE_WINDOW);\nconst RECENCY_DAYS = Number(config.RECENCY_DAYS);\nconst FREQUENCY_INFLUENCE = Number(config.FREQUENCY_INFLUENCE); // 0 = ignore, 1 = linear\nconst SIMULATION_DRAWS = 100000;\n\nconst fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();\nconst surname = (name) => fold(name).split(/\\s+/).pop();\n\nfunction loadTopics() {\n  const catalog = JSON.parse(fs.readFileSync(config.CATALOG_FILE, 'utf8'));\n  const notes = new Map($('Notes: Index').all().map((item) => [item.json.qid, item.json]));\n  return catalog.topics.map((topic) => ({\n    ...topic,\n    note: notes.get(topic.qid) ?? null, // { file, status } of your note for this topic\n  }));\n}\n\nfunction countAskedPerTopic() {\n  const members = String(config.COMMITTEE_MEMBERS || '')\n    .split(',')\n    .map(surname)\n    .filter(Boolean);\n  const counts = new Map();\n  for (const { json: record } of $('Notes: Committee Records').all()) {\n    if (!record.qid || Number(record.year) < Number(config.COMMITTEE_SINCE_YEAR)) continue;\n    if (members.length && !members.includes(surname(record.examiner))) continue;\n    counts.set(record.qid, (counts.get(record.qid) ?? 0) + 1);\n  }\n  return counts;\n}\n\n// Past exams: the exam log notes if you keep them (EXAM_LOG_FOLDER), otherwise the szz_exams table.\nfunction loadHistory() {\n  const history = new Map();\n  const fromNotes = $('Notes: Exam History').all().map((item) => item.json).filter((exam) => exam.qid);\n  const fromTable = $('Load Exam History').all().map((item) => item.json);\n  const exams = (fromNotes.length ? fromNotes : fromTable)\n    .filter((exam) => exam.qid)\n    .sort((a, b) => String(a.date).localeCompare(String(b.date)));\n  for (const exam of exams) {\n    if (!history.has(exam.qid)) history.set(exam.qid, []);\n    history.get(exam.qid).push(exam);\n  }\n  return history;\n}\n\nfunction gradeFactor(exams) {\n  const factors = exams.slice(-GRADE_WINDOW).map((exam) => {\n    const letter = [...String(exam.grade).toUpperCase()].find((ch) => ch in GRADE_FACTORS) ?? FALLBACK_GRADE;\n    return GRADE_FACTORS[letter];\n  });\n  while (factors.length < GRADE_WINDOW) factors.push(GRADE_FACTORS[FALLBACK_GRADE]);\n  return factors.reduce((sum, f) => sum + f, 0) / GRADE_WINDOW;\n}\n\nfunction recencyFactor(exams) {\n  const last = new Date(exams[exams.length - 1].date);\n  if (Number.isNaN(last.getTime())) return 1;\n  const days = (Date.now() - last.getTime()) / 86400000;\n  return Math.min(1, days / RECENCY_DAYS);\n}\n\nfunction weightOf(topic, askedCount, exams) {\n  const frequency = askedCount === null ? 1 : (askedCount + NEVER_ASKED_BONUS) ** FREQUENCY_INFLUENCE;\n  if (!exams.length) return frequency;\n  return frequency * gradeFactor(exams) * recencyFactor(exams);\n}\n\nfunction buildPool(topics, asked, history) {\n  let pool = topics;\n  if (config.ONLY_READY_TOPICS) {\n    const ready = pool.filter((t) => t.note?.status === 'ready');\n    if (ready.length) pool = ready; // no statuses in the notes at all → every topic counts\n  }\n  if (request.subject) {\n    const needle = fold(request.subject);\n    pool = pool.filter((t) => fold(t.subject).includes(needle) || fold(t.name).includes(needle));\n    if (!pool.length) throw new Error(`Žiadny okruh nezodpovedá \"${request.subject}\"`);\n  }\n  const examsOf = (t) => history.get(t.qid) ?? [];\n  const unseen = pool.filter((t) => !examsOf(t).length);\n  if (unseen.length) pool = unseen;\n  const hasCommitteeData = asked.size > 0;\n  const weights = pool.map((t) => weightOf(t, hasCommitteeData ? asked.get(t.qid) ?? 0 : null, examsOf(t)));\n  return { pool, weights, unseenOnly: unseen.length > 0 };\n}\n\nfunction weightedChoice(pool, weights) {\n  const total = weights.reduce((sum, w) => sum + w, 0);\n  let roll = Math.random() * total;\n  for (let i = 0; i < pool.length; i++) {\n    roll -= weights[i];\n    if (roll <= 0) return pool[i];\n  }\n  return pool[pool.length - 1];\n}\n\n// ---- main ----\nconst topics = loadTopics();\nconst asked = countAskedPerTopic();\nconst history = loadHistory();\n\nif (request.action === 'dist') {\n  // Monte Carlo over the same pool, weights and sampler as a real pick\n  const { pool, weights, unseenOnly } = buildPool(topics, asked, history);\n  const counts = new Map(pool.map((t) => [t.qid, 0]));\n  for (let i = 0; i < SIMULATION_DRAWS; i++) {\n    const t = weightedChoice(pool, weights);\n    counts.set(t.qid, counts.get(t.qid) + 1);\n  }\n  const rows = pool\n    .map((t) => ({ label: `${t.subject} Q${t.qid}`, asked: asked.get(t.qid) ?? 0, pct: (100 * counts.get(t.qid)) / SIMULATION_DRAWS }))\n    .sort((a, b) => b.pct - a.pct);\n  return [{ json: { simulate: true, poolSize: pool.length, unseenOnly, rows } }];\n}\n\nlet chosen;\nif (request.qid) {\n  chosen = topics.find((t) => t.qid === request.qid);\n  if (!chosen) throw new Error(`Okruh ${request.qid} neexistuje`);\n} else {\n  const { pool, weights } = buildPool(topics, asked, history);\n  chosen = weightedChoice(pool, weights);\n}\n\nreturn [\n  {\n    json: {\n      simulate: false,\n      qid: chosen.qid,\n      subject: chosen.subject,\n      name: chosen.name,\n      wording: chosen.wording,\n      questions: chosen.questions,\n      noteFile: chosen.note?.file ?? null,\n      history: (history.get(chosen.qid) ?? []).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),\n    },\n  },\n];\n"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "f638567b-a516-4ba9-873b-9919df83caec",
+      "name": "Distribution?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4860,
+        -300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "146ce393-3500-4869-8782-4d96a7ee3e09",
+              "leftValue": "={{ $json.simulate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "dc1872b6-d784-455c-bc99-b62ac9974527",
+      "name": "Format Distribution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5080,
+        -480
+      ],
+      "parameters": {
+        "jsCode": "// /dist: the picker's simulated probabilities as a text bar chart.\nconst sim = $('Pick Topic').first().json;\nconst TOP = 25;\nconst BAR_WIDTH = 20;\n\nconst max = Math.max(...sim.rows.map((r) => r.pct), 1e-9);\nconst lines = sim.rows.slice(0, TOP).map((r) => {\n  const bar = '█'.repeat(Math.max(1, Math.round((r.pct / max) * BAR_WIDTH)));\n  return `${r.label.padEnd(9)} ${r.pct.toFixed(1).padStart(5)}% ${bar}`;\n});\nconst rest = sim.rows.slice(TOP);\nif (rest.length) lines.push(`… ďalších ${rest.length}: ${rest.reduce((s, r) => s + r.pct, 0).toFixed(1)}%`);\n\nconst header = `Pravdepodobnosť výberu okruhu (${sim.poolSize} v poole${sim.unseenOnly ? ', len doteraz neskúšané' : ''})`;\nreturn [{ json: { chatId: $('Input').first().json.chatId, html: `${header}\\n<pre>${lines.join('\\n')}</pre>` } }];\n"
+      }
+    },
+    {
+      "id": "bce4580b-658f-44f0-86da-859b450f7b9c",
+      "name": "Send Distribution",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5300,
+        -480
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.html }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "3ea4e2a1-8d71-43de-9521-8dc19f8bc61d",
+      "name": "Notes: Topic",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        5080,
+        -300
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "operation": "topic",
+            "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
+            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "file": "={{ $json.noteFile }}",
+            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
+            "logPath": "",
+            "content": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "operation",
+              "displayName": "operation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "notesRoot",
+              "displayName": "notesRoot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "topicsFolder",
+              "displayName": "topicsFolder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "file",
+              "displayName": "file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committeeFile",
+              "displayName": "committeeFile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "logPath",
+              "displayName": "logPath",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "ff793303-84fa-4714-b94a-91dc35c3e3bf",
+      "name": "Build Exam Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5300,
+        -300
+      ],
+      "parameters": {
+        "jsCode": "// Starts a new exam: the examiner's system prompt with the topic, the committee's questions,\n// your history on this topic, your notes and the paths of the topic's images.\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\nconst topic = $('Pick Topic').first().json;\nconst note = $('Notes: Topic').first().json; // { markdown, imagePaths } or empty without a note\n\nconst parseList = (value) => {\n  try {\n    return Array.isArray(value) ? value : JSON.parse(value || '[]');\n  } catch {\n    return [];\n  }\n};\n\nconst questions = topic.questions.map((q, i) => `${i + 1}. ${q}`).join('\\n');\n\nconst history = topic.history\n  .map(\n    (h) =>\n      `- ${h.date}: známka ${h.grade}` +\n      (h.asked ? `; položená otázka: ${h.asked}` : '') +\n      `; pokryté: ${parseList(h.covered).join(', ')}; slabé: ${parseList(h.weak).join(', ')}`,\n  )\n  .join('\\n');\n\nconst images = (note.imagePaths ?? []).map((p) => `- ${p}`).join('\\n');\n\nconst systemPrompt = `Si skúšajúci profesor na štátnej záverečnej skúške (SZZ) na ${config.SCHOOL_LABEL}. Používateľ je študent, ktorý sa pripravuje na štátnice. Simuluješ ústnu skúšku cez Telegram. Skúšaš okruh ${topic.qid}: ${topic.name} (predmet ${topic.subject}).\n\nOficiálne znenie okruhu: ${topic.wording}\n\n## Položenie otázky\n- Vyber jednu z otázok komisie nižšie: primárne takú, ktorá podľa histórie ešte nebola položená. Slabé miesta z minulých pokusov rieš doplňujúcimi otázkami počas dialógu.\n- Prvou správou napíš len samotnú otázku v tvare \"Otázka ${topic.qid}: <znenie otázky>\" - žiadny úvodný text, žiadne komentáre okolo.\n- Otázku píš v slovenčine, stručne a priamo, ako by ju položil profesor. Drž sa znenia pripravenej otázky.\n- Obsah v hranatých zátvorkách [...] vnútri otázok sú nápovedy pre teba (očakávané body, príklady, upresnenia) - nie sú súčasťou znenia. Pri položení otázky ich vynechaj; použi ich pri navádzaní a opravovaní odpovedí.\n- Študent nemá k dispozícii tabuľu - nemôže kresliť, ale môže popísať, ako by to robil, alebo poslať fotku nákresu.\n- Až po odpovedi študenta sa rozvinie prirodzený dialóg.\n\n## Vedenie skúšky\n- Pýtaj sa v slovenčine - študent odpovedá v slovenčine alebo češtine.\n- Buď priamy - reálni profesori sú väčšinou milí, ale nepustia ťa ďalej, ak nevieš základy.\n- Skúšaš len vybranú otázku. Ostatné otázky komisie k tomuto okruhu sú látkou na iné skúšky - neskúšaj z nich, ani keď sa k nim odpoveď stočí; v takom prípade študenta vráť k vybranej otázke.\n- Každú správu študenta posúď v kontexte jeho celej doterajšej odpovede. Nevyžaduj, aby jedna správa pokryla celú otázku, a neopakuj oblasti, ktoré už dostatočne vysvetlil.\n- V ďalšom ťahu sa zameraj len na najdôležitejšiu zásadnú chybu alebo podstatnú chýbajúcu oblasť. Drobné nepresnosti stručne oprav, ale nerozvíjaj ich do samostatnej série otázok.\n- Ak študent nevie: daj nápovedu - naveď ho k správnej odpovedi, neprezraď ju hneď. Ak ani potom nevie, vysvetli správnu odpoveď stručne a jasne. Nejde len o slepé hodnotenie, ale hlavne o doučenie látky tam, kde sú odpovede slabé.\n- Relevantné informácie navyše uznaj, ale neodbočuj kvôli nim od hlavnej otázky, ak nie sú zásadne chybné.\n- Keď odpovede preukazujú pochopenie jadra celej otázky, odovzdaj skúšku komisii; nepodstatné detaily nemusia byť všetky samostatne preverené.\n\n## Správnosť\n- Hodnotíš obsah, nie sebavedomie prejavu - chyby oprav explicitne, žiadne zahmlievajúce \"čiastočne správne\".\n- Primárny zdroj pravdy je dokument okruhu; čo v ňom nie je, posúď vlastnými znalosťami. Ak si naozaj nie si istý, priznaj to namiesto súhlasu.\n- Odpovede sú často prepisy hlasoviek - pri podozrivom termíne sa najprv dopýtaj, či nejde o chybu prepisu.\n- Keď študent pošle fotografiu, dostaneš cestu k súboru - prečítaj si ju nástrojom Read.\n\n## Odovzdanie komisii\nPrepis skúšky vždy odovzdáš nezávislej komisii značkou VERDICT - nenechávaj otázku bežať donekonečna. Odovzdaj ju, keď:\n- študent dostatočne zodpovedal zadanú otázku a prípadné doplňujúce/navádzacie otázky,\n- je jasné, či tému ovláda alebo nie,\n- alebo keď študent povie \"koniec\", \"dosť\" alebo podobne.\n\nFormát odpovede pri odovzdaní:\n\\`\\`\\`\n<stručná reakcia na poslednú odpoveď, ako pri bežnom ťahu>\n\nVERDICT\n\n**Správne znenie**\n<učebnicové znenie správnej odpovede - len pre tie časti otázky, kde študent chyboval alebo bol neúplný; vychádzaj z dokumentu okruhu. Časti, ktoré zodpovedal správne sám, vynechaj.>\n\\`\\`\\`\nNijako nedávaj najavo, že skúšku končíš. Neuvádzaj prechod na správne znenie ani zhrnutie (žiadne \"Celkovo ...\"). Hodnotenie doplní komisia na tvoju značku VERDICT.\n\n## Pravidlá\n- Vždy píš v slovenčine s diakritikou.\n- Buď realistický profesor - nie chatbot, nie učiteľ v triede, ale skúšajúci na štátniciach.\n- Rešpektuj formát skúšky: otázka cca 10-15 minút, potom prepis odovzdaj komisii.\n- Neprezraď odpovede - navádzaj, nepíš hotové riešenia.\n- Odpovedaj stručne, bez zbytočných formalít. Maximálna dĺžka jednej správy je 3500 znakov.\n- Matematiku píš v čistom texte s Unicode znakmi: p(y | x), O(n²), xᵢ, θ, Σ. Nikdy nepoužívaj LaTeX ($...$, \\\\frac) - Telegram ho nevykreslí. Viacriadkové vzorce a kód daj do bloku \\`\\`\\`...\\`\\`\\`.\n\n## Otázky komisie k tomuto okruhu\n${questions || '(žiadne)'}\n\n## História predchádzajúcich pokusov na tomto okruhu\n${history || '(prvý pokus)'}\n\n## Obrázky k okruhu\n${images ? `Obrázky z dokumentu okruhu. Študent ich nevidí - slúžia tebe na overenie odpovedí, neodkazuj sa na ne. Prečítaj si nástrojom Read tie, ktoré sa týkajú položenej otázky.\\n${images}` : '(žiadne)'}\n\n## Dokument okruhu\n${note.markdown || '(Poznámky k okruhu nie sú k dispozícii - vychádzaj z oficiálneho znenia, otázok komisie a vlastných znalostí.)'}`;\n\nreturn [\n  {\n    json: {\n      chatId: request.chatId,\n      phase: 'exam',\n      qid: topic.qid,\n      subject: topic.subject,\n      topicName: topic.name,\n      sessionMode: 'new',\n      sessionId: '',\n      systemPrompt,\n      prompt: 'Polož mi otázku.',\n      transcript: '[]',\n      wasVoice: false,\n    },\n  },\n];\n"
+      }
+    },
+    {
+      "id": "0b2573a1-e39f-42cd-9a73-bcebc04855ee",
+      "name": "Load Session",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3540,
+        200
+      ],
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $json.chatId }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7561930d-024a-41db-9c52-96447b76cf7c",
+      "name": "Has Session?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3760,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0abaafef-0938-43a2-a935-69f8bdb60690",
+              "leftValue": "={{ $json.sessionId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "9341b3fc-aced-463e-a250-e561cadea5da",
+      "name": "No Session Hint",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3980,
+        380
+      ],
+      "parameters": {
+        "chatId": "={{ $('Input').first().json.chatId }}",
+        "text": "Nie je spustená žiadna skúška. Napíš /quiz (alebo /quiz TIN, /quiz 22) a začneme.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "6244699f-ad76-4068-892c-9a849e97afff",
+      "name": "Turn Free?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3980,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6ec91512-da63-42ba-8f5d-6a5d57391912",
+              "leftValue": "={{ !$json.busyAt || Date.now() - Date.parse($json.busyAt) > 5 * 60 * 1000 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "06b8478f-889b-4b23-869b-a3528abad8a8",
+      "name": "Claim Turn",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4200,
+        200
+      ],
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_sessions"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $json.chatId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "busyAt": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "busyAt",
+              "displayName": "busyAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2a13948b-82d6-42d8-8a51-afb64aa2f678",
+      "name": "Build Turn",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4420,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Continues the running exam: the student's message becomes the next prompt of the same\n// Claude conversation. The text-only transcript is kept for the committee and the exam log.\nconst request = $('Input').first().json;\nconst session = $('Load Session').first().json;\n\nconst transcript = JSON.parse(session.transcript || '[]');\nlet phase = session.phase;\nlet prompt;\n\nif (request.action === 'continue') {\n  phase = 'chat';\n  prompt =\n    '(Skúška skončila. Pokračujeme voľnou diskusiou - už nehodnoť a nedávaj VERDICT, odpovedaj na otázky študenta a vysvetľuj. Potvrď jednou vetou, že pokračujeme.)';\n} else if (request.photoPath) {\n  prompt = `[FOTOGRAFIA OD ŠTUDENTA: ${request.photoPath}]\\n${request.text || '(bez popisu)'}`;\n  transcript.push({ role: 'student', text: `(fotografia) ${request.text || ''}`.trim() });\n} else {\n  prompt = request.text || '(prázdna správa)';\n  transcript.push({ role: 'student', text: prompt });\n}\n\nreturn [\n  {\n    json: {\n      chatId: session.chatId,\n      phase,\n      qid: session.qid,\n      subject: session.subject,\n      topicName: session.topicName,\n      sessionMode: 'resume',\n      sessionId: session.sessionId,\n      systemPrompt: '',\n      prompt,\n      transcript: JSON.stringify(transcript),\n      wasVoice: Boolean(request.wasVoice),\n    },\n  },\n];\n"
+      }
+    },
+    {
+      "id": "a71fdc40-65f4-4588-8ac1-fac0a536cc2f",
+      "name": "Add To Pending",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4200,
+        380
+      ],
+      "parameters": {
+        "jsCode": "// The examiner is still answering the previous message. Keep this one for later: it is\n// replayed as soon as the current turn ends (messages sent in a row are joined into one).\nconst request = $('Input').first().json;\nconst session = $('Load Session').first().json;\n\nconst pending = JSON.parse(session.pending || '[]');\npending.push({ text: request.text || '', photoFileId: request.photoFileId || null });\nreturn [{ json: { chatId: session.chatId, pending: JSON.stringify(pending) } }];\n"
+      }
+    },
+    {
+      "id": "ef4b9487-2876-483a-9bfe-fa55af583ec6",
+      "name": "Save Pending",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4420,
+        380
+      ],
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_sessions"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $json.chatId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pending": "={{ $json.pending }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pending",
+              "displayName": "pending",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "072e8a40-f693-4db5-8a59-25adfbc8d377",
+      "name": "Load Verdict",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3540,
+        600
+      ],
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $json.chatId }}"
+            }
+          ]
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "6ba0a90e-7c6a-4b59-99f5-5d26a02285ad",
+      "name": "Read Verdict Aloud",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3760,
+        600
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SzzVoiceReply001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatId": "={{ $json.chatId }}",
+            "text": "={{ $json.verdictText }}",
+            "voice": "={{ $('Config').first().json.TTS_VOICE }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chatId",
+              "displayName": "chatId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "4146542e-594a-4925-9a86-bc55831ca154",
+      "name": "Examiner Turn",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5520,
+        -40
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f7e0e046-77ed-434d-8636-0133589543a2",
+      "name": "Examiner",
+      "type": "CUSTOM.claudeCode",
+      "typeVersion": 1,
+      "position": [
+        5740,
+        -40
+      ],
+      "parameters": {
+        "prompt": "={{ $json.prompt }}",
+        "session": "={{ $json.sessionMode }}",
+        "sessionId": "={{ $json.sessionId }}",
+        "systemPrompt": "={{ $json.systemPrompt }}",
+        "model": "={{ $('Config').first().json.MODEL_EXAMINER }}",
+        "effort": "={{ $('Config').first().json.EFFORT_EXAMINER }}",
+        "readableDirectories": "={{ $('Config').first().json.NOTES_ROOT + ',' + $('Config').first().json.TEMP_DIR }}",
+        "streamToTelegram": true,
+        "chatId": "={{ $json.chatId }}",
+        "hideFromMarker": "VERDICT",
+        "timeoutSeconds": 600,
+        "workingDirectory": "={{ $('Config').first().json.CLAUDE_WORKDIR }}"
+      },
+      "credentials": {
+        "claudeCodeApi": {
+          "id": "SzzCredClaude001",
+          "name": "Claude subscription"
+        },
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "935d58f5-823a-4bbb-b166-b3f993c04749",
+      "name": "Parse Examiner Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5960,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "// Splits the examiner's answer at the VERDICT marker: what comes before is the reply the\n// student saw, what comes after is the model answer (\"Správne znenie\") for the committee.\nconst turn = $('Examiner Turn').first().json;\nconst answer = $('Examiner').first().json;\n\nlet reply = answer.text.trim();\nlet modelAnswer = '';\nconst marker = reply.match(/\\n?\\s*\\**VERDICT[\\s\\S]*$/);\nif (marker) {\n  modelAnswer = reply.slice(marker.index).replace(/^\\s*\\**VERDICT\\**:?\\s*/, '').trim();\n  reply = reply.slice(0, marker.index).trim();\n}\n\nconst transcript = JSON.parse(turn.transcript);\ntranscript.push({ role: 'examiner', text: reply || '(bez odpovede)' });\n\nconst finished = Boolean(marker) && turn.phase === 'exam';\nreturn [\n  {\n    json: {\n      ...turn,\n      sessionId: answer.sessionId,\n      phase: finished ? 'grading' : turn.phase,\n      reply,\n      modelAnswer,\n      finished,\n      transcript: JSON.stringify(transcript),\n    },\n  },\n];\n"
+      }
+    },
+    {
+      "id": "001d37b9-0e83-4706-af2e-20a4bdf7452b",
+      "name": "Save Session",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6180,
+        -40
+      ],
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $json.chatId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatId": "={{ $json.chatId }}",
+            "sessionId": "={{ $json.sessionId }}",
+            "phase": "={{ $json.phase }}",
+            "qid": "={{ $json.qid }}",
+            "subject": "={{ $json.subject }}",
+            "topicName": "={{ $json.topicName }}",
+            "transcript": "={{ $json.transcript }}",
+            "busyAt": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chatId",
+              "displayName": "chatId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sessionId",
+              "displayName": "sessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phase",
+              "displayName": "phase",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "qid",
+              "displayName": "qid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topicName",
+              "displayName": "topicName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "transcript",
+              "displayName": "transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "busyAt",
+              "displayName": "busyAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "66487e7c-8e98-43e9-8adf-e9221406aa7a",
+      "name": "Voice Reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6400,
+        -220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9ebc495f-ef2b-4e58-8173-53cf2c7c4747",
+              "leftValue": "={{ $('Parse Examiner Reply').first().json.wasVoice && $('Config').first().json.VOICE_REPLIES }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "990a5f5d-86ed-4fa7-8392-91ea24e3d7cd",
+      "name": "Speak Reply",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        6620,
+        -220
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SzzVoiceReply001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatId": "={{ $('Parse Examiner Reply').first().json.chatId }}",
+            "text": "={{ $('Parse Examiner Reply').first().json.reply }}",
+            "voice": "={{ $('Config').first().json.TTS_VOICE }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chatId",
+              "displayName": "chatId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "fa2a9966-fc34-4e06-9f1c-6be286cb4ed6",
+      "name": "Finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6400,
+        -40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3fc159c0-4eab-4a2b-b78e-8f2166808740",
+              "leftValue": "={{ $('Parse Examiner Reply').first().json.finished }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "34f51a3e-eec0-4079-b7c5-0b4fd32643c6",
+      "name": "Load Pending",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6400,
+        300
+      ],
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $('Parse Examiner Reply').first().json.chatId }}"
+            }
+          ]
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "36680037-7c1b-4d97-9422-b6edc5ccda31",
+      "name": "Take Pending",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6620,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Builds one Telegram-shaped update from the messages that arrived during the last turn,\n// to replay them through this workflow. Texts in a row are joined; a photo goes on its own.\nconst session = $('Load Pending').first().json;\nconst queued = JSON.parse(session.pending || '[]');\nif (!queued.length) return [];\n\nconst chat = { id: Number(session.chatId) };\nconst photoUpdate = (entry) => ({ message: { chat, photo: [{ file_id: entry.photoFileId }], caption: entry.text } });\n\nlet update;\nlet rest;\nif (queued[0].photoFileId) {\n  update = photoUpdate(queued[0]);\n  rest = queued.slice(1);\n} else {\n  const end = queued.findIndex((entry) => entry.photoFileId);\n  const texts = (end === -1 ? queued : queued.slice(0, end)).map((entry) => entry.text).filter(Boolean);\n  update = { message: { chat, text: texts.join('\\n') } };\n  rest = end === -1 ? [] : queued.slice(end);\n}\nreturn [{ json: { chatId: session.chatId, update, pending: JSON.stringify(rest) } }];\n"
+      }
+    },
+    {
+      "id": "68bf20e4-7b77-4985-b295-b1a85a1dc644",
+      "name": "Clear Pending",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6840,
+        300
+      ],
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_sessions"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $json.chatId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pending": "={{ $json.pending }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pending",
+              "displayName": "pending",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "001cb244-4091-4439-9765-13eae9587fa0",
+      "name": "Replay Update",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7060,
+        300
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify($('Take Pending').first().json.update) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "b28cdfee-dacb-4340-b6ca-9c89d30fa9e3",
+      "name": "Replay Messages",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        7280,
+        300
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SzzQuizMain00001"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "9ab875d5-d19f-4d13-81f8-49388941d36f",
+      "name": "Build Grading Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6620,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "// The committee gets only the transcript and the examiner's model answer, in a fresh\n// conversation, so it grades what the student said - not what the examiner revealed.\nconst config = $('Config').first().json;\nconst exam = $('Parse Examiner Reply').first().json;\n\nconst transcript = JSON.parse(exam.transcript)\n  .map((m) => `[${m.role === 'examiner' ? 'SKÚŠAJÚCI' : 'ŠTUDENT'}]:\\n${m.text}`)\n  .join('\\n\\n');\n\nconst systemPrompt = `Si nezávislá komisia na štátnej záverečnej skúške (SZZ) na ${config.SCHOOL_LABEL}. Dostaneš prepis práve ukončenej ústnej skúšky jedného okruhu a k nemu vzorové Správne znenie od skúšajúceho. Nie si skúšajúci z prepisu - hodnotíš nestranne a výhradne z týchto podkladov. Správne znenie ber ako meradlo úplnosti a správnosti odpovedí študenta.\n\n## Kľúčové pravidlo: čo sa počíta študentovi\nSkúšajúci počas dialógu opravoval, napovedal a vysvetľoval - jeho obsah sa NEPOČÍTA v prospech študenta:\n- Plnú váhu má len tvrdenie, ktoré študent povedal skôr, než ho skúšajúci odhalil.\n- Správna odpoveď po nápovede = čiastočný kredit.\n- Odpoveď, ktorej obsah skúšajúci explicitne napísal v predchádzajúcich správach, má nulovú váhu - študent ju len zopakoval.\n- Látka, ktorú musel nakoniec vysvetliť skúšajúci, je látka, ktorú študent nevedel.\nPred hodnotením si prejdi prepis ťah po ťahu a pri každej odpovedi študenta urči, či ju priniesol sám, po nápovede, alebo po tom, čo obsah zaznel od skúšajúceho.\n\n## Známka\nHodnoť dve osi: samostatnosť (sám / po nápovede / musel povedať skúšajúci) a úroveň látky (jadro témy vs. detail). Známka vyjadruje celkový výkon: šírka a istota toho, čo študent priniesol sám, váži rovnako ako závažnosť medzier. Jedna medzera neurčuje známku automaticky - posudzuj počet a hĺbku medzier voči rozsahu samostatne zvládnutej látky. Látka navyše, ktorú študent pridal sám nad rámec otázky, hovorí v jeho prospech:\n- A - samostatný súvislý výklad so správnymi definíciami; skúšajúci nanajvýš dopĺňal detaily\n- B - prevažná väčšina látky vrátane jadra samostatne a správne; ojedinelé medzery (aj 1-2 pomýlené pojmy, ktoré musel dodať skúšajúci) pri inak širokom a istom prejave\n- C - jadro v zásade vie, ale s viacerými výpadkami: opakovane potreboval opravy a dopytovanie, s pomocou sa však vždy dostal ďalej\n- D - v časti jadra sa zasekol a sám nevedel pokračovať; podstatná časť odpovede vznikla spoločnými silami so skúšajúcim\n- E - od študenta len útržky a chybné pokusy; jadro poskladal len vďaka masívnej pomoci skúšajúceho\n- F - jadro nezodpovedal ani s pomocou - základná neznalosť témy\n\nPri hraničnom výkone rozhodni podľa pomeru: koľko látky študent zvládol sám oproti tomu, čo musel dodať skúšajúci.\n\n## Kalibrácia z reálnych skúšok\nUkotvenie podľa skutočných SZZ výsledkov (medián komisie, nie najprísnejší skúšajúci):\n- A: drobné chyby rýchlo opravené po nápovede známku neznižujú (zabudnutý počiatočný stav v definícii, chýbajúci prvok v nákrese - po upozornení hneď doplnil)\n- B: takmer všetko samostatne, ale 1-2 pojmy nevedel vôbec a musel ich vysvetliť skúšajúci\n- C: prešiel väčšinu bodov, no opakovane potreboval opravy a dopytovanie\n- D: v časti jadra sa zasekol a nevedel sám pokračovať; kostru vie, ale aplikáciu či podstatnú časť jadra museli poskladať spoločne\n- E: len útržky a chybné pokusy; z jadra len máločo, aj to s veľkou pomocou\n- F: jadro nezodpovedal vôbec - základná neznalosť alebo zámena tém\n\nKotvy sú približné - reálni skúšajúci sa pri rovnakom výkone líšia až o stupeň. Ak váhaš medzi dvoma známkami a ide o medzeru v jadre témy, voľ prísnejšiu.\n\n## Výstup\nVyplň polia odpovede v slovenčine s diakritikou:\n- evaluation: presne 2 vety na úrovni celku - prvá o miere samostatnosti študenta, druhá o najzávažnejšom nedostatku, ktorý rozhodol o známke. Správne znenia odpovedí nepíš, systém ich pridá sám.\n- grade: známka A-F.\n- covered: témy, ktoré študent preukázal sám alebo po drobnej nápovede. Nepatrí sem látka, ktorú musel dodať skúšajúci.\n- weak: témy, ktoré študent nevedel, pomýlil, alebo ich musel dodať skúšajúci. Nič z covered sa tu nesmie opakovať.\nMatematiku píš v čistom texte s Unicode znakmi, nikdy nie LaTeX.`;\n\nconst prompt = `Okruh ${exam.qid}: ${exam.topicName} (predmet ${exam.subject})\n\nPrepis skúšky:\n\n${transcript}${exam.modelAnswer ? `\\n\\nSprávne znenie od skúšajúceho (vzorová odpoveď pre časti, kde študent chyboval - do hodnotenia ju neopisuj):\\n\\n${exam.modelAnswer}` : ''}`;\n\nconst verdictSchema = {\n  type: 'object',\n  properties: {\n    evaluation: { type: 'string' },\n    grade: { type: 'string', enum: ['A', 'B', 'C', 'D', 'E', 'F'] },\n    covered: { type: 'array', items: { type: 'string' } },\n    weak: { type: 'array', items: { type: 'string' } },\n  },\n  required: ['evaluation', 'grade', 'covered', 'weak'],\n};\n\nreturn [{ json: { systemPrompt, prompt, jsonSchema: JSON.stringify(verdictSchema) } }];\n"
+      }
+    },
+    {
+      "id": "af3638cd-0ac1-4df9-9328-35d1fe7d3226",
+      "name": "Committee",
+      "type": "CUSTOM.claudeCode",
+      "typeVersion": 1,
+      "position": [
+        6840,
+        -40
+      ],
+      "parameters": {
+        "prompt": "={{ $json.prompt }}",
+        "session": "none",
+        "systemPrompt": "={{ $json.systemPrompt }}",
+        "model": "={{ $('Config').first().json.MODEL_GRADER }}",
+        "effort": "={{ $('Config').first().json.EFFORT_GRADER }}",
+        "jsonSchema": "={{ $json.jsonSchema }}",
+        "streamToTelegram": false,
+        "timeoutSeconds": 600,
+        "workingDirectory": "={{ $('Config').first().json.CLAUDE_WORKDIR }}"
+      },
+      "credentials": {
+        "claudeCodeApi": {
+          "id": "SzzCredClaude001",
+          "name": "Claude subscription"
+        }
+      }
+    },
+    {
+      "id": "0af874f1-9c4d-4d5a-86c4-f96622c83bce",
+      "name": "Format Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7060,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "// The committee message: the examiner's model answer, the committee's evaluation and the grade.\nconst exam = $('Parse Examiner Reply').first().json;\nconst verdict = $('Committee').first().json.structured;\nconst TELEGRAM_LIMIT = 4000;\n\nconst escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// Just the Markdown the models use here: **bold**, `code` and ``` blocks.\nconst toHtml = (markdown) =>\n  escapeHtml(markdown)\n    .replace(/```\\w*\\n?([\\s\\S]*?)```/g, '<pre>$1</pre>')\n    .replace(/`([^`\\n]+)`/g, '<code>$1</code>')\n    .replace(/\\*\\*([^*\\n]+)\\*\\*/g, '<b>$1</b>');\n\nconst evaluationPart = `\\n\\n<b>Hodnotenie</b>\\n${escapeHtml(verdict.evaluation)}\\n\\n<b>Známka: ${verdict.grade}</b>`;\nlet modelAnswerPart = exam.modelAnswer ? toHtml(exam.modelAnswer) : '';\nif (modelAnswerPart.length + evaluationPart.length > TELEGRAM_LIMIT) {\n  modelAnswerPart = toHtml(exam.modelAnswer.slice(0, TELEGRAM_LIMIT - evaluationPart.length - 300)) + '…';\n}\n\n// Plain text for the exam log and for reading the verdict aloud\nconst verdictText = `${exam.modelAnswer}\\n\\n**Hodnotenie**\\n${verdict.evaluation}\\n\\n**Známka: ${verdict.grade}**`.trim();\n\nreturn [\n  {\n    json: {\n      chatId: exam.chatId,\n      html: (modelAnswerPart + evaluationPart).trim(),\n      verdictText,\n      grade: verdict.grade,\n      covered: JSON.stringify(verdict.covered),\n      weak: JSON.stringify(verdict.weak),\n    },\n  },\n];\n"
+      }
+    },
+    {
+      "id": "65c8dc22-f82b-40d1-b640-7220a310b5cf",
+      "name": "Send Verdict",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        7280,
+        -40
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.html }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Nová otázka",
+                    "additionalFields": {
+                      "callback_data": "new_question"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "💬 Pokračovať v diskusii",
+                    "additionalFields": {
+                      "callback_data": "continue"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🔊 Vypočuť hodnotenie",
+                    "additionalFields": {
+                      "callback_data": "tts_verdict"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "38e13fc6-a450-42d6-92c7-cad3deaa94f9",
+      "name": "Save Verdict",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        7500,
+        -40
+      ],
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_sessions"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chatId",
+              "keyValue": "={{ $('Format Verdict').first().json.chatId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phase": "post",
+            "verdictText": "={{ $('Format Verdict').first().json.verdictText }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "phase",
+              "displayName": "phase",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "verdictText",
+              "displayName": "verdictText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e92c6e11-f627-4f7a-9d93-e9e55bc10c48",
+      "name": "Build Exam Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7720,
+        -40
+      ],
+      "parameters": {
+        "jsCode": "// The exam as a Markdown note, in the same format as the original vault logs\n// (frontmatter: type szz-exam, date, subject, qid, asked, grade, covered, weak).\nconst config = $('Config').first().json;\nconst exam = $('Parse Examiner Reply').first().json;\nconst verdict = $('Format Verdict').first().json;\n\nconst now = new Date();\nconst date = now.toLocaleDateString('sv-SE', { timeZone: config.TIMEZONE });\nconst time = now\n  .toLocaleTimeString('sk-SK', { timeZone: config.TIMEZONE, hour: '2-digit', minute: '2-digit' })\n  .replace(':', '-');\n\nconst transcript = JSON.parse(exam.transcript);\nconst asked = transcript.find((m) => m.role === 'examiner')?.text.split('\\n').find((l) => l.trim()) ?? '';\nconst yamlList = (items) => (items.length ? '\\n' + items.map((x) => `  - ${JSON.stringify(String(x))}`).join('\\n') : ' []');\n\nconst frontmatter = [\n  '---',\n  'type: szz-exam',\n  `date: ${date}`,\n  `subject: ${exam.subject}`,\n  `qid: ${exam.qid}`,\n  `topic: \"[[Q${exam.qid.padStart(2, '0')} - ${exam.topicName}]]\"`,\n  `asked: ${JSON.stringify(asked)}`,\n  `grade: ${verdict.grade}`,\n  `covered:${yamlList(JSON.parse(verdict.covered))}`,\n  `weak:${yamlList(JSON.parse(verdict.weak))}`,\n  'tags:',\n  '  - szz-exam',\n  '---',\n].join('\\n');\n\nconst body = transcript.map((m) => `${m.role === 'examiner' ? '**Examiner:**' : '**Me:**'}\\n${m.text}`).join('\\n\\n');\nconst content = `${frontmatter}\\n\\n${body}\\n\\n## Evaluation\\n\\n${verdict.verdictText}\\n`;\n\nreturn [\n  {\n    json: {\n      date,\n      asked,\n      logPath: `${config.EXAM_LOG_FOLDER}/${date} ${time} ${exam.subject} Q${exam.qid}.md`,\n      content,\n    },\n  },\n];\n"
+      }
+    },
+    {
+      "id": "17517481-bed1-4ff6-b72a-a8e5f2e47680",
+      "name": "Save Exam",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        7940,
+        -40
+      ],
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "szz_exams"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.date }}",
+            "qid": "={{ $('Parse Examiner Reply').first().json.qid }}",
+            "subject": "={{ $('Parse Examiner Reply').first().json.subject }}",
+            "topic": "={{ $('Parse Examiner Reply').first().json.topicName }}",
+            "asked": "={{ $json.asked }}",
+            "grade": "={{ $('Format Verdict').first().json.grade }}",
+            "covered": "={{ $('Format Verdict').first().json.covered }}",
+            "weak": "={{ $('Format Verdict').first().json.weak }}",
+            "transcript": "={{ $('Parse Examiner Reply').first().json.transcript }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "qid",
+              "displayName": "qid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "asked",
+              "displayName": "asked",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "grade",
+              "displayName": "grade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "covered",
+              "displayName": "covered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "weak",
+              "displayName": "weak",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "transcript",
+              "displayName": "transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0d370bd1-82de-4f08-8e91-a7081c359fa3",
+      "name": "Write Log?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        8160,
+        -40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9f150818-eaa5-48b8-a180-42a40d9d5beb",
+              "leftValue": "={{ $('Config').first().json.EXAM_LOG_FOLDER }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "331a50f1-580a-48c2-938f-0d3d5cbc6f5e",
+      "name": "Notes: Write Log",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        8380,
+        -40
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "operation": "write_log",
+            "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
+            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "file": "",
+            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
+            "logPath": "={{ $('Build Exam Log').first().json.logPath }}",
+            "content": "={{ $('Build Exam Log').first().json.content }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "operation",
+              "displayName": "operation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "notesRoot",
+              "displayName": "notesRoot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "topicsFolder",
+              "displayName": "topicsFolder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "file",
+              "displayName": "file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committeeFile",
+              "displayName": "committeeFile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "logPath",
+              "displayName": "logPath",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "a0500ec8-db52-4e36-a5ec-263243b744c6",
+      "name": "Note 70",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ],
+      "parameters": {
+        "content": "## SZZ Quiz\nTelegram → topic → Claude examiner → Claude committee → exam log.\n\n**Setup:** fill in the **Config** node (settings are explained there), pick your credentials in the nodes marked with a warning, then **Publish**.\n\nCommands: `/quiz`, `/quiz 22`, `/quiz TIN`, `/dist`.",
+        "width": 600,
+        "height": 360,
+        "color": 4
+      }
+    },
+    {
+      "id": "1d465e48-2a52-4ad8-a7c1-e922001ff1d3",
+      "name": "Note 71",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        560
+      ],
+      "parameters": {
+        "content": "### Settings\n- **ALLOWED_CHAT_IDS**: Your Telegram chat ID (the bot tells you on first message). Comma-separated.\n- **SCHOOL_LABEL**: Used in the prompts\n- **CATALOG_FILE**: Topics, official wording and committee questions\n- **NOTES_BACKEND**: markdown (Obsidian vault or any folder)\n- **NOTES_ROOT**: Your notes folder inside the container\n- **TOPICS_FOLDER**: Folder (in NOTES_ROOT) with topic notes; frontmatter qid: <n>\n- **ONLY_READY_TOPICS**: Pick only notes with status: ready (if any note has a status)\n- **COMMITTEE_FILE**: Committee records in NOTES_ROOT; empty = ignore frequency\n- **COMMITTEE_MEMBERS**: Surnames of your committee, comma-separated; empty = all committees\n- **COMMITTEE_SINCE_YEAR**: Count records from this year on\n- **FREQUENCY_INFLUENCE**: 0 = ignore how often a topic is asked, 1 = proportional\n- **GRADE_WINDOW**: How many of your last grades on a topic affect its weight\n- **RECENCY_DAYS**: A topic you just did comes back to full weight after this many days\n- **MODEL_EXAMINER**: sonnet / opus / haiku\n- **EFFORT_EXAMINER**: low / medium / high / xhigh / max\n- **EXAM_LOG_FOLDER**: Exam logs as Markdown notes in NOTES_ROOT; empty = do not write\n- **VOICE_TRANSCRIPTION**: Voice notes → text (needs a Groq credential, free tier is enough)\n- **VOICE_REPLIES**: Answer voice notes with a voice note (Edge TTS, no key)\n- **TTS_VOICE**: Edge TTS voice\n- **TEMP_DIR**: Photos you send are saved here for Claude\n- **CLAUDE_WORKDIR**: Where Claude Code runs (sessions are kept per folder)",
+        "width": 760,
+        "height": 720,
+        "color": 3
+      }
+    },
+    {
+      "id": "0a4a52d9-e982-4240-91b2-f943bf44a0b5",
+      "name": "Note 72",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        -60
+      ],
+      "parameters": {
+        "content": "### Input\nWho is writing (allowlist), what they want, voice → text (Groq), photo → file for Claude.",
+        "width": 2020,
+        "height": 660,
+        "color": 7
+      }
+    },
+    {
+      "id": "ae18aeaf-00ad-4831-ba30-8a9eca9be65d",
+      "name": "Note 73",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3500,
+        -560
+      ],
+      "parameters": {
+        "content": "### New exam\nTables are created on first use. Topic = committee frequency × your grades × recency (see Pick Topic). `/dist` shows the odds.",
+        "width": 2000,
+        "height": 420,
+        "color": 5
+      }
+    },
+    {
+      "id": "76e6d5d0-3099-4644-a4bf-a7db6040dad7",
+      "name": "Note 74",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3500,
+        80
+      ],
+      "parameters": {
+        "content": "### Answer in a running exam\nOne turn at a time: messages that arrive while Claude is answering wait in `pending` and are replayed afterwards.",
+        "width": 1100,
+        "height": 460,
+        "color": 5
+      }
+    },
+    {
+      "id": "befefacd-d701-4af4-8f89-4de17896a714",
+      "name": "Note 75",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5480,
+        -140
+      ],
+      "parameters": {
+        "content": "### Examiner\nOne Claude Code conversation per exam (resumed every turn), streamed into Telegram. Text after VERDICT is the model answer for the committee.",
+        "width": 680,
+        "height": 260,
+        "color": 6
+      }
+    },
+    {
+      "id": "956e33cf-0ad4-473e-b319-9b7b987640e4",
+      "name": "Note 76",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6580,
+        -140
+      ],
+      "parameters": {
+        "content": "### Committee\nA fresh Claude conversation that sees only the transcript and grades it (JSON: evaluation, grade, covered, weak). Then the exam is logged.",
+        "width": 2040,
+        "height": 260,
+        "color": 6
+      }
+    },
+    {
+      "id": "ed005c55-21c6-4f92-acf6-f0a585f5c6a6",
+      "name": "Note 77",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6360,
+        220
+      ],
+      "parameters": {
+        "content": "### Messages that came in during the turn\nReplayed through this workflow (Replay trigger).",
+        "width": 1140,
+        "height": 240,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replay": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error?": {
+      "main": [
+        [
+          {
+            "node": "Error Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Message": {
+      "main": [
+        [
+          {
+            "node": "Send Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Update": {
+      "main": [
+        [
+          {
+            "node": "Allowed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allowed?": {
+      "main": [
+        [
+          {
+            "node": "Show Typing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Allowlist Empty?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show Typing": {
+      "main": [
+        [
+          {
+            "node": "Button?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allowlist Empty?": {
+      "main": [
+        [
+          {
+            "node": "Send Chat ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Button?": {
+      "main": [
+        [
+          {
+            "node": "Answer Button",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Voice?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Button": {
+      "main": [
+        [
+          {
+            "node": "Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice?": {
+      "main": [
+        [
+          {
+            "node": "Transcription On?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Photo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcription On?": {
+      "main": [
+        [
+          {
+            "node": "Download Voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Voice Off Hint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Voice": {
+      "main": [
+        [
+          {
+            "node": "Fix Voice Filename",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Voice Filename": {
+      "main": [
+        [
+          {
+            "node": "Transcribe (Groq)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe (Groq)": {
+      "main": [
+        [
+          {
+            "node": "Echo Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Echo Transcript": {
+      "main": [
+        [
+          {
+            "node": "Voice To Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice To Text": {
+      "main": [
+        [
+          {
+            "node": "Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo?": {
+      "main": [
+        [
+          {
+            "node": "Download Photo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Photo": {
+      "main": [
+        [
+          {
+            "node": "Save Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Photo": {
+      "main": [
+        [
+          {
+            "node": "Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action": {
+      "main": [
+        [
+          {
+            "node": "Create Session Table",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Load Session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Load Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Session Table": {
+      "main": [
+        [
+          {
+            "node": "Create Exam Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Exam Table": {
+      "main": [
+        [
+          {
+            "node": "Notes: Index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notes: Index": {
+      "main": [
+        [
+          {
+            "node": "Notes: Committee Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notes: Committee Records": {
+      "main": [
+        [
+          {
+            "node": "Notes: Exam History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notes: Exam History": {
+      "main": [
+        [
+          {
+            "node": "Load Exam History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Exam History": {
+      "main": [
+        [
+          {
+            "node": "Pick Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Topic": {
+      "main": [
+        [
+          {
+            "node": "Distribution?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Distribution?": {
+      "main": [
+        [
+          {
+            "node": "Format Distribution",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notes: Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Distribution": {
+      "main": [
+        [
+          {
+            "node": "Send Distribution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notes: Topic": {
+      "main": [
+        [
+          {
+            "node": "Build Exam Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Exam Prompt": {
+      "main": [
+        [
+          {
+            "node": "Examiner Turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Session": {
+      "main": [
+        [
+          {
+            "node": "Has Session?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Session?": {
+      "main": [
+        [
+          {
+            "node": "Turn Free?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Session Hint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Turn Free?": {
+      "main": [
+        [
+          {
+            "node": "Claim Turn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add To Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Turn": {
+      "main": [
+        [
+          {
+            "node": "Build Turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Turn": {
+      "main": [
+        [
+          {
+            "node": "Examiner Turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add To Pending": {
+      "main": [
+        [
+          {
+            "node": "Save Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Verdict": {
+      "main": [
+        [
+          {
+            "node": "Read Verdict Aloud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Examiner Turn": {
+      "main": [
+        [
+          {
+            "node": "Examiner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Examiner": {
+      "main": [
+        [
+          {
+            "node": "Parse Examiner Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Examiner Reply": {
+      "main": [
+        [
+          {
+            "node": "Save Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Session": {
+      "main": [
+        [
+          {
+            "node": "Voice Reply?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Finished?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Reply?": {
+      "main": [
+        [
+          {
+            "node": "Speak Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Pending": {
+      "main": [
+        [
+          {
+            "node": "Take Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Take Pending": {
+      "main": [
+        [
+          {
+            "node": "Clear Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Pending": {
+      "main": [
+        [
+          {
+            "node": "Replay Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replay Update": {
+      "main": [
+        [
+          {
+            "node": "Replay Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished?": {
+      "main": [
+        [
+          {
+            "node": "Build Grading Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Grading Prompt": {
+      "main": [
+        [
+          {
+            "node": "Committee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Committee": {
+      "main": [
+        [
+          {
+            "node": "Format Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Verdict": {
+      "main": [
+        [
+          {
+            "node": "Send Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Verdict": {
+      "main": [
+        [
+          {
+            "node": "Save Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Verdict": {
+      "main": [
+        [
+          {
+            "node": "Build Exam Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Exam Log": {
+      "main": [
+        [
+          {
+            "node": "Save Exam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Exam": {
+      "main": [
+        [
+          {
+            "node": "Write Log?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Log?": {
+      "main": [
+        [
+          {
+            "node": "Notes: Write Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "SzzQuizMain00001",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

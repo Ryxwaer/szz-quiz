@@ -1,0 +1,323 @@
+{
+  "id": "SzzNotesMarkdown",
+  "name": "SZZ Notes · Markdown",
+  "description": "Notes adapter for SZZ Quiz: reads topic notes, committee records and writes exam logs in a Markdown folder (Obsidian vault).",
+  "nodes": [
+    {
+      "id": "599cb4be-1d86-44bc-a1ef-04e739fdda4e",
+      "name": "Called by SZZ Quiz",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "operation"
+            },
+            {
+              "name": "notesRoot"
+            },
+            {
+              "name": "topicsFolder"
+            },
+            {
+              "name": "file"
+            },
+            {
+              "name": "committeeFile"
+            },
+            {
+              "name": "logPath"
+            },
+            {
+              "name": "content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "80342621-e0c9-4d50-9385-2fc57e5a232b",
+      "name": "Operation",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fae7e2f4-c984-4f36-abdb-8c091d44f287",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "index",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "index"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0814434d-8ee2-4681-8326-64cf064ac105",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "topic",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "topic"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ef654b9b-14e7-4120-9851-4b4ec81c755d",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "committee",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "committee"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "647dde26-8454-43ca-8695-af648f91da91",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "history",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "history"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2674563a-1b29-4513-9c12-dbb3337978fc",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "write_log",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "write_log"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6afe4512-0ae4-4f6a-bf4a-b40412803a00",
+      "name": "List Topic Notes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -240
+      ],
+      "parameters": {
+        "jsCode": "// Lists your topic notes: every Markdown file under the topics folder whose frontmatter\n// has a qid (and no type - exam logs and question banks have one). Returns qid, file, status.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, topicsFolder } = $input.first().json;\nconst start = path.join(notesRoot, topicsFolder || '');\n\nfunction markdownFiles(dir) {\n  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {\n    const full = path.join(dir, entry.name);\n    if (entry.isDirectory()) return entry.name.startsWith('.') ? [] : markdownFiles(full);\n    return entry.name.endsWith('.md') ? [full] : [];\n  });\n}\n\n// Only the flat \"key: value\" lines are needed here.\nfunction frontmatter(text) {\n  const block = text.match(/^---\\n([\\s\\S]*?)\\n---/);\n  if (!block) return {};\n  const fields = {};\n  for (const line of block[1].split('\\n')) {\n    const pair = line.match(/^([A-Za-z0-9_]+):\\s*\"?([^\"]*)\"?\\s*$/);\n    if (pair) fields[pair[1]] = pair[2];\n  }\n  return fields;\n}\n\nconst topics = [];\nfor (const file of markdownFiles(start)) {\n  const fields = frontmatter(fs.readFileSync(file, 'utf8'));\n  if (!fields.qid || fields.type || !/^\\d+$/.test(fields.qid)) continue;\n  topics.push({\n    json: { qid: String(Number(fields.qid)), file: path.relative(notesRoot, file), status: fields.status || '' },\n  });\n}\nreturn topics;\n"
+      }
+    },
+    {
+      "id": "0b3c5318-d697-4752-9539-20b72ec32d3d",
+      "name": "Read Topic Note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -80
+      ],
+      "parameters": {
+        "jsCode": "// Reads one topic note for the examiner: the body without frontmatter, without the leading\n// official-wording quote and without a trailing \"# Questions\" section, plus the absolute\n// paths of the images it embeds (Claude reads them itself).\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, file } = $input.first().json;\nif (!file) return [{ json: { markdown: '', imagePaths: [] } }];\n\nconst IMAGE = /\\.(png|jpe?g|gif|webp|svg)$/i;\nlet text = fs.readFileSync(path.join(notesRoot, file), 'utf8');\n\ntext = text.replace(/^---\\n[\\s\\S]*?\\n---\\n?/, '').trim();\nconst lines = text.split('\\n');\nlet quoteEnd = 0;\nwhile (quoteEnd < lines.length && lines[quoteEnd].trimStart().startsWith('>')) quoteEnd++;\ntext = lines.slice(quoteEnd).join('\\n').trim();\nconst questions = text.search(/^# Questions\\b/m);\nif (questions !== -1) text = text.slice(0, questions).trim();\n\n// Obsidian finds \"![[name.png]]\" anywhere in the vault, so index files by name once.\nfunction filesByName(dir, index = new Map()) {\n  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {\n    if (entry.name.startsWith('.')) continue;\n    const full = path.join(dir, entry.name);\n    if (entry.isDirectory()) filesByName(full, index);\n    else if (IMAGE.test(entry.name) && !index.has(entry.name)) index.set(entry.name, full);\n  }\n  return index;\n}\n\nconst noteDir = path.dirname(path.join(notesRoot, file));\nconst wikiEmbeds = [...text.matchAll(/!\\[\\[([^\\]|#]+)/g)].map((m) => m[1].trim());\nconst markdownEmbeds = [...text.matchAll(/!\\[[^\\]]*\\]\\(([^)\\s]+)\\)/g)]\n  .map((m) => decodeURIComponent(m[1]))\n  .filter((target) => !/^https?:/i.test(target));\n\nlet byName = null;\nconst imagePaths = new Set();\nfor (const name of wikiEmbeds.filter((n) => IMAGE.test(n))) {\n  byName ??= filesByName(notesRoot);\n  const found = byName.get(path.basename(name));\n  if (found) imagePaths.add(found);\n}\nfor (const target of markdownEmbeds.filter((t) => IMAGE.test(t))) {\n  const full = path.resolve(noteDir, target);\n  if (fs.existsSync(full)) imagePaths.add(full);\n}\n\nreturn [{ json: { markdown: text, imagePaths: [...imagePaths] } }];\n"
+      }
+    },
+    {
+      "id": "ba5d4abb-d47c-470d-8651-1515da48571d",
+      "name": "Read Committee Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        80
+      ],
+      "parameters": {
+        "jsCode": "// Reads the committee records CSV (komise-all.csv): one item per recorded exam question,\n// with examiner, topic number (qid) and year. Without the file the picker ignores frequency.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, committeeFile } = $input.first().json;\nconst file = path.join(notesRoot, committeeFile || '');\nif (!committeeFile || !fs.existsSync(file)) return [];\n\n// RFC 4180: quoted fields may contain commas, quotes (\"\") and line breaks.\nfunction parseCsv(text) {\n  const rows = [];\n  let row = [];\n  let field = '';\n  let quoted = false;\n  for (let i = 0; i < text.length; i++) {\n    const ch = text[i];\n    if (quoted) {\n      if (ch === '\"' && text[i + 1] === '\"') {\n        field += '\"';\n        i++;\n      } else if (ch === '\"') {\n        quoted = false;\n      } else {\n        field += ch;\n      }\n    } else if (ch === '\"') {\n      quoted = true;\n    } else if (ch === ',') {\n      row.push(field);\n      field = '';\n    } else if (ch === '\\n') {\n      row.push(field);\n      rows.push(row);\n      row = [];\n      field = '';\n    } else if (ch !== '\\r') {\n      field += ch;\n    }\n  }\n  if (field || row.length) {\n    row.push(field);\n    rows.push(row);\n  }\n  return rows;\n}\n\nconst [header, ...rows] = parseCsv(fs.readFileSync(file, 'utf8'));\nconst column = (...names) => header.findIndex((h) => names.includes(h.trim()));\nconst examinerCol = column('Komisař', 'Komisar', 'examiner');\nconst qidCol = column('Číslo okruhu', 'qid');\nconst yearCol = column('Rok', 'year');\nif (examinerCol < 0 || qidCol < 0) throw new Error(`${committeeFile}: missing the \"Komisař\" or \"Číslo okruhu\" column`);\n\nreturn rows\n  .filter((r) => Number(r[qidCol]) > 0)\n  .map((r) => ({ json: { examiner: r[examinerCol], qid: String(Number(r[qidCol])), year: Number(r[yearCol]) || 0 } }));\n"
+      }
+    },
+    {
+      "id": "2753a370-90f8-44a0-a390-46ffcdb8ae1d",
+      "name": "Read Exam History",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        240
+      ],
+      "parameters": {
+        "jsCode": "// Reads your past exams from the exam log notes (frontmatter type: szz-exam), so exams you\n// took before - or edited by hand - count for topic selection.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, logPath } = $input.first().json;\nconst dir = path.join(notesRoot, logPath || '');\nif (!logPath || !fs.existsSync(dir)) return [];\n\n// Frontmatter with \"key: value\" lines and \"  - item\" lists.\nfunction frontmatter(text) {\n  const block = text.match(/^---\\n([\\s\\S]*?)\\n---/);\n  if (!block) return {};\n  const fields = {};\n  let list = null;\n  for (const line of block[1].split('\\n')) {\n    const item = line.match(/^\\s+-\\s+(.*)$/);\n    if (item && list) {\n      list.push(unquote(item[1]));\n      continue;\n    }\n    const pair = line.match(/^([A-Za-z0-9_]+):\\s*(.*)$/);\n    if (!pair) continue;\n    if (pair[2] === '') fields[pair[1]] = list = [];\n    else {\n      fields[pair[1]] = unquote(pair[2]);\n      list = null;\n    }\n  }\n  return fields;\n}\n\nfunction unquote(value) {\n  const v = value.trim();\n  if (v === '[]') return [];\n  if (v.startsWith('\"') && v.endsWith('\"')) {\n    try {\n      return JSON.parse(v);\n    } catch {\n      return v.slice(1, -1);\n    }\n  }\n  return v;\n}\n\nreturn fs\n  .readdirSync(dir)\n  .filter((name) => name.endsWith('.md'))\n  .map((name) => frontmatter(fs.readFileSync(path.join(dir, name), 'utf8')))\n  .filter((exam) => exam.type === 'szz-exam' && exam.qid)\n  .map((exam) => ({\n    json: {\n      date: String(exam.date ?? ''),\n      qid: String(Number(exam.qid)),\n      grade: String(exam.grade ?? ''),\n      asked: String(exam.asked ?? ''),\n      covered: JSON.stringify(Array.isArray(exam.covered) ? exam.covered : []),\n      weak: JSON.stringify(Array.isArray(exam.weak) ? exam.weak : []),\n    },\n  }));\n"
+      }
+    },
+    {
+      "id": "00b6bd8d-36b9-4459-a45d-14cccb96aeca",
+      "name": "Write Exam Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// Saves the exam log as a Markdown note in your notes folder.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, logPath, content } = $input.first().json;\nconst file = path.join(notesRoot, logPath);\nfs.mkdirSync(path.dirname(file), { recursive: true });\nfs.writeFileSync(file, content);\nreturn [{ json: { written: logPath } }];\n"
+      }
+    },
+    {
+      "id": "4234af57-e2d2-4a18-bb52-db4817a58006",
+      "name": "Note 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -460
+      ],
+      "parameters": {
+        "content": "## Notes adapter: Markdown folder\nEvery notes backend (Markdown, later Notion…) answers the same five operations:\n- **index** → one item per topic note: qid, file, status\n- **topic** → markdown + imagePaths\n- **committee** → one item per committee record: examiner, qid, year\n- **history** → one item per past exam (from the exam log notes): date, qid, grade, asked, covered, weak\n- **write_log** → saves an exam log",
+        "width": 520,
+        "height": 300,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Called by SZZ Quiz": {
+      "main": [
+        [
+          {
+            "node": "Operation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Operation": {
+      "main": [
+        [
+          {
+            "node": "List Topic Notes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Topic Note",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Committee Records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Exam History",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write Exam Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "n8n-nodes-szz-quiz",
+  "version": "0.1.0",
+  "description": "Custom n8n nodes for SZZ Quiz: Claude Code on your subscription, Telegram long polling, typing indicator, Edge TTS voice replies",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "tsc && node -e \"for (const f of require('fs').globSync('nodes/*/*.svg')) require('fs').cpSync(f, 'dist/' + f)\"",
+    "clean": "rm -rf dist"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/ClaudeCodeApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/ClaudeCode/ClaudeCode.node.js",
+      "dist/nodes/TelegramPollingTrigger/TelegramPollingTrigger.node.js",
+      "dist/nodes/TelegramTypingSession/TelegramTypingSession.node.js",
+      "dist/nodes/EdgeTts/EdgeTts.node.js",
+      "dist/nodes/TelegramSendVoice/TelegramSendVoice.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "n8n-workflow": "*",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "msedge-tts": "^2.0.7"
+  }
+}
