@@ -6,9 +6,9 @@ ARG N8N_TAG=stable
 FROM node:22-alpine AS nodes
 WORKDIR /build
 COPY n8n-nodes/package.json n8n-nodes/package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY n8n-nodes/ ./
-RUN npm run build && npm prune --omit=dev
+RUN npm run build && npm prune --omit=dev --ignore-scripts
 
 # ---- Claude Code CLI (native musl binary, same libc as the n8n image)
 FROM node:22-alpine AS claude
