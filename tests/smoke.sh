@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 MOCK=http://127.0.0.1:5691
 
 node dev/mock-telegram.mjs 5691 & MOCK_PID=$!
-cleanup() { kill $MOCK_PID 2>/dev/null || true; docker logs szz-smoke 2>&1 | tail -40 || true; docker rm -f szz-smoke >/dev/null 2>&1 || true; }
+cleanup() { kill $MOCK_PID 2>/dev/null || true; docker logs szz-smoke 2>&1 | grep -v -E "Starting migration|Finished migration" | tail -80 || true; docker rm -f szz-smoke >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
 docker run -d --name szz-smoke --network host -v "$PWD/tests/fixtures/notes:/notes:ro" "$IMAGE" >/dev/null
@@ -17,7 +17,7 @@ docker run -d --name szz-smoke --network host -v "$PWD/tests/fixtures/notes:/not
 for i in $(seq 1 90); do docker logs szz-smoke 2>&1 | grep -q 'SZZ Quiz: ready' && break; sleep 2; done
 docker logs szz-smoke 2>&1 | grep -q 'SZZ Quiz: ready' || { echo "first boot did not finish"; exit 1; }
 sleep 3
-for i in $(seq 1 60); do curl -sf http://127.0.0.1:5678/healthz >/dev/null && break; sleep 2; done
+for i in $(seq 1 60); do curl -sf http://127.0.0.1:5678/healthz/readiness >/dev/null && break; sleep 2; done
 docker exec szz-smoke claude --version
 
 # Point the Telegram credential at the mock and apply the CI Config, then publish.
@@ -31,7 +31,7 @@ docker exec szz-smoke n8n import:credentials --input=/tmp/creds.json
 docker exec szz-smoke n8n import:workflow --separate --input=/tmp/workflows
 for id in SzzVoiceReply001 SzzNotesMarkdown SzzQuizMain00001; do docker exec szz-smoke n8n publish:workflow --id=$id; done
 docker restart szz-smoke >/dev/null
-for i in $(seq 1 60); do curl -sf http://127.0.0.1:5678/healthz >/dev/null && break; sleep 2; done
+for i in $(seq 1 60); do curl -sf http://127.0.0.1:5678/healthz/readiness >/dev/null && break; sleep 2; done
 sleep 10
 
 curl -s $MOCK/inject -d '{"message":{"message_id":1,"chat":{"id":42,"type":"private"},"from":{"id":42},"date":1,"text":"/dist"}}' >/dev/null

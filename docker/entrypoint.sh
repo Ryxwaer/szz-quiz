@@ -11,7 +11,7 @@ if [ ! -f "$MARKER" ]; then
   echo "SZZ Quiz: first start, preparing n8n"
   /docker-entrypoint.sh start &
   N8N_PID=$!
-  until wget -q -O /dev/null "http://127.0.0.1:${N8N_PORT:-5678}/healthz" 2>/dev/null; do
+  until wget -q -O /dev/null "http://127.0.0.1:${N8N_PORT:-5678}/healthz/readiness" 2>/dev/null; do
     kill -0 $N8N_PID 2>/dev/null || { echo "SZZ Quiz: n8n failed to start"; exit 1; }
     sleep 2
   done
