@@ -22,16 +22,22 @@
               "name": "notesRoot"
             },
             {
-              "name": "topicsFolder"
+              "name": "topics"
+            },
+            {
+              "name": "committee"
+            },
+            {
+              "name": "examLogs"
+            },
+            {
+              "name": "tempDir"
             },
             {
               "name": "file"
             },
             {
-              "name": "committeeFile"
-            },
-            {
-              "name": "logPath"
+              "name": "logName"
             },
             {
               "name": "content"
@@ -187,7 +193,7 @@
         -240
       ],
       "parameters": {
-        "jsCode": "// Lists your topic notes: every Markdown file under the topics folder whose frontmatter\n// has a qid (and no type - exam logs and question banks have one). Returns qid, file, status.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, topicsFolder } = $input.first().json;\nconst start = path.join(notesRoot, topicsFolder || '');\n\nfunction markdownFiles(dir) {\n  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {\n    const full = path.join(dir, entry.name);\n    if (entry.isDirectory()) return entry.name.startsWith('.') ? [] : markdownFiles(full);\n    return entry.name.endsWith('.md') ? [full] : [];\n  });\n}\n\n// Only the flat \"key: value\" lines are needed here.\nfunction frontmatter(text) {\n  const block = text.match(/^---\\n([\\s\\S]*?)\\n---/);\n  if (!block) return {};\n  const fields = {};\n  for (const line of block[1].split('\\n')) {\n    const pair = line.match(/^([A-Za-z0-9_]+):\\s*\"?([^\"]*)\"?\\s*$/);\n    if (pair) fields[pair[1]] = pair[2];\n  }\n  return fields;\n}\n\nconst topics = [];\nfor (const file of markdownFiles(start)) {\n  const fields = frontmatter(fs.readFileSync(file, 'utf8'));\n  if (!fields.qid || fields.type || !/^\\d+$/.test(fields.qid)) continue;\n  topics.push({\n    json: { qid: String(Number(fields.qid)), file: path.relative(notesRoot, file), status: fields.status || '' },\n  });\n}\nreturn topics;\n"
+        "jsCode": "// Lists your topic notes: every Markdown file under the topics folder whose frontmatter\n// has a qid (and no type - exam logs and question banks have one). Returns qid, file, status.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, topics } = $input.first().json;\nconst start = path.join(notesRoot, topics || '');\n\nfunction markdownFiles(dir) {\n  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {\n    const full = path.join(dir, entry.name);\n    if (entry.isDirectory()) return entry.name.startsWith('.') ? [] : markdownFiles(full);\n    return entry.name.endsWith('.md') ? [full] : [];\n  });\n}\n\n// Only the flat \"key: value\" lines are needed here.\nfunction frontmatter(text) {\n  const block = text.match(/^---\\n([\\s\\S]*?)\\n---/);\n  if (!block) return {};\n  const fields = {};\n  for (const line of block[1].split('\\n')) {\n    const pair = line.match(/^([A-Za-z0-9_]+):\\s*\"?([^\"]*)\"?\\s*$/);\n    if (pair) fields[pair[1]] = pair[2];\n  }\n  return fields;\n}\n\nconst found = [];\nfor (const file of markdownFiles(start)) {\n  const fields = frontmatter(fs.readFileSync(file, 'utf8'));\n  if (!fields.qid || fields.type || !/^\\d+$/.test(fields.qid)) continue;\n  found.push({\n    json: { qid: String(Number(fields.qid)), file: path.relative(notesRoot, file), status: fields.status || '' },\n  });\n}\nreturn found;\n"
       }
     },
     {
@@ -213,7 +219,7 @@
         80
       ],
       "parameters": {
-        "jsCode": "// Reads the committee records CSV (komise-all.csv): one item per recorded exam question,\n// with examiner, topic number (qid) and year. Without the file the picker ignores frequency.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, committeeFile } = $input.first().json;\nconst file = path.join(notesRoot, committeeFile || '');\nif (!committeeFile || !fs.existsSync(file)) return [];\n\n// RFC 4180: quoted fields may contain commas, quotes (\"\") and line breaks.\nfunction parseCsv(text) {\n  const rows = [];\n  let row = [];\n  let field = '';\n  let quoted = false;\n  for (let i = 0; i < text.length; i++) {\n    const ch = text[i];\n    if (quoted) {\n      if (ch === '\"' && text[i + 1] === '\"') {\n        field += '\"';\n        i++;\n      } else if (ch === '\"') {\n        quoted = false;\n      } else {\n        field += ch;\n      }\n    } else if (ch === '\"') {\n      quoted = true;\n    } else if (ch === ',') {\n      row.push(field);\n      field = '';\n    } else if (ch === '\\n') {\n      row.push(field);\n      rows.push(row);\n      row = [];\n      field = '';\n    } else if (ch !== '\\r') {\n      field += ch;\n    }\n  }\n  if (field || row.length) {\n    row.push(field);\n    rows.push(row);\n  }\n  return rows;\n}\n\nconst [header, ...rows] = parseCsv(fs.readFileSync(file, 'utf8'));\nconst column = (...names) => header.findIndex((h) => names.includes(h.trim()));\nconst examinerCol = column('Komisař', 'Komisar', 'examiner');\nconst qidCol = column('Číslo okruhu', 'qid');\nconst yearCol = column('Rok', 'year');\nif (examinerCol < 0 || qidCol < 0) throw new Error(`${committeeFile}: missing the \"Komisař\" or \"Číslo okruhu\" column`);\n\nreturn rows\n  .filter((r) => Number(r[qidCol]) > 0)\n  .map((r) => ({ json: { examiner: r[examinerCol], qid: String(Number(r[qidCol])), year: Number(r[yearCol]) || 0 } }));\n"
+        "jsCode": "// Reads the committee records CSV (komise-all.csv): one item per recorded exam question,\n// with examiner, topic number (qid) and year. Without the file the picker ignores frequency.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, committee } = $input.first().json;\nconst file = path.join(notesRoot, committee || '');\nif (!committee || !fs.existsSync(file)) return [];\n\n// RFC 4180: quoted fields may contain commas, quotes (\"\") and line breaks.\nfunction parseCsv(text) {\n  const rows = [];\n  let row = [];\n  let field = '';\n  let quoted = false;\n  for (let i = 0; i < text.length; i++) {\n    const ch = text[i];\n    if (quoted) {\n      if (ch === '\"' && text[i + 1] === '\"') {\n        field += '\"';\n        i++;\n      } else if (ch === '\"') {\n        quoted = false;\n      } else {\n        field += ch;\n      }\n    } else if (ch === '\"') {\n      quoted = true;\n    } else if (ch === ',') {\n      row.push(field);\n      field = '';\n    } else if (ch === '\\n') {\n      row.push(field);\n      rows.push(row);\n      row = [];\n      field = '';\n    } else if (ch !== '\\r') {\n      field += ch;\n    }\n  }\n  if (field || row.length) {\n    row.push(field);\n    rows.push(row);\n  }\n  return rows;\n}\n\nconst [header, ...rows] = parseCsv(fs.readFileSync(file, 'utf8'));\nconst column = (...names) => header.findIndex((h) => names.includes(h.trim()));\nconst examinerCol = column('Komisař', 'Komisar', 'examiner');\nconst qidCol = column('Číslo okruhu', 'qid');\nconst yearCol = column('Rok', 'year');\nif (examinerCol < 0 || qidCol < 0) throw new Error(`${committee}: missing the \"Komisař\" or \"Číslo okruhu\" column`);\n\nreturn rows\n  .filter((r) => Number(r[qidCol]) > 0)\n  .map((r) => ({ json: { examiner: r[examinerCol], qid: String(Number(r[qidCol])), year: Number(r[yearCol]) || 0 } }));\n"
       }
     },
     {
@@ -226,7 +232,7 @@
         240
       ],
       "parameters": {
-        "jsCode": "// Reads your past exams from the exam log notes (frontmatter type: szz-exam), so exams you\n// took before - or edited by hand - count for topic selection.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, logPath } = $input.first().json;\nconst dir = path.join(notesRoot, logPath || '');\nif (!logPath || !fs.existsSync(dir)) return [];\n\n// Frontmatter with \"key: value\" lines and \"  - item\" lists.\nfunction frontmatter(text) {\n  const block = text.match(/^---\\n([\\s\\S]*?)\\n---/);\n  if (!block) return {};\n  const fields = {};\n  let list = null;\n  for (const line of block[1].split('\\n')) {\n    const item = line.match(/^\\s+-\\s+(.*)$/);\n    if (item && list) {\n      list.push(unquote(item[1]));\n      continue;\n    }\n    const pair = line.match(/^([A-Za-z0-9_]+):\\s*(.*)$/);\n    if (!pair) continue;\n    if (pair[2] === '') fields[pair[1]] = list = [];\n    else {\n      fields[pair[1]] = unquote(pair[2]);\n      list = null;\n    }\n  }\n  return fields;\n}\n\nfunction unquote(value) {\n  const v = value.trim();\n  if (v === '[]') return [];\n  if (v.startsWith('\"') && v.endsWith('\"')) {\n    try {\n      return JSON.parse(v);\n    } catch {\n      return v.slice(1, -1);\n    }\n  }\n  return v;\n}\n\nreturn fs\n  .readdirSync(dir)\n  .filter((name) => name.endsWith('.md'))\n  .map((name) => frontmatter(fs.readFileSync(path.join(dir, name), 'utf8')))\n  .filter((exam) => exam.type === 'szz-exam' && exam.qid)\n  .map((exam) => ({\n    json: {\n      date: String(exam.date ?? ''),\n      qid: String(Number(exam.qid)),\n      grade: String(exam.grade ?? ''),\n      asked: String(exam.asked ?? ''),\n      covered: JSON.stringify(Array.isArray(exam.covered) ? exam.covered : []),\n      weak: JSON.stringify(Array.isArray(exam.weak) ? exam.weak : []),\n    },\n  }));\n"
+        "jsCode": "// Reads your past exams from the exam log notes (frontmatter type: szz-exam), so exams you\n// took before - or edited by hand - count for topic selection.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, examLogs } = $input.first().json;\nconst dir = path.join(notesRoot, examLogs || '');\nif (!examLogs || !fs.existsSync(dir)) return [];\n\n// Frontmatter with \"key: value\" lines and \"  - item\" lists.\nfunction frontmatter(text) {\n  const block = text.match(/^---\\n([\\s\\S]*?)\\n---/);\n  if (!block) return {};\n  const fields = {};\n  let list = null;\n  for (const line of block[1].split('\\n')) {\n    const item = line.match(/^\\s+-\\s+(.*)$/);\n    if (item && list) {\n      list.push(unquote(item[1]));\n      continue;\n    }\n    const pair = line.match(/^([A-Za-z0-9_]+):\\s*(.*)$/);\n    if (!pair) continue;\n    if (pair[2] === '') fields[pair[1]] = list = [];\n    else {\n      fields[pair[1]] = unquote(pair[2]);\n      list = null;\n    }\n  }\n  return fields;\n}\n\nfunction unquote(value) {\n  const v = value.trim();\n  if (v === '[]') return [];\n  if (v.startsWith('\"') && v.endsWith('\"')) {\n    try {\n      return JSON.parse(v);\n    } catch {\n      return v.slice(1, -1);\n    }\n  }\n  return v;\n}\n\nreturn fs\n  .readdirSync(dir)\n  .filter((name) => name.endsWith('.md'))\n  .map((name) => frontmatter(fs.readFileSync(path.join(dir, name), 'utf8')))\n  .filter((exam) => exam.type === 'szz-exam' && exam.qid)\n  .map((exam) => ({\n    json: {\n      date: String(exam.date ?? ''),\n      qid: String(Number(exam.qid)),\n      grade: String(exam.grade ?? ''),\n      asked: String(exam.asked ?? ''),\n      covered: JSON.stringify(Array.isArray(exam.covered) ? exam.covered : []),\n      weak: JSON.stringify(Array.isArray(exam.weak) ? exam.weak : []),\n    },\n  }));\n"
       }
     },
     {
@@ -239,7 +245,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// Saves the exam log as a Markdown note in your notes folder.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, logPath, content } = $input.first().json;\nconst file = path.join(notesRoot, logPath);\nfs.mkdirSync(path.dirname(file), { recursive: true });\nfs.writeFileSync(file, content);\nreturn [{ json: { written: logPath } }];\n"
+        "jsCode": "// Saves the exam log as a Markdown note in your notes folder.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { notesRoot, examLogs, logName, content } = $input.first().json;\nconst file = path.join(notesRoot, examLogs, `${logName}.md`);\nfs.mkdirSync(path.dirname(file), { recursive: true });\nfs.writeFileSync(file, content);\nreturn [{ json: { written: file } }];\n"
       }
     },
     {
@@ -252,7 +258,7 @@
         -460
       ],
       "parameters": {
-        "content": "## Notes adapter: Markdown folder\nEvery notes backend (Markdown, later Notion…) answers the same five operations:\n- **index** → one item per topic note: qid, file, status\n- **topic** → markdown + imagePaths\n- **committee** → one item per committee record: examiner, qid, year\n- **history** → one item per past exam (from the exam log notes): date, qid, grade, asked, covered, weak\n- **write_log** → saves an exam log",
+        "content": "## Notes adapter: Markdown folder\nEvery notes backend (Markdown, Notion) answers the same five operations:\n- **index** → one item per topic note: qid, file, status\n- **topic** → markdown + imagePaths\n- **committee** → one item per committee record: examiner, qid, year\n- **history** → one item per past exam (from the exam log notes): date, qid, grade, asked, covered, weak\n- **write_log** → saves an exam log",
         "width": 520,
         "height": 300,
         "color": 4

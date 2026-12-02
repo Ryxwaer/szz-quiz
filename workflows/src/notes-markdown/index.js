@@ -3,8 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const { notesRoot, topicsFolder } = $input.first().json;
-const start = path.join(notesRoot, topicsFolder || '');
+const { notesRoot, topics } = $input.first().json;
+const start = path.join(notesRoot, topics || '');
 
 function markdownFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -26,12 +26,12 @@ function frontmatter(text) {
   return fields;
 }
 
-const topics = [];
+const found = [];
 for (const file of markdownFiles(start)) {
   const fields = frontmatter(fs.readFileSync(file, 'utf8'));
   if (!fields.qid || fields.type || !/^\d+$/.test(fields.qid)) continue;
-  topics.push({
+  found.push({
     json: { qid: String(Number(fields.qid)), file: path.relative(notesRoot, file), status: fields.status || '' },
   });
 }
-return topics;
+return found;

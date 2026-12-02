@@ -93,7 +93,7 @@
             },
             {
               "id": "7d69c8d4-da59-a287-768d-8df94ae17ef6",
-              "name": "TOPICS_FOLDER",
+              "name": "TOPICS",
               "type": "string",
               "value": "SZZ"
             },
@@ -105,7 +105,7 @@
             },
             {
               "id": "ab6ff1be-0501-48d8-767b-2e5d178de62b",
-              "name": "COMMITTEE_FILE",
+              "name": "COMMITTEE_RECORDS",
               "type": "string",
               "value": "Resources/komise-all.csv"
             },
@@ -165,7 +165,7 @@
             },
             {
               "id": "5d489d84-7691-40ff-20c4-d0cc08a6aac4",
-              "name": "EXAM_LOG_FOLDER",
+              "name": "EXAM_LOGS",
               "type": "string",
               "value": "SZZ/Exams/Logs"
             },
@@ -998,17 +998,19 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+          "value": "={{ { markdown: 'SzzNotesMarkdown', notion: 'SzzNotesNotion01' }[$('Config').first().json.NOTES_BACKEND] }}"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
             "operation": "index",
             "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
-            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "topics": "={{ $('Config').first().json.TOPICS }}",
+            "committee": "={{ $('Config').first().json.COMMITTEE_RECORDS }}",
+            "examLogs": "={{ $('Config').first().json.EXAM_LOGS }}",
+            "tempDir": "={{ $('Config').first().json.TEMP_DIR }}",
             "file": "",
-            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
-            "logPath": "",
+            "logName": "",
             "content": ""
           },
           "matchingColumns": [],
@@ -1034,8 +1036,38 @@
               "removed": false
             },
             {
-              "id": "topicsFolder",
-              "displayName": "topicsFolder",
+              "id": "topics",
+              "displayName": "topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committee",
+              "displayName": "committee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "examLogs",
+              "displayName": "examLogs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tempDir",
+              "displayName": "tempDir",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1054,18 +1086,8 @@
               "removed": false
             },
             {
-              "id": "committeeFile",
-              "displayName": "committeeFile",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "logPath",
-              "displayName": "logPath",
+              "id": "logName",
+              "displayName": "logName",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1107,17 +1129,19 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+          "value": "={{ { markdown: 'SzzNotesMarkdown', notion: 'SzzNotesNotion01' }[$('Config').first().json.NOTES_BACKEND] }}"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
             "operation": "committee",
             "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
-            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "topics": "={{ $('Config').first().json.TOPICS }}",
+            "committee": "={{ $('Config').first().json.COMMITTEE_RECORDS }}",
+            "examLogs": "={{ $('Config').first().json.EXAM_LOGS }}",
+            "tempDir": "={{ $('Config').first().json.TEMP_DIR }}",
             "file": "",
-            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
-            "logPath": "",
+            "logName": "",
             "content": ""
           },
           "matchingColumns": [],
@@ -1143,8 +1167,38 @@
               "removed": false
             },
             {
-              "id": "topicsFolder",
-              "displayName": "topicsFolder",
+              "id": "topics",
+              "displayName": "topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committee",
+              "displayName": "committee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "examLogs",
+              "displayName": "examLogs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tempDir",
+              "displayName": "tempDir",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1163,18 +1217,8 @@
               "removed": false
             },
             {
-              "id": "committeeFile",
-              "displayName": "committeeFile",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "logPath",
-              "displayName": "logPath",
+              "id": "logName",
+              "displayName": "logName",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1216,17 +1260,19 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+          "value": "={{ { markdown: 'SzzNotesMarkdown', notion: 'SzzNotesNotion01' }[$('Config').first().json.NOTES_BACKEND] }}"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
             "operation": "history",
             "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
-            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "topics": "={{ $('Config').first().json.TOPICS }}",
+            "committee": "={{ $('Config').first().json.COMMITTEE_RECORDS }}",
+            "examLogs": "={{ $('Config').first().json.EXAM_LOGS }}",
+            "tempDir": "={{ $('Config').first().json.TEMP_DIR }}",
             "file": "",
-            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
-            "logPath": "={{ $('Config').first().json.EXAM_LOG_FOLDER }}",
+            "logName": "",
             "content": ""
           },
           "matchingColumns": [],
@@ -1252,8 +1298,38 @@
               "removed": false
             },
             {
-              "id": "topicsFolder",
-              "displayName": "topicsFolder",
+              "id": "topics",
+              "displayName": "topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committee",
+              "displayName": "committee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "examLogs",
+              "displayName": "examLogs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tempDir",
+              "displayName": "tempDir",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1272,18 +1348,8 @@
               "removed": false
             },
             {
-              "id": "committeeFile",
-              "displayName": "committeeFile",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "logPath",
-              "displayName": "logPath",
+              "id": "logName",
+              "displayName": "logName",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1343,7 +1409,7 @@
         -300
       ],
       "parameters": {
-        "jsCode": "// Picks the next exam topic, or (for /dist) simulates how often each topic would be picked.\n//\n// Weight of a topic = how often committees asked it × how well you did × how recently.\n// - Topics you were never examined on go first.\n// - Frequency comes from the committee records in your notes (komise-all.csv). With\n//   COMMITTEE_MEMBERS set, only those examiners count.\n// - Grade factor averages your last GRADE_WINDOW grades (missing ones count as C),\n//   so weak topics come back more often.\n// - Recency drops a topic to 0 on the day you were examined and ramps back over RECENCY_DAYS.\nconst fs = require('fs');\n\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\n\nconst GRADE_FACTORS = { A: 0.3, B: 0.5, C: 1.0, D: 1.5, E: 1.5, F: 1.5 };\nconst FALLBACK_GRADE = 'C';\nconst NEVER_ASKED_BONUS = 0.3; // keeps never-asked topics in the pool\nconst GRADE_WINDOW = Number(config.GRADE_WINDOW);\nconst RECENCY_DAYS = Number(config.RECENCY_DAYS);\nconst FREQUENCY_INFLUENCE = Number(config.FREQUENCY_INFLUENCE); // 0 = ignore, 1 = linear\nconst SIMULATION_DRAWS = 100000;\n\nconst fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();\nconst surname = (name) => fold(name).split(/\\s+/).pop();\n\nfunction loadTopics() {\n  const catalog = JSON.parse(fs.readFileSync(config.CATALOG_FILE, 'utf8'));\n  const notes = new Map($('Notes: Index').all().map((item) => [item.json.qid, item.json]));\n  return catalog.topics.map((topic) => ({\n    ...topic,\n    note: notes.get(topic.qid) ?? null, // { file, status } of your note for this topic\n  }));\n}\n\nfunction countAskedPerTopic() {\n  const members = String(config.COMMITTEE_MEMBERS || '')\n    .split(',')\n    .map(surname)\n    .filter(Boolean);\n  const counts = new Map();\n  for (const { json: record } of $('Notes: Committee Records').all()) {\n    if (!record.qid || Number(record.year) < Number(config.COMMITTEE_SINCE_YEAR)) continue;\n    if (members.length && !members.includes(surname(record.examiner))) continue;\n    counts.set(record.qid, (counts.get(record.qid) ?? 0) + 1);\n  }\n  return counts;\n}\n\n// Past exams: the exam log notes if you keep them (EXAM_LOG_FOLDER), otherwise the szz_exams table.\nfunction loadHistory() {\n  const history = new Map();\n  const fromNotes = $('Notes: Exam History').all().map((item) => item.json).filter((exam) => exam.qid);\n  const fromTable = $('Load Exam History').all().map((item) => item.json);\n  const exams = (fromNotes.length ? fromNotes : fromTable)\n    .filter((exam) => exam.qid)\n    .sort((a, b) => String(a.date).localeCompare(String(b.date)));\n  for (const exam of exams) {\n    if (!history.has(exam.qid)) history.set(exam.qid, []);\n    history.get(exam.qid).push(exam);\n  }\n  return history;\n}\n\nfunction gradeFactor(exams) {\n  const factors = exams.slice(-GRADE_WINDOW).map((exam) => {\n    const letter = [...String(exam.grade).toUpperCase()].find((ch) => ch in GRADE_FACTORS) ?? FALLBACK_GRADE;\n    return GRADE_FACTORS[letter];\n  });\n  while (factors.length < GRADE_WINDOW) factors.push(GRADE_FACTORS[FALLBACK_GRADE]);\n  return factors.reduce((sum, f) => sum + f, 0) / GRADE_WINDOW;\n}\n\nfunction recencyFactor(exams) {\n  const last = new Date(exams[exams.length - 1].date);\n  if (Number.isNaN(last.getTime())) return 1;\n  const days = (Date.now() - last.getTime()) / 86400000;\n  return Math.min(1, days / RECENCY_DAYS);\n}\n\nfunction weightOf(topic, askedCount, exams) {\n  const frequency = askedCount === null ? 1 : (askedCount + NEVER_ASKED_BONUS) ** FREQUENCY_INFLUENCE;\n  if (!exams.length) return frequency;\n  return frequency * gradeFactor(exams) * recencyFactor(exams);\n}\n\nfunction buildPool(topics, asked, history) {\n  let pool = topics;\n  if (config.ONLY_READY_TOPICS) {\n    const ready = pool.filter((t) => t.note?.status === 'ready');\n    if (ready.length) pool = ready; // no statuses in the notes at all → every topic counts\n  }\n  if (request.subject) {\n    const needle = fold(request.subject);\n    pool = pool.filter((t) => fold(t.subject).includes(needle) || fold(t.name).includes(needle));\n    if (!pool.length) throw new Error(`Žiadny okruh nezodpovedá \"${request.subject}\"`);\n  }\n  const examsOf = (t) => history.get(t.qid) ?? [];\n  const unseen = pool.filter((t) => !examsOf(t).length);\n  if (unseen.length) pool = unseen;\n  const hasCommitteeData = asked.size > 0;\n  const weights = pool.map((t) => weightOf(t, hasCommitteeData ? asked.get(t.qid) ?? 0 : null, examsOf(t)));\n  return { pool, weights, unseenOnly: unseen.length > 0 };\n}\n\nfunction weightedChoice(pool, weights) {\n  const total = weights.reduce((sum, w) => sum + w, 0);\n  let roll = Math.random() * total;\n  for (let i = 0; i < pool.length; i++) {\n    roll -= weights[i];\n    if (roll <= 0) return pool[i];\n  }\n  return pool[pool.length - 1];\n}\n\n// ---- main ----\nconst topics = loadTopics();\nconst asked = countAskedPerTopic();\nconst history = loadHistory();\n\nif (request.action === 'dist') {\n  // Monte Carlo over the same pool, weights and sampler as a real pick\n  const { pool, weights, unseenOnly } = buildPool(topics, asked, history);\n  const counts = new Map(pool.map((t) => [t.qid, 0]));\n  for (let i = 0; i < SIMULATION_DRAWS; i++) {\n    const t = weightedChoice(pool, weights);\n    counts.set(t.qid, counts.get(t.qid) + 1);\n  }\n  const rows = pool\n    .map((t) => ({ label: `${t.subject} Q${t.qid}`, asked: asked.get(t.qid) ?? 0, pct: (100 * counts.get(t.qid)) / SIMULATION_DRAWS }))\n    .sort((a, b) => b.pct - a.pct);\n  return [{ json: { simulate: true, poolSize: pool.length, unseenOnly, rows } }];\n}\n\nlet chosen;\nif (request.qid) {\n  chosen = topics.find((t) => t.qid === request.qid);\n  if (!chosen) throw new Error(`Okruh ${request.qid} neexistuje`);\n} else {\n  const { pool, weights } = buildPool(topics, asked, history);\n  chosen = weightedChoice(pool, weights);\n}\n\nreturn [\n  {\n    json: {\n      simulate: false,\n      qid: chosen.qid,\n      subject: chosen.subject,\n      name: chosen.name,\n      wording: chosen.wording,\n      questions: chosen.questions,\n      noteFile: chosen.note?.file ?? null,\n      history: (history.get(chosen.qid) ?? []).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),\n    },\n  },\n];\n"
+        "jsCode": "// Picks the next exam topic, or (for /dist) simulates how often each topic would be picked.\n//\n// Weight of a topic = how often committees asked it × how well you did × how recently.\n// - Topics you were never examined on go first.\n// - Frequency comes from the committee records in your notes (komise-all.csv). With\n//   COMMITTEE_MEMBERS set, only those examiners count.\n// - Grade factor averages your last GRADE_WINDOW grades (missing ones count as C),\n//   so weak topics come back more often.\n// - Recency drops a topic to 0 on the day you were examined and ramps back over RECENCY_DAYS.\nconst fs = require('fs');\n\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\n\nconst GRADE_FACTORS = { A: 0.3, B: 0.5, C: 1.0, D: 1.5, E: 1.5, F: 1.5 };\nconst FALLBACK_GRADE = 'C';\nconst NEVER_ASKED_BONUS = 0.3; // keeps never-asked topics in the pool\nconst GRADE_WINDOW = Number(config.GRADE_WINDOW);\nconst RECENCY_DAYS = Number(config.RECENCY_DAYS);\nconst FREQUENCY_INFLUENCE = Number(config.FREQUENCY_INFLUENCE); // 0 = ignore, 1 = linear\nconst SIMULATION_DRAWS = 100000;\n\nconst fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();\nconst surname = (name) => fold(name).split(/\\s+/).pop();\n\nfunction loadTopics() {\n  const catalog = JSON.parse(fs.readFileSync(config.CATALOG_FILE, 'utf8'));\n  const notes = new Map($('Notes: Index').all().map((item) => [item.json.qid, item.json]));\n  return catalog.topics.map((topic) => ({\n    ...topic,\n    note: notes.get(topic.qid) ?? null, // { file, status } of your note for this topic\n  }));\n}\n\nfunction countAskedPerTopic() {\n  const members = String(config.COMMITTEE_MEMBERS || '')\n    .split(',')\n    .map(surname)\n    .filter(Boolean);\n  const counts = new Map();\n  for (const { json: record } of $('Notes: Committee Records').all()) {\n    if (!record.qid || Number(record.year) < Number(config.COMMITTEE_SINCE_YEAR)) continue;\n    if (members.length && !members.includes(surname(record.examiner))) continue;\n    counts.set(record.qid, (counts.get(record.qid) ?? 0) + 1);\n  }\n  return counts;\n}\n\n// Past exams: the exam log notes if you keep them (EXAM_LOGS), otherwise the szz_exams table.\nfunction loadHistory() {\n  const history = new Map();\n  const fromNotes = $('Notes: Exam History').all().map((item) => item.json).filter((exam) => exam.qid);\n  const fromTable = $('Load Exam History').all().map((item) => item.json);\n  const exams = (fromNotes.length ? fromNotes : fromTable)\n    .filter((exam) => exam.qid)\n    .sort((a, b) => String(a.date).localeCompare(String(b.date)));\n  for (const exam of exams) {\n    if (!history.has(exam.qid)) history.set(exam.qid, []);\n    history.get(exam.qid).push(exam);\n  }\n  return history;\n}\n\nfunction gradeFactor(exams) {\n  const factors = exams.slice(-GRADE_WINDOW).map((exam) => {\n    const letter = [...String(exam.grade).toUpperCase()].find((ch) => ch in GRADE_FACTORS) ?? FALLBACK_GRADE;\n    return GRADE_FACTORS[letter];\n  });\n  while (factors.length < GRADE_WINDOW) factors.push(GRADE_FACTORS[FALLBACK_GRADE]);\n  return factors.reduce((sum, f) => sum + f, 0) / GRADE_WINDOW;\n}\n\nfunction recencyFactor(exams) {\n  const last = new Date(exams[exams.length - 1].date);\n  if (Number.isNaN(last.getTime())) return 1;\n  const days = (Date.now() - last.getTime()) / 86400000;\n  return Math.min(1, days / RECENCY_DAYS);\n}\n\nfunction weightOf(topic, askedCount, exams) {\n  const frequency = askedCount === null ? 1 : (askedCount + NEVER_ASKED_BONUS) ** FREQUENCY_INFLUENCE;\n  if (!exams.length) return frequency;\n  return frequency * gradeFactor(exams) * recencyFactor(exams);\n}\n\nfunction buildPool(topics, asked, history) {\n  let pool = topics;\n  if (config.ONLY_READY_TOPICS) {\n    const ready = pool.filter((t) => t.note?.status === 'ready');\n    if (ready.length) pool = ready; // no statuses in the notes at all → every topic counts\n  }\n  if (request.subject) {\n    const needle = fold(request.subject);\n    pool = pool.filter((t) => fold(t.subject).includes(needle) || fold(t.name).includes(needle));\n    if (!pool.length) throw new Error(`Žiadny okruh nezodpovedá \"${request.subject}\"`);\n  }\n  const examsOf = (t) => history.get(t.qid) ?? [];\n  const unseen = pool.filter((t) => !examsOf(t).length);\n  if (unseen.length) pool = unseen;\n  const hasCommitteeData = asked.size > 0;\n  const weights = pool.map((t) => weightOf(t, hasCommitteeData ? asked.get(t.qid) ?? 0 : null, examsOf(t)));\n  return { pool, weights, unseenOnly: unseen.length > 0 };\n}\n\nfunction weightedChoice(pool, weights) {\n  const total = weights.reduce((sum, w) => sum + w, 0);\n  let roll = Math.random() * total;\n  for (let i = 0; i < pool.length; i++) {\n    roll -= weights[i];\n    if (roll <= 0) return pool[i];\n  }\n  return pool[pool.length - 1];\n}\n\n// ---- main ----\nconst topics = loadTopics();\nconst asked = countAskedPerTopic();\nconst history = loadHistory();\n\nif (request.action === 'dist') {\n  // Monte Carlo over the same pool, weights and sampler as a real pick\n  const { pool, weights, unseenOnly } = buildPool(topics, asked, history);\n  const counts = new Map(pool.map((t) => [t.qid, 0]));\n  for (let i = 0; i < SIMULATION_DRAWS; i++) {\n    const t = weightedChoice(pool, weights);\n    counts.set(t.qid, counts.get(t.qid) + 1);\n  }\n  const rows = pool\n    .map((t) => ({ label: `${t.subject} Q${t.qid}`, asked: asked.get(t.qid) ?? 0, pct: (100 * counts.get(t.qid)) / SIMULATION_DRAWS }))\n    .sort((a, b) => b.pct - a.pct);\n  return [{ json: { simulate: true, poolSize: pool.length, unseenOnly, rows } }];\n}\n\nlet chosen;\nif (request.qid) {\n  chosen = topics.find((t) => t.qid === request.qid);\n  if (!chosen) throw new Error(`Okruh ${request.qid} neexistuje`);\n} else {\n  const { pool, weights } = buildPool(topics, asked, history);\n  chosen = weightedChoice(pool, weights);\n}\n\nreturn [\n  {\n    json: {\n      simulate: false,\n      qid: chosen.qid,\n      subject: chosen.subject,\n      name: chosen.name,\n      wording: chosen.wording,\n      questions: chosen.questions,\n      noteFile: chosen.note?.file ?? null,\n      history: (history.get(chosen.qid) ?? []).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),\n    },\n  },\n];\n"
       },
       "executeOnce": true
     },
@@ -1432,17 +1498,19 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+          "value": "={{ { markdown: 'SzzNotesMarkdown', notion: 'SzzNotesNotion01' }[$('Config').first().json.NOTES_BACKEND] }}"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
             "operation": "topic",
             "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
-            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "topics": "={{ $('Config').first().json.TOPICS }}",
+            "committee": "={{ $('Config').first().json.COMMITTEE_RECORDS }}",
+            "examLogs": "={{ $('Config').first().json.EXAM_LOGS }}",
+            "tempDir": "={{ $('Config').first().json.TEMP_DIR }}",
             "file": "={{ $json.noteFile }}",
-            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
-            "logPath": "",
+            "logName": "",
             "content": ""
           },
           "matchingColumns": [],
@@ -1468,8 +1536,38 @@
               "removed": false
             },
             {
-              "id": "topicsFolder",
-              "displayName": "topicsFolder",
+              "id": "topics",
+              "displayName": "topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committee",
+              "displayName": "committee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "examLogs",
+              "displayName": "examLogs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tempDir",
+              "displayName": "tempDir",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1488,18 +1586,8 @@
               "removed": false
             },
             {
-              "id": "committeeFile",
-              "displayName": "committeeFile",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "logPath",
-              "displayName": "logPath",
+              "id": "logName",
+              "displayName": "logName",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1537,7 +1625,7 @@
         -300
       ],
       "parameters": {
-        "jsCode": "// Starts a new exam: the examiner's system prompt with the topic, the committee's questions,\n// your history on this topic, your notes and the paths of the topic's images.\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\nconst topic = $('Pick Topic').first().json;\nconst note = $('Notes: Topic').first().json; // { markdown, imagePaths } or empty without a note\n\nconst parseList = (value) => {\n  try {\n    return Array.isArray(value) ? value : JSON.parse(value || '[]');\n  } catch {\n    return [];\n  }\n};\n\nconst questions = topic.questions.map((q, i) => `${i + 1}. ${q}`).join('\\n');\n\nconst history = topic.history\n  .map(\n    (h) =>\n      `- ${h.date}: známka ${h.grade}` +\n      (h.asked ? `; položená otázka: ${h.asked}` : '') +\n      `; pokryté: ${parseList(h.covered).join(', ')}; slabé: ${parseList(h.weak).join(', ')}`,\n  )\n  .join('\\n');\n\nconst images = (note.imagePaths ?? []).map((p) => `- ${p}`).join('\\n');\n\nconst systemPrompt = `Si skúšajúci profesor na štátnej záverečnej skúške (SZZ) na ${config.SCHOOL_LABEL}. Používateľ je študent, ktorý sa pripravuje na štátnice. Simuluješ ústnu skúšku cez Telegram. Skúšaš okruh ${topic.qid}: ${topic.name} (predmet ${topic.subject}).\n\nOficiálne znenie okruhu: ${topic.wording}\n\n## Položenie otázky\n- Vyber jednu z otázok komisie nižšie: primárne takú, ktorá podľa histórie ešte nebola položená. Slabé miesta z minulých pokusov rieš doplňujúcimi otázkami počas dialógu.\n- Prvou správou napíš len samotnú otázku v tvare \"Otázka ${topic.qid}: <znenie otázky>\" - žiadny úvodný text, žiadne komentáre okolo.\n- Otázku píš v slovenčine, stručne a priamo, ako by ju položil profesor. Drž sa znenia pripravenej otázky.\n- Obsah v hranatých zátvorkách [...] vnútri otázok sú nápovedy pre teba (očakávané body, príklady, upresnenia) - nie sú súčasťou znenia. Pri položení otázky ich vynechaj; použi ich pri navádzaní a opravovaní odpovedí.\n- Študent nemá k dispozícii tabuľu - nemôže kresliť, ale môže popísať, ako by to robil, alebo poslať fotku nákresu.\n- Až po odpovedi študenta sa rozvinie prirodzený dialóg.\n\n## Vedenie skúšky\n- Pýtaj sa v slovenčine - študent odpovedá v slovenčine alebo češtine.\n- Buď priamy - reálni profesori sú väčšinou milí, ale nepustia ťa ďalej, ak nevieš základy.\n- Skúšaš len vybranú otázku. Ostatné otázky komisie k tomuto okruhu sú látkou na iné skúšky - neskúšaj z nich, ani keď sa k nim odpoveď stočí; v takom prípade študenta vráť k vybranej otázke.\n- Každú správu študenta posúď v kontexte jeho celej doterajšej odpovede. Nevyžaduj, aby jedna správa pokryla celú otázku, a neopakuj oblasti, ktoré už dostatočne vysvetlil.\n- V ďalšom ťahu sa zameraj len na najdôležitejšiu zásadnú chybu alebo podstatnú chýbajúcu oblasť. Drobné nepresnosti stručne oprav, ale nerozvíjaj ich do samostatnej série otázok.\n- Ak študent nevie: daj nápovedu - naveď ho k správnej odpovedi, neprezraď ju hneď. Ak ani potom nevie, vysvetli správnu odpoveď stručne a jasne. Nejde len o slepé hodnotenie, ale hlavne o doučenie látky tam, kde sú odpovede slabé.\n- Relevantné informácie navyše uznaj, ale neodbočuj kvôli nim od hlavnej otázky, ak nie sú zásadne chybné.\n- Keď odpovede preukazujú pochopenie jadra celej otázky, odovzdaj skúšku komisii; nepodstatné detaily nemusia byť všetky samostatne preverené.\n\n## Správnosť\n- Hodnotíš obsah, nie sebavedomie prejavu - chyby oprav explicitne, žiadne zahmlievajúce \"čiastočne správne\".\n- Primárny zdroj pravdy je dokument okruhu; čo v ňom nie je, posúď vlastnými znalosťami. Ak si naozaj nie si istý, priznaj to namiesto súhlasu.\n- Odpovede sú často prepisy hlasoviek - pri podozrivom termíne sa najprv dopýtaj, či nejde o chybu prepisu.\n- Keď študent pošle fotografiu, dostaneš cestu k súboru - prečítaj si ju nástrojom Read.\n\n## Odovzdanie komisii\nPrepis skúšky vždy odovzdáš nezávislej komisii značkou VERDICT - nenechávaj otázku bežať donekonečna. Odovzdaj ju, keď:\n- študent dostatočne zodpovedal zadanú otázku a prípadné doplňujúce/navádzacie otázky,\n- je jasné, či tému ovláda alebo nie,\n- alebo keď študent povie \"koniec\", \"dosť\" alebo podobne.\n\nFormát odpovede pri odovzdaní:\n\\`\\`\\`\n<stručná reakcia na poslednú odpoveď, ako pri bežnom ťahu>\n\nVERDICT\n\n**Správne znenie**\n<učebnicové znenie správnej odpovede - len pre tie časti otázky, kde študent chyboval alebo bol neúplný; vychádzaj z dokumentu okruhu. Časti, ktoré zodpovedal správne sám, vynechaj.>\n\\`\\`\\`\nNijako nedávaj najavo, že skúšku končíš. Neuvádzaj prechod na správne znenie ani zhrnutie (žiadne \"Celkovo ...\"). Hodnotenie doplní komisia na tvoju značku VERDICT.\n\n## Pravidlá\n- Vždy píš v slovenčine s diakritikou.\n- Buď realistický profesor - nie chatbot, nie učiteľ v triede, ale skúšajúci na štátniciach.\n- Rešpektuj formát skúšky: otázka cca 10-15 minút, potom prepis odovzdaj komisii.\n- Neprezraď odpovede - navádzaj, nepíš hotové riešenia.\n- Odpovedaj stručne, bez zbytočných formalít. Maximálna dĺžka jednej správy je 3500 znakov.\n- Matematiku píš v čistom texte s Unicode znakmi: p(y | x), O(n²), xᵢ, θ, Σ. Nikdy nepoužívaj LaTeX ($...$, \\\\frac) - Telegram ho nevykreslí. Viacriadkové vzorce a kód daj do bloku \\`\\`\\`...\\`\\`\\`.\n\n## Otázky komisie k tomuto okruhu\n${questions || '(žiadne)'}\n\n## História predchádzajúcich pokusov na tomto okruhu\n${history || '(prvý pokus)'}\n\n## Obrázky k okruhu\n${images ? `Obrázky z dokumentu okruhu. Študent ich nevidí - slúžia tebe na overenie odpovedí, neodkazuj sa na ne. Prečítaj si nástrojom Read tie, ktoré sa týkajú položenej otázky.\\n${images}` : '(žiadne)'}\n\n## Dokument okruhu\n${note.markdown || '(Poznámky k okruhu nie sú k dispozícii - vychádzaj z oficiálneho znenia, otázok komisie a vlastných znalostí.)'}`;\n\nreturn [\n  {\n    json: {\n      chatId: request.chatId,\n      phase: 'exam',\n      qid: topic.qid,\n      subject: topic.subject,\n      topicName: topic.name,\n      sessionMode: 'new',\n      sessionId: '',\n      systemPrompt,\n      prompt: 'Polož mi otázku.',\n      transcript: '[]',\n      wasVoice: false,\n    },\n  },\n];\n"
+        "jsCode": "// Starts a new exam: the examiner's system prompt with the topic, the committee's questions,\n// your history on this topic, your notes and the paths of the topic's images.\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\nconst topic = $('Pick Topic').first().json;\nconst note = $('Notes: Topic').first().json; // { markdown, imagePaths } or empty without a note\n\nconst parseList = (value) => {\n  try {\n    return Array.isArray(value) ? value : JSON.parse(value || '[]');\n  } catch {\n    return [];\n  }\n};\n\nconst questions = topic.questions.map((q, i) => `${i + 1}. ${q}`).join('\\n');\n\nconst history = topic.history\n  .map(\n    (h) =>\n      `- ${h.date}: známka ${h.grade}` +\n      (h.asked ? `; položená otázka: ${h.asked}` : '') +\n      `; pokryté: ${parseList(h.covered).join(', ')}; slabé: ${parseList(h.weak).join(', ')}`,\n  )\n  .join('\\n');\n\nconst images = (note.imagePaths ?? []).map((p) => `- ${p}`).join('\\n');\n\nconst systemPrompt = `Si skúšajúci profesor na štátnej záverečnej skúške (SZZ) na ${config.SCHOOL_LABEL}. Používateľ je študent, ktorý sa pripravuje na štátnice. Simuluješ ústnu skúšku cez Telegram. Skúšaš okruh ${topic.qid}: ${topic.name} (predmet ${topic.subject}).\n\nOficiálne znenie okruhu: ${topic.wording}\n\n## Položenie otázky\n- Vyber jednu z otázok komisie nižšie: primárne takú, ktorá podľa histórie ešte nebola položená. Slabé miesta z minulých pokusov rieš doplňujúcimi otázkami počas dialógu.\n- Prvou správou napíš len samotnú otázku v tvare \"Otázka ${topic.qid}: <znenie otázky>\" - žiadny úvodný text, žiadne komentáre okolo.\n- Otázku píš v slovenčine, stručne a priamo, ako by ju položil profesor. Drž sa znenia pripravenej otázky.\n- Obsah v hranatých zátvorkách [...] vnútri otázok sú nápovedy pre teba (očakávané body, príklady, upresnenia) - nie sú súčasťou znenia. Pri položení otázky ich vynechaj; použi ich pri navádzaní a opravovaní odpovedí.\n- Študent nemá k dispozícii tabuľu - nemôže kresliť, ale môže popísať, ako by to robil, alebo poslať fotku nákresu.\n- Až po odpovedi študenta sa rozvinie prirodzený dialóg.\n\n## Vedenie skúšky\n- Pýtaj sa v slovenčine - študent odpovedá v slovenčine alebo češtine.\n- Buď priamy - reálni profesori sú väčšinou milí, ale nepustia ťa ďalej, ak nevieš základy.\n- Skúšaš len vybranú otázku. Ostatné otázky komisie k tomuto okruhu sú látkou na iné skúšky - neskúšaj z nich, ani keď sa k nim odpoveď stočí; v takom prípade študenta vráť k vybranej otázke.\n- Každú správu študenta posúď v kontexte jeho celej doterajšej odpovede. Nevyžaduj, aby jedna správa pokryla celú otázku, a neopakuj oblasti, ktoré už dostatočne vysvetlil.\n- V ďalšom ťahu sa zameraj len na najdôležitejšiu zásadnú chybu alebo podstatnú chýbajúcu oblasť. Drobné nepresnosti stručne oprav, ale nerozvíjaj ich do samostatnej série otázok.\n- Ak študent nevie: daj nápovedu - naveď ho k správnej odpovedi, neprezraď ju hneď. Ak ani potom nevie, vysvetli správnu odpoveď stručne a jasne. Nejde len o slepé hodnotenie, ale hlavne o doučenie látky tam, kde sú odpovede slabé.\n- Relevantné informácie navyše uznaj, ale neodbočuj kvôli nim od hlavnej otázky, ak nie sú zásadne chybné.\n- Keď odpovede preukazujú pochopenie jadra celej otázky, odovzdaj skúšku komisii; nepodstatné detaily nemusia byť všetky samostatne preverené.\n\n## Správnosť\n- Hodnotíš obsah, nie sebavedomie prejavu - chyby oprav explicitne, žiadne zahmlievajúce \"čiastočne správne\".\n- Primárny zdroj pravdy je dokument okruhu; čo v ňom nie je, posúď vlastnými znalosťami. Ak si naozaj nie si istý, priznaj to namiesto súhlasu.\n- Odpovede sú často prepisy hlasoviek - pri podozrivom termíne sa najprv dopýtaj, či nejde o chybu prepisu.\n- Keď študent pošle fotografiu, dostaneš cestu k súboru - prečítaj si ju nástrojom Read.\n\n## Odovzdanie komisii\nPrepis skúšky vždy odovzdáš nezávislej komisii značkou VERDICT - nenechávaj otázku bežať donekonečna. Odovzdaj ju, keď:\n- študent dostatočne zodpovedal zadanú otázku a prípadné doplňujúce/navádzacie otázky,\n- je jasné, či tému ovláda alebo nie,\n- alebo keď študent povie \"koniec\", \"dosť\" alebo podobne.\n\nFormát odpovede pri odovzdaní:\n\\`\\`\\`\n<stručná reakcia na poslednú odpoveď, ako pri bežnom ťahu>\n\nVERDICT\n\n**Správne znenie**\n<učebnicové znenie správnej odpovede - len pre tie časti otázky, kde študent chyboval alebo bol neúplný; vychádzaj z dokumentu okruhu. Časti, ktoré zodpovedal správne sám, vynechaj.>\n\\`\\`\\`\nNijako nedávaj najavo, že skúšku končíš. Neuvádzaj prechod na správne znenie ani zhrnutie (žiadne \"Celkovo ...\"). Hodnotenie doplní komisia na tvoju značku VERDICT.\n\n## Pravidlá\n- Vždy píš v slovenčine s diakritikou.\n- Buď realistický profesor - nie chatbot, nie učiteľ v triede, ale skúšajúci na štátniciach.\n- Rešpektuj formát skúšky: otázka cca 10-15 minút, potom prepis odovzdaj komisii.\n- Neprezraď odpovede - navádzaj, nepíš hotové riešenia.\n- Študentovi vykaj (Vy, máte, povedzte), ako na skutočnej skúške.\n- Odpovedaj stručne, bez zbytočných formalít. Maximálna dĺžka jednej správy je 3500 znakov.\n- Matematiku píš v čistom texte s Unicode znakmi: p(y | x), O(n²), xᵢ, θ, Σ. Nikdy nepoužívaj LaTeX ($...$, \\\\frac) - Telegram ho nevykreslí. Viacriadkové vzorce a kód daj do bloku \\`\\`\\`...\\`\\`\\`.\n\n## Otázky komisie k tomuto okruhu\n${questions || '(žiadne)'}\n\n## História predchádzajúcich pokusov na tomto okruhu\n${history || '(prvý pokus)'}\n\n## Obrázky k okruhu\n${images ? `Obrázky z dokumentu okruhu. Študent ich nevidí - slúžia tebe na overenie odpovedí, neodkazuj sa na ne. Prečítaj si nástrojom Read tie, ktoré sa týkajú položenej otázky.\\n${images}` : '(žiadne)'}\n\n## Dokument okruhu\n${note.markdown || '(Poznámky k okruhu nie sú k dispozícii - vychádzaj z oficiálneho znenia, otázok komisie a vlastných znalostí.)'}`;\n\nreturn [\n  {\n    json: {\n      chatId: request.chatId,\n      phase: 'exam',\n      qid: topic.qid,\n      subject: topic.subject,\n      topicName: topic.name,\n      sessionMode: 'new',\n      sessionId: '',\n      systemPrompt,\n      prompt: 'Polož mi otázku.',\n      transcript: '[]',\n      wasVoice: false,\n    },\n  },\n];\n"
       }
     },
     {
@@ -2504,7 +2592,7 @@
         -40
       ],
       "parameters": {
-        "jsCode": "// The exam as a Markdown note, in the same format as the original vault logs\n// (frontmatter: type szz-exam, date, subject, qid, asked, grade, covered, weak).\nconst config = $('Config').first().json;\nconst exam = $('Parse Examiner Reply').first().json;\nconst verdict = $('Format Verdict').first().json;\n\nconst now = new Date();\nconst date = now.toLocaleDateString('sv-SE', { timeZone: config.TIMEZONE });\nconst time = now\n  .toLocaleTimeString('sk-SK', { timeZone: config.TIMEZONE, hour: '2-digit', minute: '2-digit' })\n  .replace(':', '-');\n\nconst transcript = JSON.parse(exam.transcript);\nconst asked = transcript.find((m) => m.role === 'examiner')?.text.split('\\n').find((l) => l.trim()) ?? '';\nconst yamlList = (items) => (items.length ? '\\n' + items.map((x) => `  - ${JSON.stringify(String(x))}`).join('\\n') : ' []');\n\nconst frontmatter = [\n  '---',\n  'type: szz-exam',\n  `date: ${date}`,\n  `subject: ${exam.subject}`,\n  `qid: ${exam.qid}`,\n  `topic: \"[[Q${exam.qid.padStart(2, '0')} - ${exam.topicName}]]\"`,\n  `asked: ${JSON.stringify(asked)}`,\n  `grade: ${verdict.grade}`,\n  `covered:${yamlList(JSON.parse(verdict.covered))}`,\n  `weak:${yamlList(JSON.parse(verdict.weak))}`,\n  'tags:',\n  '  - szz-exam',\n  '---',\n].join('\\n');\n\nconst body = transcript.map((m) => `${m.role === 'examiner' ? '**Examiner:**' : '**Me:**'}\\n${m.text}`).join('\\n\\n');\nconst content = `${frontmatter}\\n\\n${body}\\n\\n## Evaluation\\n\\n${verdict.verdictText}\\n`;\n\nreturn [\n  {\n    json: {\n      date,\n      asked,\n      logPath: `${config.EXAM_LOG_FOLDER}/${date} ${time} ${exam.subject} Q${exam.qid}.md`,\n      content,\n    },\n  },\n];\n"
+        "jsCode": "// The exam as a Markdown note, in the same format as the original vault logs\n// (frontmatter: type szz-exam, date, subject, qid, asked, grade, covered, weak).\nconst config = $('Config').first().json;\nconst exam = $('Parse Examiner Reply').first().json;\nconst verdict = $('Format Verdict').first().json;\n\nconst now = new Date();\nconst date = now.toLocaleDateString('sv-SE', { timeZone: config.TIMEZONE });\nconst time = now\n  .toLocaleTimeString('sk-SK', { timeZone: config.TIMEZONE, hour: '2-digit', minute: '2-digit' })\n  .replace(':', '-');\n\nconst transcript = JSON.parse(exam.transcript);\nconst asked = transcript.find((m) => m.role === 'examiner')?.text.split('\\n').find((l) => l.trim()) ?? '';\nconst yamlList = (items) => (items.length ? '\\n' + items.map((x) => `  - ${JSON.stringify(String(x))}`).join('\\n') : ' []');\n\nconst frontmatter = [\n  '---',\n  'type: szz-exam',\n  `date: ${date}`,\n  `subject: ${exam.subject}`,\n  `qid: ${exam.qid}`,\n  `topic: \"[[Q${exam.qid.padStart(2, '0')} - ${exam.topicName}]]\"`,\n  `asked: ${JSON.stringify(asked)}`,\n  `grade: ${verdict.grade}`,\n  `covered:${yamlList(JSON.parse(verdict.covered))}`,\n  `weak:${yamlList(JSON.parse(verdict.weak))}`,\n  'tags:',\n  '  - szz-exam',\n  '---',\n].join('\\n');\n\nconst body = transcript.map((m) => `${m.role === 'examiner' ? '**Examiner:**' : '**Me:**'}\\n${m.text}`).join('\\n\\n');\nconst content = `${frontmatter}\\n\\n${body}\\n\\n## Evaluation\\n\\n${verdict.verdictText}\\n`;\n\nreturn [\n  {\n    json: {\n      date,\n      asked,\n      logName: `${date} ${time} ${exam.subject} Q${exam.qid}`,\n      content,\n    },\n  },\n];\n"
       }
     },
     {
@@ -2655,7 +2743,7 @@
           "conditions": [
             {
               "id": "310aed6d-c9b8-9f01-194f-1c45615ccbbc",
-              "leftValue": "={{ $('Config').first().json.EXAM_LOG_FOLDER }}",
+              "leftValue": "={{ $('Config').first().json.EXAM_LOGS }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -2683,17 +2771,19 @@
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "={{ { markdown: 'SzzNotesMarkdown' }[$('Config').first().json.NOTES_BACKEND] }}"
+          "value": "={{ { markdown: 'SzzNotesMarkdown', notion: 'SzzNotesNotion01' }[$('Config').first().json.NOTES_BACKEND] }}"
         },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
             "operation": "write_log",
             "notesRoot": "={{ $('Config').first().json.NOTES_ROOT }}",
-            "topicsFolder": "={{ $('Config').first().json.TOPICS_FOLDER }}",
+            "topics": "={{ $('Config').first().json.TOPICS }}",
+            "committee": "={{ $('Config').first().json.COMMITTEE_RECORDS }}",
+            "examLogs": "={{ $('Config').first().json.EXAM_LOGS }}",
+            "tempDir": "={{ $('Config').first().json.TEMP_DIR }}",
             "file": "",
-            "committeeFile": "={{ $('Config').first().json.COMMITTEE_FILE }}",
-            "logPath": "={{ $('Build Exam Log').first().json.logPath }}",
+            "logName": "={{ $('Build Exam Log').first().json.logName }}",
             "content": "={{ $('Build Exam Log').first().json.content }}"
           },
           "matchingColumns": [],
@@ -2719,8 +2809,38 @@
               "removed": false
             },
             {
-              "id": "topicsFolder",
-              "displayName": "topicsFolder",
+              "id": "topics",
+              "displayName": "topics",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "committee",
+              "displayName": "committee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "examLogs",
+              "displayName": "examLogs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "tempDir",
+              "displayName": "tempDir",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -2739,18 +2859,8 @@
               "removed": false
             },
             {
-              "id": "committeeFile",
-              "displayName": "committeeFile",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            },
-            {
-              "id": "logPath",
-              "displayName": "logPath",
+              "id": "logName",
+              "displayName": "logName",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -2803,7 +2913,7 @@
         560
       ],
       "parameters": {
-        "content": "### Settings\n- **ALLOWED_CHAT_IDS**: Your Telegram chat ID (the bot tells you on first message). Comma-separated.\n- **SCHOOL_LABEL**: Used in the prompts\n- **CATALOG_FILE**: Topics, official wording and committee questions\n- **NOTES_BACKEND**: markdown (Obsidian vault or any folder)\n- **NOTES_ROOT**: Your notes folder inside the container\n- **TOPICS_FOLDER**: Folder (in NOTES_ROOT) with topic notes; frontmatter qid: <n>\n- **ONLY_READY_TOPICS**: Pick only notes with status: ready (if any note has a status)\n- **COMMITTEE_FILE**: Committee records in NOTES_ROOT; empty = ignore frequency\n- **COMMITTEE_MEMBERS**: Surnames of your committee, comma-separated; empty = all committees\n- **COMMITTEE_SINCE_YEAR**: Count records from this year on\n- **FREQUENCY_INFLUENCE**: 0 = ignore how often a topic is asked, 1 = proportional\n- **GRADE_WINDOW**: How many of your last grades on a topic affect its weight\n- **RECENCY_DAYS**: A topic you just did comes back to full weight after this many days\n- **MODEL_EXAMINER**: sonnet / opus / haiku\n- **EFFORT_EXAMINER**: low / medium / high / xhigh / max\n- **EXAM_LOG_FOLDER**: Exam logs as Markdown notes in NOTES_ROOT; empty = do not write\n- **VOICE_TRANSCRIPTION**: Voice notes → text (needs a Groq credential, free tier is enough)\n- **VOICE_REPLIES**: Answer voice notes with a voice note (Edge TTS, no key)\n- **TTS_VOICE**: Edge TTS voice\n- **TEMP_DIR**: Photos you send are saved here for Claude\n- **CLAUDE_WORKDIR**: Where Claude Code runs (sessions are kept per folder)",
+        "content": "### Settings\n- **ALLOWED_CHAT_IDS**: Your Telegram chat ID (the bot tells you on first message). Comma-separated.\n- **SCHOOL_LABEL**: Used in the prompts\n- **CATALOG_FILE**: Topics, official wording and committee questions\n- **NOTES_BACKEND**: markdown (Obsidian vault or any folder) or notion\n- **NOTES_ROOT**: markdown: your notes folder inside the container\n- **TOPICS**: Topic notes. markdown: folder in NOTES_ROOT (frontmatter qid: <n>). notion: link to the topics database (properties qid, status)\n- **ONLY_READY_TOPICS**: Pick only notes with status: ready (if any note has a status)\n- **COMMITTEE_RECORDS**: komise-all.csv. markdown: path in NOTES_ROOT. notion: link to the database imported from it. Empty = ignore frequency\n- **COMMITTEE_MEMBERS**: Surnames of your committee, comma-separated; empty = all committees\n- **COMMITTEE_SINCE_YEAR**: Count records from this year on\n- **FREQUENCY_INFLUENCE**: 0 = ignore how often a topic is asked, 1 = proportional\n- **GRADE_WINDOW**: How many of your last grades on a topic affect its weight\n- **RECENCY_DAYS**: A topic you just did comes back to full weight after this many days\n- **MODEL_EXAMINER**: sonnet / opus / haiku\n- **EFFORT_EXAMINER**: low / medium / high / xhigh / max\n- **EXAM_LOGS**: Your exam logs. markdown: folder in NOTES_ROOT. notion: link to the exams database. Empty = do not write\n- **VOICE_TRANSCRIPTION**: Voice notes → text (needs a Groq credential, free tier is enough)\n- **VOICE_REPLIES**: Answer voice notes with a voice note (Edge TTS, no key)\n- **TTS_VOICE**: Edge TTS voice\n- **TEMP_DIR**: Photos you send (and Notion images) are saved here for Claude\n- **CLAUDE_WORKDIR**: Where Claude Code runs (sessions are kept per folder)",
         "width": 760,
         "height": 720,
         "color": 3

@@ -20,6 +20,7 @@ if [ ! -f "$MARKER" ]; then
   n8n import:credentials --input=/opt/szz/credentials.json
   n8n import:workflow --separate --input=/opt/szz/workflows
   n8n publish:workflow --id=SzzNotesMarkdown
+  n8n publish:workflow --id=SzzNotesNotion01
   n8n publish:workflow --id=SzzVoiceReply001
   date -u +%FT%TZ > "$MARKER"
 

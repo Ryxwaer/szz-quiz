@@ -1,0 +1,967 @@
+{
+  "id": "SzzNotesNotion01",
+  "name": "SZZ Notes · Notion",
+  "description": "Notes adapter for SZZ Quiz: reads topic pages, committee records and exam logs from Notion databases and writes exam logs there.",
+  "nodes": [
+    {
+      "id": "5e168de7-b566-7672-f54f-a7e05e57a360",
+      "name": "Called by SZZ Quiz",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "operation"
+            },
+            {
+              "name": "notesRoot"
+            },
+            {
+              "name": "topics"
+            },
+            {
+              "name": "committee"
+            },
+            {
+              "name": "examLogs"
+            },
+            {
+              "name": "tempDir"
+            },
+            {
+              "name": "file"
+            },
+            {
+              "name": "logName"
+            },
+            {
+              "name": "content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "796f64cb-19f2-275f-24bb-753da3e98ef2",
+      "name": "Operation",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fc662294-0028-9a97-1eec-7ac5f15e97f7",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "index",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "index"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7cab7857-2659-1b9f-846e-aac22d0af209",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "topic",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "topic"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fb361d99-97d1-1273-59f9-a7bb8e93ac78",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "committee",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "committee"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "823be07f-9e99-6b3a-c51f-0f634c7cef94",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "history",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "history"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5c08155f-f76c-cbb7-7c29-017bb319c3ca",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "write_log",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "write_log"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7d3ee1ee-8b5f-8e2a-bed5-428fb76d178a",
+      "name": "Has Page?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        -320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6ff081bf-0f29-3aeb-8157-21b4bc893f3c",
+              "leftValue": "={{ $json.file }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "147832f0-7653-1198-d970-c9fd768367ef",
+      "name": "Get Page Markdown",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        -400
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.notion.com/v1/pages/{{ $json.file }}/markdown?markdown_version=v2",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "SzzCredNotion001",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "5bda2263-6392-8ccb-d22c-0aa608527a2b",
+      "name": "No Page",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -220
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c982dab9-edc4-7b0b-31f6-d5ca6e266d5c",
+      "name": "Topic Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -400
+      ],
+      "parameters": {
+        "jsCode": "// The topic page as Markdown for the examiner, the same way the Markdown backend reads a note:\n// without the leading official-wording quote and without a \"# Questions\" section.\n// Images on the page are downloaded next (Notion's links expire), so Claude can read them.\nconst input = $('Called by SZZ Quiz').first().json;\nconst page = $input.first().json;\n\nlet text = (page.markdown ?? '').trim();\nconst lines = text.split('\\n');\nlet quoteEnd = 0;\nwhile (quoteEnd < lines.length && /^\\s*(>|<quote\\b|<\\/quote>)/.test(lines[quoteEnd])) quoteEnd++;\ntext = lines.slice(quoteEnd).join('\\n').trim();\nconst questions = text.search(/^# Questions\\b/m);\nif (questions !== -1) text = text.slice(0, questions).trim();\n\n// ![caption](url) and <image source=\"url\">caption</image>\nconst urls = [\n  ...[...text.matchAll(/!\\[[^\\]]*\\]\\((\\S+?)\\)/g)].map((m) => m[1]),\n  ...[...text.matchAll(/<image\\b[^>]*\\bsource=\"([^\"]+)\"/g)].map((m) => m[1].replace(/&amp;/g, '&')),\n].filter((url) => /^https?:/i.test(url));\n\nconst folder = `${input.tempDir}/notion/${String(input.file).replace(/-/g, '')}`;\nconst images = [...new Set(urls)].map((url, i) => {\n  const ext = (url.split(/[?#]/)[0].match(/\\.(png|jpe?g|gif|webp|svg)$/i)?.[1] ?? 'png').toLowerCase();\n  return { url, path: `${folder}/${i + 1}.${ext}` };\n});\n\nreturn [{ json: { markdown: text, images, imagePaths: [] } }];\n"
+      }
+    },
+    {
+      "id": "3f8ee840-0f9f-b982-ecbd-56e841c52cff",
+      "name": "Has Images?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        -400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6c6665e9-f9fc-7d95-94fb-73f6121d92ea",
+              "leftValue": "={{ $json.images.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "e546dbf5-6ca6-4e24-9ed5-795d38cbcb46",
+      "name": "Image List",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -480
+      ],
+      "parameters": {
+        "fieldToSplitOut": "images",
+        "options": {}
+      }
+    },
+    {
+      "id": "8a1732ff-6ca2-a895-6d87-933dcde628e7",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        -480
+      ],
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "3dce949f-d3b0-6d11-9488-3a4505276e48",
+      "name": "Save Images",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        -480
+      ],
+      "parameters": {
+        "jsCode": "// Saves the downloaded images and points the note's image links at the files.\nconst fs = require('fs');\nconst path = require('path');\n\nconst topic = $('Topic Text').first().json;\nlet markdown = topic.markdown;\nconst imagePaths = [];\n\nfor (const [i, item] of $input.all().entries()) {\n  const image = topic.images[i];\n  if (!item.binary?.data) continue; // download failed: Claude just won't see this one\n  fs.mkdirSync(path.dirname(image.path), { recursive: true });\n  fs.writeFileSync(image.path, await this.helpers.getBinaryDataBuffer(i, 'data'));\n  markdown = markdown.split(image.url).join(image.path).split(image.url.replace(/&/g, '&amp;')).join(image.path);\n  imagePaths.push(image.path);\n}\n\nreturn [{ json: { markdown, imagePaths } }];\n"
+      }
+    },
+    {
+      "id": "ca234493-6910-945c-6d32-64cc1e75fd03",
+      "name": "No Images",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "0df65c87-4e79-a201-0fa3-b2016ac0a9aa",
+      "name": "Database ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        160
+      ],
+      "parameters": {
+        "jsCode": "// Which Notion database this operation reads: the link from Config (TOPICS,\n// COMMITTEE_RECORDS or EXAM_LOGS). A link, a database ID or a \"Copy link to view\" URL works.\nconst input = $('Called by SZZ Quiz').first().json;\nconst link = { index: input.topics, committee: input.committee, history: input.examLogs, write_log: input.examLogs }[input.operation];\nif (!link) return []; // not configured: nothing to read or write\n\nconst id = String(link).replace(/-/g, '').match(/[0-9a-f]{32}(?![0-9a-f])/i)?.[0];\nif (!id) throw new Error(`Not a Notion database link: ${link}`);\nreturn [{ json: { operation: input.operation, databaseId: id } }];\n"
+      }
+    },
+    {
+      "id": "8c5ea156-bdd2-a1af-bb48-4f2c5a802e4a",
+      "name": "Get Database",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        160
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.notion.com/v1/databases/{{ $json.databaseId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "SzzCredNotion001",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "4a28d40d-e5af-31ce-3c32-9b5d75860bc7",
+      "name": "Write?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "27594b76-838f-657d-8da2-769ee06ba2bf",
+              "leftValue": "={{ $('Called by SZZ Quiz').first().json.operation === 'write_log' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "9e67a0f2-47f7-117b-8516-5369e4f6cb5f",
+      "name": "Query Database",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.notion.com/v1/data_sources/{{ $json.data_sources[0].id }}/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { page_size: 100 } }}",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "body",
+                    "name": "start_cursor",
+                    "value": "={{ $response.body.next_cursor }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.has_more }}",
+              "requestInterval": 350
+            }
+          }
+        }
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "SzzCredNotion001",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "bfe561cb-a938-36b1-6d23-190d09962637",
+      "name": "Read As",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1440,
+        260
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bb6bbd47-6b18-904a-3641-1c0d5be31ba7",
+                    "leftValue": "={{ $('Called by SZZ Quiz').first().json.operation }}",
+                    "rightValue": "index",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "index"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8786fe6d-ec2a-4832-ae6e-45933e68e581",
+                    "leftValue": "={{ $('Called by SZZ Quiz').first().json.operation }}",
+                    "rightValue": "committee",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "committee"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c1218bee-b8e6-2c48-1191-39a788f7f8c3",
+                    "leftValue": "={{ $('Called by SZZ Quiz').first().json.operation }}",
+                    "rightValue": "history",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "history"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c2b43590-d6c1-2d50-124b-5b0349e4dbf5",
+      "name": "Topic Pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        120
+      ],
+      "parameters": {
+        "jsCode": "// One item per topic page in the topics database: qid, page ID (as \"file\") and status.\n// Pages without a numeric qid property are skipped.\nconst pages = $input.all().flatMap((item) => item.json.results ?? []);\n\n// A property value as plain text, whatever its type (number, select, text, formula...).\nfunction text(page, name) {\n  const key = Object.keys(page.properties).find((k) => k.toLowerCase() === name.toLowerCase());\n  const p = key && page.properties[key];\n  if (!p) return '';\n  const value = p[p.type];\n  if (value == null) return '';\n  if (['title', 'rich_text'].includes(p.type)) return value.map((t) => t.plain_text).join('');\n  if (['select', 'status'].includes(p.type)) return value.name;\n  if (p.type === 'multi_select') return value.map((o) => o.name).join(', ');\n  if (p.type === 'date') return value.start;\n  if (p.type === 'formula') return String(value[value.type] ?? '');\n  return String(value);\n}\n\nreturn pages\n  .filter((page) => !page.in_trash && /^\\d+$/.test(text(page, 'qid')))\n  .map((page) => ({ json: { qid: String(Number(text(page, 'qid'))), file: page.id, status: text(page, 'status') } }));\n"
+      }
+    },
+    {
+      "id": "c88766d3-95dc-f502-a895-30a13c3c62d1",
+      "name": "Committee Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        280
+      ],
+      "parameters": {
+        "jsCode": "// One item per committee record (the komise-all.csv imported into Notion as a database):\n// examiner, topic number (qid) and year.\nconst pages = $input.all().flatMap((item) => item.json.results ?? []);\n\n// A property value as plain text, whatever its type (number, select, text, formula...).\nfunction text(page, ...names) {\n  const key = Object.keys(page.properties).find((k) => names.some((n) => k.toLowerCase() === n.toLowerCase()));\n  const p = key && page.properties[key];\n  if (!p) return '';\n  const value = p[p.type];\n  if (value == null) return '';\n  if (['title', 'rich_text'].includes(p.type)) return value.map((t) => t.plain_text).join('');\n  if (['select', 'status'].includes(p.type)) return value.name;\n  if (p.type === 'multi_select') return value.map((o) => o.name).join(', ');\n  if (p.type === 'date') return value.start;\n  if (p.type === 'formula') return String(value[value.type] ?? '');\n  return String(value);\n}\n\nreturn pages\n  .map((page) => ({\n    examiner: text(page, 'Komisař', 'Komisar', 'examiner'),\n    qid: Number(text(page, 'Číslo okruhu', 'qid')),\n    year: Number(text(page, 'Rok', 'year')) || 0,\n  }))\n  .filter((r) => r.qid > 0)\n  .map((r) => ({ json: { ...r, qid: String(r.qid) } }));\n"
+      }
+    },
+    {
+      "id": "502b50e8-3fd3-fd21-6a3a-1d1ee4c515fe",
+      "name": "Exam Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        440
+      ],
+      "parameters": {
+        "jsCode": "// One item per past exam in the exams database (rows written by SZZ Quiz, or your own):\n// date, qid, grade, asked, covered, weak.\nconst pages = $input.all().flatMap((item) => item.json.results ?? []);\n\n// A property value as plain text, whatever its type (number, select, text, formula...).\nfunction text(page, name) {\n  const key = Object.keys(page.properties).find((k) => k.toLowerCase() === name.toLowerCase());\n  const p = key && page.properties[key];\n  if (!p) return '';\n  const value = p[p.type];\n  if (value == null) return '';\n  if (['title', 'rich_text'].includes(p.type)) return value.map((t) => t.plain_text).join('');\n  if (['select', 'status'].includes(p.type)) return value.name;\n  if (p.type === 'multi_select') return value.map((o) => o.name).join('\\n');\n  if (p.type === 'date') return value.start;\n  if (p.type === 'formula') return String(value[value.type] ?? '');\n  return String(value);\n}\nconst list = (page, name) => text(page, name).split('\\n').map((s) => s.trim()).filter(Boolean);\n\nreturn pages\n  .filter((page) => !page.in_trash && /^\\d+$/.test(text(page, 'qid')))\n  .map((page) => ({\n    json: {\n      date: text(page, 'date'),\n      qid: String(Number(text(page, 'qid'))),\n      grade: text(page, 'grade'),\n      asked: text(page, 'asked'),\n      covered: JSON.stringify(list(page, 'covered')),\n      weak: JSON.stringify(list(page, 'weak')),\n    },\n  }));\n"
+      }
+    },
+    {
+      "id": "df62a84a-2b0a-dfc0-d58e-3a38eb0c5eaa",
+      "name": "Get Data Source",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        40
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.notion.com/v1/data_sources/{{ $json.data_sources[0].id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "SzzCredNotion001",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "d2a92637-81c7-6baa-dabd-05c9736d6534",
+      "name": "Exam Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        40
+      ],
+      "parameters": {
+        "jsCode": "// The exam log (Markdown with frontmatter, as written for the Markdown backend) as a row in\n// the exams database: frontmatter fields go to the properties with the same name (whatever\n// their type), the transcript and evaluation become the page content.\nconst input = $('Called by SZZ Quiz').first().json;\nconst dataSource = $input.first().json;\n\n// Frontmatter with \"key: value\" lines and \"  - item\" lists.\nconst block = input.content.match(/^---\\n([\\s\\S]*?)\\n---\\n?/);\nconst fields = {};\nlet list = null;\nfor (const line of (block?.[1] ?? '').split('\\n')) {\n  const item = line.match(/^\\s+-\\s+(.*)$/);\n  if (item && list) {\n    list.push(unquote(item[1]));\n    continue;\n  }\n  const pair = line.match(/^([A-Za-z0-9_]+):\\s*(.*)$/);\n  if (!pair) continue;\n  if (pair[2] === '') fields[pair[1]] = list = [];\n  else {\n    fields[pair[1]] = unquote(pair[2]);\n    list = null;\n  }\n}\nfunction unquote(value) {\n  const v = value.trim();\n  if (v === '[]') return [];\n  if (v.startsWith('\"') && v.endsWith('\"')) {\n    try {\n      return JSON.parse(v);\n    } catch {\n      return v.slice(1, -1);\n    }\n  }\n  return v;\n}\nfields.topic = String(fields.topic ?? '').replace(/^\\[\\[|\\]\\]$/g, '');\n\nconst richText = (s) => [{ type: 'text', text: { content: String(s).slice(0, 2000) } }];\nconst option = (s) => ({ name: String(s).replace(/,/g, ';').slice(0, 100) });\nconst properties = {};\nfor (const [name, schema] of Object.entries(dataSource.properties ?? {})) {\n  if (schema.type === 'title') {\n    properties[name] = { title: richText(input.logName) };\n    continue;\n  }\n  const key = Object.keys(fields).find((k) => k.toLowerCase() === name.toLowerCase());\n  if (!key) continue;\n  const value = fields[key];\n  const values = Array.isArray(value) ? value : [value];\n  const joined = values.join('\\n');\n  if (schema.type === 'rich_text') properties[name] = { rich_text: richText(joined) };\n  else if (schema.type === 'number' && joined !== '') properties[name] = { number: Number(joined) };\n  else if (schema.type === 'select' && joined !== '') properties[name] = { select: option(values[0]) };\n  else if (schema.type === 'multi_select') properties[name] = { multi_select: values.filter(Boolean).map(option) };\n  else if (schema.type === 'date' && joined !== '') properties[name] = { date: { start: String(values[0]) } };\n}\n\nconst body = input.content.slice(block ? block[0].length : 0).trim();\nreturn [\n  {\n    json: {\n      parent: { type: 'data_source_id', data_source_id: dataSource.id },\n      properties,\n      markdown: body,\n      markdown_version: 'v2',\n    },\n  },\n];\n"
+      }
+    },
+    {
+      "id": "b6dd08ef-dd22-8c12-46df-daab9cd3f002",
+      "name": "Create Exam Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        -60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.notion.com/v1/pages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2026-03-11"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "SzzCredNotion001",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "id": "ddb3d491-9a9d-801a-c92e-edcd50c77c97",
+      "name": "Note 22",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -760
+      ],
+      "parameters": {
+        "content": "## Notes adapter: Notion\nSame five operations as the Markdown adapter, on Notion databases (Config: TOPICS, COMMITTEE_RECORDS, EXAM_LOGS are their links).\n\n**Setup:** create a Notion connection (notion.so/profile/integrations → internal), put its secret in the **Notion** credential, and share the three databases with it (••• → Connections).\n\n- Topics: one page per topic with properties **qid** (number) and **status** (select, `ready`)\n- Committee: komise-all.csv imported into Notion (columns Komisař, Číslo okruhu, Rok)\n- Exams: properties date, qid, subject, grade, asked, covered, weak (written by the quiz; any you leave out are skipped)",
+        "width": 700,
+        "height": 360,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Called by SZZ Quiz": {
+      "main": [
+        [
+          {
+            "node": "Operation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Operation": {
+      "main": [
+        [
+          {
+            "node": "Database ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has Page?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Database ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Database ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Database ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Page?": {
+      "main": [
+        [
+          {
+            "node": "Get Page Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Page Markdown": {
+      "main": [
+        [
+          {
+            "node": "Topic Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Topic Text": {
+      "main": [
+        [
+          {
+            "node": "Has Images?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Images?": {
+      "main": [
+        [
+          {
+            "node": "Image List",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image List": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Save Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Database ID": {
+      "main": [
+        [
+          {
+            "node": "Get Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Database": {
+      "main": [
+        [
+          {
+            "node": "Write?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write?": {
+      "main": [
+        [
+          {
+            "node": "Get Data Source",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Query Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Database": {
+      "main": [
+        [
+          {
+            "node": "Read As",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read As": {
+      "main": [
+        [
+          {
+            "node": "Topic Pages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Committee Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Exam Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Data Source": {
+      "main": [
+        [
+          {
+            "node": "Exam Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exam Page": {
+      "main": [
+        [
+          {
+            "node": "Create Exam Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

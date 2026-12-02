@@ -29,7 +29,7 @@ docker cp /tmp/szz-creds.json szz-smoke:/tmp/creds.json
 docker cp .dev/workflows szz-smoke:/tmp/workflows
 docker exec szz-smoke n8n import:credentials --input=/tmp/creds.json
 docker exec szz-smoke n8n import:workflow --separate --input=/tmp/workflows
-for id in SzzVoiceReply001 SzzNotesMarkdown SzzQuizMain00001; do docker exec szz-smoke n8n publish:workflow --id=$id; done
+for id in SzzVoiceReply001 SzzNotesMarkdown SzzNotesNotion01 SzzQuizMain00001; do docker exec szz-smoke n8n publish:workflow --id=$id; done
 docker restart szz-smoke >/dev/null
 for i in $(seq 1 60); do curl -sf http://127.0.0.1:5678/healthz/readiness >/dev/null && break; sleep 2; done
 sleep 10

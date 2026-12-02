@@ -38,7 +38,7 @@ return [
     json: {
       date,
       asked,
-      logPath: `${config.EXAM_LOG_FOLDER}/${date} ${time} ${exam.subject} Q${exam.qid}.md`,
+      logName: `${date} ${time} ${exam.subject} Q${exam.qid}`,
       content,
     },
   },

@@ -3,9 +3,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const { notesRoot, logPath } = $input.first().json;
-const dir = path.join(notesRoot, logPath || '');
-if (!logPath || !fs.existsSync(dir)) return [];
+const { notesRoot, examLogs } = $input.first().json;
+const dir = path.join(notesRoot, examLogs || '');
+if (!examLogs || !fs.existsSync(dir)) return [];
 
 // Frontmatter with "key: value" lines and "  - item" lists.
 function frontmatter(text) {

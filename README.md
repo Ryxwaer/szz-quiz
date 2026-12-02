@@ -3,7 +3,7 @@
 Practice the oral state exam (SZZ) over Telegram. A Claude examiner asks you one of the
 committee's questions on a topic, follows up, hints and corrects, and an independent Claude
 committee then grades the transcript (A–F, what you knew, what you didn't). Every exam is saved
-as a Markdown note, and the next topic is picked from how often committees ask it, how well
+to your notes, and the next topic is picked from how often committees ask it, how well
 you did on it, and how recently you practised it.
 
 It runs as one Docker container on your own computer (or a Raspberry Pi / VPS) with **your own
@@ -18,14 +18,15 @@ wording and 285 committee questions).
 - Docker (Docker Desktop on macOS/Windows)
 - A Claude Pro or Max subscription
 - A Telegram account
-- Your notes as Markdown files (an Obsidian vault works as is). Optional, but the examiner is
-  much better with them.
+- Your notes, either as Markdown files (an Obsidian vault works as is) or in **Notion**.
+  Optional, but the examiner is much better with them.
 - Optional: `komise-all.csv` (records of what committees asked) somewhere in your notes, and a
   free [Groq](https://console.groq.com) API key if you want to answer with voice notes.
 
 ## Setup
 
-1. **Start it**, mounting your notes folder (your Obsidian vault) at `/notes`:
+1. **Start it**, mounting your notes folder (your Obsidian vault) at `/notes` (with Notion, leave
+   out the `-v …:/notes` line):
 
    ```sh
    docker run -d --name szz --restart unless-stopped -p 5678:5678 \
@@ -41,14 +42,15 @@ wording and 285 committee questions).
    - **Claude subscription**: run `docker exec -it szz claude setup-token`, log in with your
      Claude account in the browser, paste the printed token.
    - **Groq** (optional, voice notes): paste an API key.
+   - **Notion** (only for notes in Notion): see [Notes in Notion](#notes-in-notion).
 
 4. **Open the workflow "SZZ Quiz"** and edit the **Config** node. Each setting is explained in
    the yellow note next to it. The important ones:
-   - `TOPICS_FOLDER`: folder in your vault with the topic notes (default `SZZ`). A topic note is
+   - `TOPICS`: folder in your vault with the topic notes (default `SZZ`). A topic note is
      any Markdown file with `qid: <number>` in its frontmatter; `status: ready` marks topics
      you have prepared.
-   - `COMMITTEE_FILE` and `COMMITTEE_MEMBERS`: where `komise-all.csv` is in your vault, and the
-     surnames of your committee.
+   - `COMMITTEE_RECORDS` and `COMMITTEE_MEMBERS`: where `komise-all.csv` is in your vault, and
+     the surnames of your committee.
    - `VOICE_TRANSCRIPTION`: `true` if you added the Groq key.
 
 5. **Publish** the workflow, then send your bot any message. It answers with your chat ID: put
@@ -71,9 +73,41 @@ wording and 285 committee questions).
 After the verdict: **Nová otázka**, **Pokračovať v diskusii** (keep asking the examiner,
 ungraded) and **Vypočuť hodnotenie** (the verdict as a voice note).
 
-Exam logs go to `SZZ/Exams/Logs` in your vault (`EXAM_LOG_FOLDER`), with frontmatter `grade`,
+Exam logs go to `SZZ/Exams/Logs` in your vault (`EXAM_LOGS`), with frontmatter `grade`,
 `covered` and `weak`, so you can build Obsidian Bases/Dataview views on them. Past logs there
-are used for topic selection too.
+are used for topic selection too. With Notion they are rows in your exams database.
+
+## Notes in Notion
+
+The Notion backend reads three databases:
+
+| Config | Database | Needs |
+|---|---|---|
+| `TOPICS` | one page per topic | properties `qid` (number) and `status` (select, `ready` = prepared) |
+| `COMMITTEE_RECORDS` | `komise-all.csv` imported into Notion (⋯ → Import → CSV) | columns `Komisař`, `Číslo okruhu`, `Rok` |
+| `EXAM_LOGS` | your exams, written by the quiz | properties `date`, `qid`, `subject`, `topic`, `grade`, `asked`, `covered`, `weak` (any you leave out are skipped) |
+
+1. Create a Notion connection: <https://www.notion.so/profile/integrations> → New → Internal,
+   with read, update and insert content. Copy its secret into the **Notion** credential.
+2. Share the page with your databases with the connection (⋯ → Connections → your connection).
+3. In Config: `NOTES_BACKEND` = `notion`, and the three database links (⋯ → Copy link) in
+   `TOPICS`, `COMMITTEE_RECORDS` and `EXAM_LOGS`.
+
+Images on topic pages are downloaded for Claude on each exam (Notion's image links expire).
+
+**Moving an Obsidian vault to Notion:** `tools/notion-import.mjs` creates all three databases
+from the vault (topic notes with their images, `komise-all.csv`, your exam logs) under a page
+you choose, and prints the Config values:
+
+```sh
+NOTION_TOKEN=ntn_... node tools/notion-import.mjs --vault /path/to/vault --parent <page link> --only PRL
+```
+
+`--only PRL` imports one subject first, to check the result; run it again without `--only` for
+the rest (it resumes where it stopped). The committee records and your exams go to a separate
+**SZZ súkromné** page: they name examiners, so keep that page private and share only the
+**SZZ okruhy** database. Excalidraw drawings are imported if the Excalidraw plugin exports them
+as SVG/PNG next to the drawing (its "Auto-export" setting); HTML embeds are skipped.
 
 ## How it works
 
@@ -85,9 +119,9 @@ Telegram ─► SZZ Quiz ─► pick topic (catalog + your notes + komise-all.cs
 ```
 
 - **SZZ Quiz**: the main workflow. Sticky notes explain each part.
-- **SZZ Notes · Markdown**: reads topic notes, committee records and past exams from your
-  notes folder, and writes exam logs. Other note apps (Notion, …) plug in as another workflow
-  with the same five operations.
+- **SZZ Notes · Markdown** and **SZZ Notes · Notion**: read topic notes, committee records and
+  past exams, and write exam logs. Other note apps plug in as another workflow with the same
+  five operations.
 - **SZZ Voice Reply**: text → Telegram voice note (Edge TTS, no key).
 - Custom nodes (`n8n-nodes/`): **Claude Code** (runs `claude -p` on your subscription and
   streams to Telegram), **Telegram Polling Trigger** (no public URL needed), typing indicator,

@@ -46,7 +46,7 @@ function countAskedPerTopic() {
   return counts;
 }
 
-// Past exams: the exam log notes if you keep them (EXAM_LOG_FOLDER), otherwise the szz_exams table.
+// Past exams: the exam log notes if you keep them (EXAM_LOGS), otherwise the szz_exams table.
 function loadHistory() {
   const history = new Map();
   const fromNotes = $('Notes: Exam History').all().map((item) => item.json).filter((exam) => exam.qid);
