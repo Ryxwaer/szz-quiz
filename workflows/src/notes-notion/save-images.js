@@ -1,8 +1,10 @@
-// Saves the downloaded images and points the note's image links at the files.
+// Saves the downloaded images into imageDir and points the note's image links at the files.
 const fs = require('fs');
 const path = require('path');
 
 const topic = $('Topic Text').first().json;
+const { imageDir } = $('Settings').first().json;
+fs.rmSync(imageDir, { recursive: true, force: true });
 let markdown = topic.markdown;
 const imagePaths = [];
 

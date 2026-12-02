@@ -28,7 +28,7 @@ function loadTopics() {
   const notes = new Map($('Notes: Index').all().map((item) => [item.json.qid, item.json]));
   return catalog.topics.map((topic) => ({
     ...topic,
-    note: notes.get(topic.qid) ?? null, // { file, status } of your note for this topic
+    note: notes.get(topic.qid) ?? null, // { ref, status } of your note for this topic
   }));
 }
 
@@ -46,7 +46,7 @@ function countAskedPerTopic() {
   return counts;
 }
 
-// Past exams: the exam log notes if you keep them (EXAM_LOGS), otherwise the szz_exams table.
+// Past exams: from your notes (SZZ Notes → history) if they keep exams, otherwise the szz_exams table.
 function loadHistory() {
   const history = new Map();
   const fromNotes = $('Notes: Exam History').all().map((item) => item.json).filter((exam) => exam.qid);
@@ -149,7 +149,7 @@ return [
       name: chosen.name,
       wording: chosen.wording,
       questions: chosen.questions,
-      noteFile: chosen.note?.file ?? null,
+      noteRef: chosen.note?.ref ?? null,
       history: (history.get(chosen.qid) ?? []).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),
     },
   },

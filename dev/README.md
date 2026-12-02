@@ -6,7 +6,9 @@
   Obsidian SZZ vault (topic notes with `qid` + `Exams/Questions/Q<n>.md` question banks).
 - `dev/start.sh [env]` + `dev/import.sh [env] [config] [pm2 app]`: a local n8n from npm with
   this repo's nodes and workflows. Settings and credential IDs for it come from a dev config
-  (default `.dev/dev-config.json`), n8n env from `.dev/env` (both git-ignored).
+  (default `.dev/dev-config.json`: `config` for SZZ Quiz's Config, `notesAdapter` for the
+  adapter SZZ Notes calls, `adapters.<name>` for each adapter's Settings, `credentials`), n8n
+  env from `.dev/env` (both git-ignored).
 - `dev/mock-notion.mjs <port> <notes folder>`: a fake Notion API serving a Markdown vault as the
   three databases of the Notion backend (`notionApiUrl` in a dev config points the workflows
   at it).

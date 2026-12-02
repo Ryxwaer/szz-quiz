@@ -12,5 +12,5 @@ node dev/build-workflows.mjs --dev "$CONFIG" --out "$OUT"
 set -a; source "$ENV_FILE"; set +a
 N8N=~/.local/share/n8n-dev/node_modules/.bin/n8n
 $N8N import:workflow --separate --input="$OUT"
-for id in SzzVoiceReply001 SzzNotesMarkdown SzzNotesNotion01 SzzQuizMain00001; do $N8N publish:workflow --id=$id; done
+for id in SzzVoiceReply001 SzzNotesMarkdown SzzNotesNotion01 SzzNotesPort0001 SzzQuizMain00001; do $N8N publish:workflow --id=$id; done
 pm2 restart "$APP" --update-env >/dev/null

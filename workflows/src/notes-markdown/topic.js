@@ -1,10 +1,10 @@
 // Reads one topic note for the examiner: the body without frontmatter, without the leading
-// official-wording quote and without a trailing "# Questions" section, plus the absolute
-// paths of the images it embeds (Claude reads them itself).
+// official-wording quote and without a trailing "# Questions" section. The images it embeds
+// are copied into imageDir (the folder SZZ Quiz lets Claude read) and listed in imagePaths.
 const fs = require('fs');
 const path = require('path');
 
-const { notesRoot, file } = $input.first().json;
+const { NOTES_ROOT: notesRoot, ref: file, imageDir } = $input.first().json; // Settings + call
 if (!file) return [{ json: { markdown: '', imagePaths: [] } }];
 
 const IMAGE = /\.(png|jpe?g|gif|webp|svg)$/i;
@@ -53,4 +53,13 @@ for (const target of markdownEmbeds.filter((t) => IMAGE.test(t))) {
   if (fs.existsSync(full)) imagePaths.add(full);
 }
 
-return [{ json: { markdown: text, imagePaths: [...imagePaths] } }];
+// Copies for Claude; the note keeps pointing at the originals
+fs.rmSync(imageDir, { recursive: true, force: true });
+fs.mkdirSync(imageDir, { recursive: true });
+const copies = [...imagePaths].map((original, i) => {
+  const copy = path.join(imageDir, `${i + 1}-${path.basename(original)}`);
+  fs.copyFileSync(original, copy);
+  return copy;
+});
+
+return [{ json: { markdown: text, imagePaths: copies } }];

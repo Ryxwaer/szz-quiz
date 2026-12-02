@@ -465,9 +465,8 @@ function parseCsv(text) {
 }
 
 // ---------------------------------------------------------------- report
-console.log('\nDone. Config for the Notion backend:');
-console.log(`  NOTES_BACKEND      notion`);
-console.log(`  TOPICS             ${state.databases.topics?.url ?? ''}`);
-console.log(`  COMMITTEE_RECORDS  ${state.databases.committee?.url ?? ''}`);
-console.log(`  EXAM_LOGS          ${state.databases.exams?.url ?? ''}`);
+console.log('\nDone. Settings for SZZ Notes · Notion:');
+console.log(`  TOPICS_DATABASE     ${state.databases.topics?.url ?? ''}`);
+console.log(`  COMMITTEE_DATABASE  ${state.databases.committee?.url ?? ''}`);
+console.log(`  EXAMS_DATABASE      ${state.databases.exams?.url ?? ''}`);
 if (skipped.length) console.log(`\nNot imported (${skipped.length}):\n- ` + [...new Set(skipped)].join('\n- '));

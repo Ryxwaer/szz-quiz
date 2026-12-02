@@ -1,0 +1,149 @@
+{
+  "id": "SzzNotesPort0001",
+  "name": "SZZ Notes",
+  "description": "Where SZZ Quiz keeps and reads your notes: forwards every call to the notes adapter you pick here.",
+  "nodes": [
+    {
+      "id": "b1345ff5-e4df-ef9b-c374-d49ea89d1a17",
+      "name": "Called by SZZ Quiz",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "operation"
+            },
+            {
+              "name": "ref"
+            },
+            {
+              "name": "imageDir"
+            },
+            {
+              "name": "exam"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "67ead6e3-b84e-8293-5a16-cdcb5b2084b9",
+      "name": "Notes Adapter",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "SzzNotesMarkdown",
+          "cachedResultName": "SZZ Notes · Markdown",
+          "cachedResultUrl": "/workflow/SzzNotesMarkdown"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "operation": "={{ $json.operation }}",
+            "ref": "={{ $json.ref }}",
+            "imageDir": "={{ $json.imageDir }}",
+            "exam": "={{ $json.exam }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "operation",
+              "displayName": "operation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "imageDir",
+              "displayName": "imageDir",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "exam",
+              "displayName": "exam",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "2ac1ef36-997a-c2a7-2df5-2d850eabc7b5",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -520
+      ],
+      "parameters": {
+        "content": "## SZZ Notes\nSZZ Quiz reads your notes and saves your exams only through this workflow.\n\n**To switch notes apps, pick another workflow in \"Notes Adapter\"** (SZZ Notes · Markdown, SZZ Notes · Notion, or your own), set it up (its Settings node and credential), then publish this workflow.\n\nAn adapter answers these calls:\n- **index** → one item per topic note: `qid`, `ref`, `status` (`ready` = prepared)\n- **topic** (`ref`, `imageDir`) → `markdown`, `imagePaths` (images copied into `imageDir`)\n- **committee** → one item per committee record: `examiner`, `qid`, `year`\n- **history** → one item per past exam: `date`, `qid`, `grade`, `asked`, `covered`, `weak`\n- **save_exam** (`exam`: date, time, qid, subject, topicName, asked, grade, covered[], weak[], transcript[], verdictText) → stores it",
+        "width": 620,
+        "height": 460,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Called by SZZ Quiz": {
+      "main": [
+        [
+          {
+            "node": "Notes Adapter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

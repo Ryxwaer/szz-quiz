@@ -1,7 +1,7 @@
 // The topic page as Markdown for the examiner, the same way the Markdown backend reads a note:
 // without the leading official-wording quote and without a "# Questions" section.
-// Images on the page are downloaded next (Notion's links expire), so Claude can read them.
-const input = $('Called by SZZ Quiz').first().json;
+// Images on the page are downloaded next into imageDir (the folder SZZ Quiz lets Claude read).
+const input = $('Settings').first().json;
 const page = $input.first().json;
 
 let text = (page.markdown ?? '').trim();
@@ -18,7 +18,7 @@ const urls = [
   ...[...text.matchAll(/<image\b[^>]*\bsource="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&')),
 ].filter((url) => /^https?:/i.test(url));
 
-const folder = `${input.tempDir}/notion/${String(input.file).replace(/-/g, '')}`;
+const folder = input.imageDir;
 const images = [...new Set(urls)].map((url, i) => {
   const ext = (url.split(/[?#]/)[0].match(/\.(png|jpe?g|gif|webp|svg)$/i)?.[1] ?? 'png').toLowerCase();
   return { url, path: `${folder}/${i + 1}.${ext}` };

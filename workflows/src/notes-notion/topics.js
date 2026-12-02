@@ -1,4 +1,4 @@
-// One item per topic page in the topics database: qid, page ID (as "file") and status.
+// One item per topic page in the topics database: qid, ref (the page ID) and status.
 // Pages without a numeric qid property are skipped.
 const pages = $input.all().flatMap((item) => item.json.results ?? []);
 
@@ -19,4 +19,4 @@ function text(page, name) {
 
 return pages
   .filter((page) => !page.in_trash && /^\d+$/.test(text(page, 'qid')))
-  .map((page) => ({ json: { qid: String(Number(text(page, 'qid'))), file: page.id, status: text(page, 'status') } }));
+  .map((page) => ({ json: { qid: String(Number(text(page, 'qid'))), ref: page.id, status: text(page, 'status') } }));

@@ -44,20 +44,25 @@ wording and 285 committee questions).
    - **Groq** (optional, voice notes): paste an API key.
    - **Notion** (only for notes in Notion): see [Notes in Notion](#notes-in-notion).
 
-4. **Open the workflow "SZZ Quiz"** and edit the **Config** node. Each setting is explained in
+4. **Your notes:** open the workflow **SZZ Notes**. Its **Notes Adapter** node says where your
+   notes are: **SZZ Notes · Markdown** (default, the folder mounted at `/notes`) or **SZZ Notes ·
+   Notion**. Open the adapter you use and check its **Settings** node, then publish SZZ Notes:
+   - Markdown: `TOPICS_FOLDER` is the folder with the topic notes (default `SZZ`). A topic note
+     is any Markdown file with `qid: <number>` in its frontmatter; `status: ready` marks topics
+     you have prepared. `COMMITTEE_FILE` is where `komise-all.csv` is, `EXAM_LOG_FOLDER` where
+     exams are saved.
+   - Notion: see [Notes in Notion](#notes-in-notion).
+
+5. **Open the workflow "SZZ Quiz"** and edit the **Config** node. Each setting is explained in
    the yellow note next to it. The important ones:
-   - `TOPICS`: folder in your vault with the topic notes (default `SZZ`). A topic note is
-     any Markdown file with `qid: <number>` in its frontmatter; `status: ready` marks topics
-     you have prepared.
-   - `COMMITTEE_RECORDS` and `COMMITTEE_MEMBERS`: where `komise-all.csv` is in your vault, and
-     the surnames of your committee.
+   - `COMMITTEE_MEMBERS`: the surnames of your committee.
    - `VOICE_TRANSCRIPTION`: `true` if you added the Groq key.
 
-5. **Publish** the workflow, then send your bot any message. It answers with your chat ID: put
+6. **Publish** the workflow, then send your bot any message. It answers with your chat ID: put
    it into `ALLOWED_CHAT_IDS` in Config and publish again. Only chats on that list can use the
    bot.
 
-6. Send **/quiz**.
+7. Send **/quiz**.
 
 ## Using it
 
@@ -73,31 +78,31 @@ wording and 285 committee questions).
 After the verdict: **Nová otázka**, **Pokračovať v diskusii** (keep asking the examiner,
 ungraded) and **Vypočuť hodnotenie** (the verdict as a voice note).
 
-Exam logs go to `SZZ/Exams/Logs` in your vault (`EXAM_LOGS`), with frontmatter `grade`,
+Exam logs go to `SZZ/Exams/Logs` in your vault (`EXAM_LOG_FOLDER`), with frontmatter `grade`,
 `covered` and `weak`, so you can build Obsidian Bases/Dataview views on them. Past logs there
 are used for topic selection too. With Notion they are rows in your exams database.
 
 ## Notes in Notion
 
-The Notion backend reads three databases:
+The Notion adapter (**SZZ Notes · Notion**) reads three databases, set in its **Settings** node:
 
-| Config | Database | Needs |
+| Setting | Database | Needs |
 |---|---|---|
-| `TOPICS` | one page per topic | properties `qid` (number) and `status` (select, `ready` = prepared) |
-| `COMMITTEE_RECORDS` | `komise-all.csv` imported into Notion (⋯ → Import → CSV) | columns `Komisař`, `Číslo okruhu`, `Rok` |
-| `EXAM_LOGS` | your exams, written by the quiz | properties `date`, `qid`, `subject`, `topic`, `grade`, `asked`, `covered`, `weak` (any you leave out are skipped) |
+| `TOPICS_DATABASE` | one page per topic | properties `qid` (number) and `status` (select, `ready` = prepared) |
+| `COMMITTEE_DATABASE` | `komise-all.csv` imported into Notion (⋯ → Import → CSV) | columns `Komisař`, `Číslo okruhu`, `Rok` |
+| `EXAMS_DATABASE` | your exams, written by the quiz | properties `date`, `qid`, `subject`, `topic`, `grade`, `asked`, `covered`, `weak` (any you leave out are skipped) |
 
 1. Create a Notion connection: <https://www.notion.so/profile/integrations> → New → Internal,
    with read, update and insert content. Copy its secret into the **Notion** credential.
 2. Share the page with your databases with the connection (⋯ → Connections → your connection).
-3. In Config: `NOTES_BACKEND` = `notion`, and the three database links (⋯ → Copy link) in
-   `TOPICS`, `COMMITTEE_RECORDS` and `EXAM_LOGS`.
+3. Put the three database links (⋯ → Copy link) into the adapter's Settings, and pick
+   **SZZ Notes · Notion** in **SZZ Notes** → Notes Adapter. Publish both.
 
 Images on topic pages are downloaded for Claude on each exam (Notion's image links expire).
 
 **Moving an Obsidian vault to Notion:** `tools/notion-import.mjs` creates all three databases
 from the vault (topic notes with their images, `komise-all.csv`, your exam logs) under a page
-you choose, and prints the Config values:
+you choose, and prints the Settings values:
 
 ```sh
 NOTION_TOKEN=ntn_... node tools/notion-import.mjs --vault /path/to/vault --parent <page link> --only PRL
@@ -131,9 +136,13 @@ Telegram ─► SZZ Quiz ─► pick topic (catalog + your notes + komise-all.cs
 ```
 
 - **SZZ Quiz**: the main workflow. Sticky notes explain each part.
-- **SZZ Notes · Markdown** and **SZZ Notes · Notion**: read topic notes, committee records and
-  past exams, and write exam logs. Other note apps plug in as another workflow with the same
-  five operations.
+- **SZZ Notes**: the only way SZZ Quiz reaches your notes (a port, in hexagonal terms). It
+  forwards each call to the adapter picked in its Notes Adapter node.
+- **SZZ Notes · Markdown** and **SZZ Notes · Notion**: the adapters. Each has its own settings
+  and storage format and answers five calls: `index` (your topic notes), `topic` (one note as
+  Markdown, its images copied to a folder SZZ Quiz gives), `committee` (committee records),
+  `history` (past exams), `save_exam` (stores a finished exam). Another notes app plugs in as
+  one more workflow that answers the same calls; SZZ Quiz doesn't change.
 - **SZZ Voice Reply**: text → Telegram voice note (Edge TTS, no key).
 - Custom nodes (`n8n-nodes/`): **Claude Code** (runs `claude -p` on your subscription and
   streams to Telegram), **Telegram Polling Trigger** (no public URL needed), typing indicator,

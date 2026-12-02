@@ -28,6 +28,7 @@ const NOTION_VERSION = '2026-03-11';
 
 export const IDS = {
   quiz: 'SzzQuizMain00001',
+  notes: 'SzzNotesPort0001',
   notesMarkdown: 'SzzNotesMarkdown',
   notesNotion: 'SzzNotesNotion01',
   voice: 'SzzVoiceReply001',
@@ -40,11 +41,7 @@ const CONFIG = [
   ['ALLOWED_CHAT_IDS', 'string', '', 'Your Telegram chat ID (the bot tells you on first message). Comma-separated.'],
   ['SCHOOL_LABEL', 'string', 'VUT FIT, špecializácia NISD', 'Used in the prompts'],
   ['CATALOG_FILE', 'string', '/opt/szz/catalog/vut-fit-nisd-2026.json', 'Topics, official wording and committee questions'],
-  ['NOTES_BACKEND', 'string', 'markdown', 'markdown (Obsidian vault or any folder) or notion'],
-  ['NOTES_ROOT', 'string', '/notes', 'markdown: your notes folder inside the container'],
-  ['TOPICS', 'string', 'SZZ', 'Topic notes. markdown: folder in NOTES_ROOT (frontmatter qid: <n>). notion: link to the topics database (properties qid, status)'],
   ['ONLY_READY_TOPICS', 'boolean', true, 'Pick only notes with status: ready (if any note has a status)'],
-  ['COMMITTEE_RECORDS', 'string', 'Resources/komise-all.csv', 'komise-all.csv. markdown: path in NOTES_ROOT. notion: link to the database imported from it. Empty = ignore frequency'],
   ['COMMITTEE_MEMBERS', 'string', '', 'Surnames of your committee, comma-separated; empty = all committees'],
   ['COMMITTEE_SINCE_YEAR', 'number', 2019, 'Count records from this year on'],
   ['FREQUENCY_INFLUENCE', 'number', 0.5, '0 = ignore how often a topic is asked, 1 = proportional'],
@@ -54,11 +51,10 @@ const CONFIG = [
   ['EFFORT_EXAMINER', 'string', 'medium', 'low / medium / high / xhigh / max'],
   ['MODEL_GRADER', 'string', 'opus', ''],
   ['EFFORT_GRADER', 'string', 'high', ''],
-  ['EXAM_LOGS', 'string', 'SZZ/Exams/Logs', 'Your exam logs. markdown: folder in NOTES_ROOT. notion: link to the exams database. Empty = do not write'],
   ['VOICE_TRANSCRIPTION', 'boolean', false, 'Voice notes → text (needs a Groq credential, free tier is enough)'],
   ['VOICE_REPLIES', 'boolean', true, 'Answer voice notes with a voice note (Edge TTS, no key)'],
   ['TTS_VOICE', 'string', 'sk-SK-LukasNeural', 'Edge TTS voice'],
-  ['TEMP_DIR', 'string', '/tmp/szz', 'Photos you send (and Notion images) are saved here for Claude'],
+  ['TEMP_DIR', 'string', '/tmp/szz', 'Scratch folder Claude may read: photos you send, images of the current topic'],
   ['CLAUDE_WORKDIR', 'string', '/home/node/.n8n/claude', 'Where Claude Code runs (sessions are kept per folder)'],
   ['TIMEZONE', 'string', 'Europe/Prague', ''],
 ];
@@ -224,22 +220,8 @@ function callWorkflow(workflowId, inputs, wait = true) {
   };
 }
 
-// Every notes adapter takes the same inputs (unused ones are empty for that operation).
-const NOTES_INPUTS = ['operation', 'notesRoot', 'topics', 'committee', 'examLogs', 'tempDir', 'file', 'logName', 'content'];
-const NOTES_WORKFLOW = `={{ { markdown: '${IDS.notesMarkdown}', notion: '${IDS.notesNotion}' }[${cfg('NOTES_BACKEND')}] }}`;
-const notesCall = (inputs) =>
-  callWorkflow(NOTES_WORKFLOW, {
-    operation: '',
-    notesRoot: `={{ ${cfg('NOTES_ROOT')} }}`,
-    topics: `={{ ${cfg('TOPICS')} }}`,
-    committee: `={{ ${cfg('COMMITTEE_RECORDS')} }}`,
-    examLogs: `={{ ${cfg('EXAM_LOGS')} }}`,
-    tempDir: `={{ ${cfg('TEMP_DIR')} }}`,
-    file: '',
-    logName: '',
-    content: '',
-    ...inputs,
-  });
+// Notes are only reached through the SZZ Notes workflow (the port), see buildNotesPort().
+const notesCall = (inputs) => callWorkflow(IDS.notes, { operation: '', ref: '', imageDir: '', exam: '', ...inputs });
 
 // ================================================================ SZZ Quiz (main workflow)
 
@@ -395,7 +377,7 @@ function buildQuiz() {
   w.add('Send Distribution', 'n8n-nodes-base.telegram', 1.2, [5300, -480], telegramMessage('={{ $json.chatId }}', '={{ $json.html }}', { parse_mode: 'HTML' }), {
     credentials: telegramCred(),
   });
-  w.add('Notes: Topic', 'n8n-nodes-base.executeWorkflow', 1.2, [5080, -300], notesCall({ operation: 'topic', file: '={{ $json.noteFile }}' }), { alwaysOutputData: true });
+  w.add('Notes: Topic', 'n8n-nodes-base.executeWorkflow', 1.2, [5080, -300], notesCall({ operation: 'topic', ref: '={{ $json.noteRef }}', imageDir: `={{ ${cfg('TEMP_DIR')} + '/topic/' + $json.qid }}` }), { alwaysOutputData: true });
   w.code('Build Exam Prompt', 'quiz/build-exam-prompt.js', [5300, -300]);
 
   w.connect('Action', 'Create Session Table', 0);
@@ -460,7 +442,7 @@ function buildQuiz() {
       systemPrompt: '={{ $json.systemPrompt }}',
       model: `={{ ${cfg('MODEL_EXAMINER')} }}`,
       effort: `={{ ${cfg('EFFORT_EXAMINER')} }}`,
-      readableDirectories: `={{ ${cfg('NOTES_ROOT')} + ',' + ${cfg('TEMP_DIR')} }}`,
+      readableDirectories: `={{ ${cfg('TEMP_DIR')} }}`,
       streamToTelegram: true,
       chatId: '={{ $json.chatId }}',
       hideFromMarker: 'VERDICT',
@@ -568,41 +550,33 @@ function buildQuiz() {
     columns: columns({ phase: 'post', verdictText: "={{ $('Format Verdict').first().json.verdictText }}" }),
     options: {},
   });
-  w.code('Build Exam Log', 'quiz/build-exam-log.js', [7720, -40]);
+  w.code('Exam Record', 'quiz/exam-record.js', [7720, -40]);
   w.add('Save Exam', 'n8n-nodes-base.dataTable', 1.1, [7940, -40], {
     operation: 'insert',
     dataTableId: table('szz_exams'),
     columns: columns({
       date: '={{ $json.date }}',
-      qid: "={{ $('Parse Examiner Reply').first().json.qid }}",
-      subject: "={{ $('Parse Examiner Reply').first().json.subject }}",
-      topic: "={{ $('Parse Examiner Reply').first().json.topicName }}",
+      qid: '={{ $json.qid }}',
+      subject: '={{ $json.subject }}',
+      topic: '={{ $json.topicName }}',
       asked: '={{ $json.asked }}',
-      grade: "={{ $('Format Verdict').first().json.grade }}",
-      covered: "={{ $('Format Verdict').first().json.covered }}",
-      weak: "={{ $('Format Verdict').first().json.weak }}",
-      transcript: "={{ $('Parse Examiner Reply').first().json.transcript }}",
+      grade: '={{ $json.grade }}',
+      covered: '={{ JSON.stringify($json.covered) }}',
+      weak: '={{ JSON.stringify($json.weak) }}',
+      transcript: '={{ JSON.stringify($json.transcript) }}',
     }),
     options: {},
   });
-  w.add('Write Log?', 'n8n-nodes-base.if', 2.2, [8160, -40], ifParams([condition(`={{ ${cfg('EXAM_LOGS')} }}`, 'notEmpty')]));
-  w.add(
-    'Notes: Write Log',
-    'n8n-nodes-base.executeWorkflow',
-    1.2,
-    [8380, -40],
-    notesCall({ operation: 'write_log', logName: "={{ $('Build Exam Log').first().json.logName }}", content: "={{ $('Build Exam Log').first().json.content }}" }),
-  );
+  w.add('Notes: Save Exam', 'n8n-nodes-base.executeWorkflow', 1.2, [8160, -40], notesCall({ operation: 'save_exam', exam: "={{ JSON.stringify($('Exam Record').first().json) }}" }));
   w.connect('Finished?', 'Build Grading Prompt', 0);
-  w.chain('Build Grading Prompt', 'Committee', 'Format Verdict', 'Send Verdict', 'Save Verdict', 'Build Exam Log', 'Save Exam', 'Write Log?');
-  w.connect('Write Log?', 'Notes: Write Log', 0);
+  w.chain('Build Grading Prompt', 'Committee', 'Format Verdict', 'Send Verdict', 'Save Verdict', 'Exam Record', 'Save Exam', 'Notes: Save Exam');
 
   // ---- sticky notes: what each part does
   w.note(
-    '## SZZ Quiz\nTelegram → topic → Claude examiner → Claude committee → exam log.\n\n**Setup:** fill in the **Config** node (settings are explained there), pick your credentials in the nodes marked with a warning, then **Publish**.\n\nCommands: `/quiz`, `/quiz 22`, `/quiz TIN`, `/dist`.',
-    [-40, -420],
+    '## SZZ Quiz\nTelegram → topic → Claude examiner → Claude committee → exam saved to your notes.\n\n**Setup:** fill in the **Config** node (settings are explained there), pick your credentials in the nodes marked with a warning, then **Publish**.\n\n**Your notes** (Obsidian folder, Notion, …) are reached only through the **SZZ Notes** workflow: pick and set up your notes app there.\n\nCommands: `/quiz`, `/quiz 22`, `/quiz TIN`, `/dist`.',
+    [-40, -480],
     600,
-    360,
+    420,
     4,
   );
   w.note(
@@ -622,48 +596,85 @@ function buildQuiz() {
   return w.toJSON({ errorWorkflow: IDS.quiz, callerPolicy: 'workflowsFromSameOwner' });
 }
 
-// ================================================================ notes adapter: markdown folder
+// ================================================================ notes: port and adapters
+//
+// SZZ Quiz only talks to "SZZ Notes" (the port). It forwards each call to the adapter picked
+// in its "Notes Adapter" node. An adapter owns its settings (Settings node), its credentials
+// and its storage format; any workflow with the same inputs and outputs can be one.
 
-function buildNotesMarkdown() {
-  const w = new Workflow(
-    IDS.notesMarkdown,
-    'SZZ Notes · Markdown',
-    'Notes adapter for SZZ Quiz: reads topic notes, committee records and writes exam logs in a Markdown folder (Obsidian vault).',
-  );
-  const inputs = NOTES_INPUTS;
-  w.add('Called by SZZ Quiz', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [0, 0], { workflowInputs: { values: inputs.map((name) => ({ name })) } });
-  w.add('Operation', 'n8n-nodes-base.switch', 3.2, [240, 0], {
-    rules: {
-      values: ['index', 'topic', 'committee', 'history', 'write_log'].map((op) => ({
-        conditions: {
-          options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 },
-          conditions: [{ id: stableId(), leftValue: '={{ $json.operation }}', rightValue: op, operator: { type: 'string', operation: 'equals' } }],
-          combinator: 'and',
-        },
-        renameOutput: true,
-        outputKey: op,
-      })),
-    },
-    options: {},
-  });
-  w.code('List Topic Notes', 'notes-markdown/index.js', [480, -240]);
-  w.code('Read Topic Note', 'notes-markdown/topic.js', [480, -80]);
-  w.code('Read Committee Records', 'notes-markdown/committee.js', [480, 80]);
-  w.code('Read Exam History', 'notes-markdown/history.js', [480, 240]);
-  w.code('Write Exam Log', 'notes-markdown/write-log.js', [480, 400]);
-  w.connect('Called by SZZ Quiz', 'Operation');
-  ['List Topic Notes', 'Read Topic Note', 'Read Committee Records', 'Read Exam History', 'Write Exam Log'].forEach((n, i) => w.connect('Operation', n, i));
+// Port contract: every call has these inputs (unused ones are empty).
+//   operation  index | topic | committee | history | save_exam
+//   ref        topic: the note reference that index returned
+//   imageDir   topic: folder to put the topic's images in (SZZ Quiz lets Claude read it)
+//   exam       save_exam: the exam record as JSON (see quiz/exam-record.js)
+const PORT_INPUTS = ['operation', 'ref', 'imageDir', 'exam'];
+const PORT_CONTRACT = [
+  '- **index** → one item per topic note: `qid`, `ref`, `status` (`ready` = prepared)',
+  '- **topic** (`ref`, `imageDir`) → `markdown`, `imagePaths` (images copied into `imageDir`)',
+  '- **committee** → one item per committee record: `examiner`, `qid`, `year`',
+  '- **history** → one item per past exam: `date`, `qid`, `grade`, `asked`, `covered`, `weak`',
+  '- **save_exam** (`exam`: date, time, qid, subject, topicName, asked, grade, covered[], weak[], transcript[], verdictText) → stores it',
+].join('\n');
+const ADAPTERS = {
+  markdown: { id: IDS.notesMarkdown, name: 'SZZ Notes · Markdown' },
+  notion: { id: IDS.notesNotion, name: 'SZZ Notes · Notion' },
+};
+
+function buildNotesPort() {
+  const w = new Workflow(IDS.notes, 'SZZ Notes', 'Where SZZ Quiz keeps and reads your notes: forwards every call to the notes adapter you pick here.');
+  const adapter = ADAPTERS[dev?.notesAdapter ?? 'markdown'];
+  w.add('Called by SZZ Quiz', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [0, 0], { workflowInputs: { values: PORT_INPUTS.map((name) => ({ name })) } });
+  const call = callWorkflow(adapter.id, Object.fromEntries(PORT_INPUTS.map((name) => [name, `={{ $json.${name} }}`])));
+  call.workflowId = { __rl: true, mode: 'list', value: adapter.id, cachedResultName: adapter.name, cachedResultUrl: `/workflow/${adapter.id}` };
+  w.add('Notes Adapter', 'n8n-nodes-base.executeWorkflow', 1.2, [280, 0], call);
+  w.connect('Called by SZZ Quiz', 'Notes Adapter');
   w.note(
-    '## Notes adapter: Markdown folder\nEvery notes backend (Markdown, Notion) answers the same five operations:\n- **index** → one item per topic note: qid, file, status\n- **topic** → markdown + imagePaths\n- **committee** → one item per committee record: examiner, qid, year\n- **history** → one item per past exam (from the exam log notes): date, qid, grade, asked, covered, weak\n- **write_log** → saves an exam log',
-    [-60, -460],
-    520,
-    300,
+    `## SZZ Notes\nSZZ Quiz reads your notes and saves your exams only through this workflow.\n\n**To switch notes apps, pick another workflow in "Notes Adapter"** (SZZ Notes · Markdown, SZZ Notes · Notion, or your own), set it up (its Settings node and credential), then publish this workflow.\n\nAn adapter answers these calls:\n${PORT_CONTRACT}`,
+    [-80, -520],
+    620,
+    460,
     4,
   );
   return w.toJSON({ callerPolicy: 'workflowsFromSameOwner' });
 }
 
-// ================================================================ notes adapter: Notion
+// The Settings node of an adapter: [name, type, default, comment]; the dev config can override.
+function adapterSettings(w, key, settings, position) {
+  const values = Object.fromEntries(settings.map(([name, , value]) => [name, dev?.adapters?.[key]?.[name] ?? value]));
+  w.add('Settings', 'n8n-nodes-base.set', 3.4, position, {
+    assignments: { assignments: settings.map(([name, type]) => ({ id: stableId(`${key}/${name}`), name, type, value: values[name] })) },
+    includeOtherFields: true,
+    options: {},
+  });
+  return '### Settings\n' + settings.map(([n, , , c]) => `- **${n}**: ${c}`).join('\n');
+}
+
+const MARKDOWN_SETTINGS = [
+  ['NOTES_ROOT', 'string', '/notes', 'Your notes folder (Obsidian vault) inside the container'],
+  ['TOPICS_FOLDER', 'string', 'SZZ', 'Folder in NOTES_ROOT with the topic notes (frontmatter `qid: <n>`, `status: ready`)'],
+  ['COMMITTEE_FILE', 'string', 'Resources/komise-all.csv', 'komise-all.csv in NOTES_ROOT; empty = topics are picked without committee frequency'],
+  ['EXAM_LOG_FOLDER', 'string', 'SZZ/Exams/Logs', 'Where exams are saved as notes (and read back for topic picking); empty = not saved'],
+];
+
+function buildNotesMarkdown() {
+  const w = new Workflow(
+    IDS.notesMarkdown,
+    'SZZ Notes · Markdown',
+    'Notes adapter for SZZ Notes: topic notes, committee records and exam logs in a Markdown folder (Obsidian vault).',
+  );
+  w.add('Called by SZZ Notes', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [0, 0], { workflowInputs: { values: PORT_INPUTS.map((name) => ({ name })) } });
+  const settingsNote = adapterSettings(w, 'markdown', MARKDOWN_SETTINGS, [240, 0]);
+  w.add('Operation', 'n8n-nodes-base.switch', 3.2, [480, 0], switchOn('={{ $json.operation }}', ['index', 'topic', 'committee', 'history', 'save_exam']));
+  w.code('List Topic Notes', 'notes-markdown/index.js', [720, -240]);
+  w.code('Read Topic Note', 'notes-markdown/topic.js', [720, -80]);
+  w.code('Read Committee Records', 'notes-markdown/committee.js', [720, 80]);
+  w.code('Read Exam History', 'notes-markdown/history.js', [720, 240]);
+  w.code('Save Exam Note', 'notes-markdown/save-exam.js', [720, 400]);
+  w.chain('Called by SZZ Notes', 'Settings', 'Operation');
+  ['List Topic Notes', 'Read Topic Note', 'Read Committee Records', 'Read Exam History', 'Save Exam Note'].forEach((n, i) => w.connect('Operation', n, i));
+  w.note(`## Notes adapter: Markdown folder\nPick it in **SZZ Notes** → Notes Adapter. Mount your vault into the container (\`-v /path/to/vault:/notes\`).\n\n${settingsNote}`, [-60, -560], 700, 360, 4);
+  return w.toJSON({ callerPolicy: 'workflowsFromSameOwner' });
+}
 
 // An HTTP Request node calling the Notion API with the Notion credential.
 function notionRequest(method, path, extra = {}) {
@@ -697,30 +708,33 @@ function switchOn(value, keys) {
   };
 }
 
+const NOTION_SETTINGS = [
+  ['TOPICS_DATABASE', 'string', '', 'Link to the topics database (⋯ → Copy link): a page per topic with properties `qid` (number) and `status` (select, `ready`)'],
+  ['COMMITTEE_DATABASE', 'string', '', 'Link to komise-all.csv imported into Notion (columns Komisař, Číslo okruhu, Rok); empty = no committee frequency'],
+  ['EXAMS_DATABASE', 'string', '', 'Link to your exams database (properties date, qid, subject, topic, grade, asked, covered, weak; missing ones are skipped); empty = not saved'],
+];
+
 function buildNotesNotion() {
-  const w = new Workflow(
-    IDS.notesNotion,
-    'SZZ Notes · Notion',
-    'Notes adapter for SZZ Quiz: reads topic pages, committee records and exam logs from Notion databases and writes exam logs there.',
-  );
-  const op = "$('Called by SZZ Quiz').first().json.operation";
+  const w = new Workflow(IDS.notesNotion, 'SZZ Notes · Notion', 'Notes adapter for SZZ Notes: topic pages, committee records and exams in Notion databases.');
+  const op = "$('Settings').first().json.operation";
   const notion = { credentials: notionCred() };
-  w.add('Called by SZZ Quiz', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [0, 0], { workflowInputs: { values: NOTES_INPUTS.map((name) => ({ name })) } });
-  w.add('Operation', 'n8n-nodes-base.switch', 3.2, [240, 0], switchOn('={{ $json.operation }}', ['index', 'topic', 'committee', 'history', 'write_log']));
+  w.add('Called by SZZ Notes', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [0, 0], { workflowInputs: { values: PORT_INPUTS.map((name) => ({ name })) } });
+  const settingsNote = adapterSettings(w, 'notion', NOTION_SETTINGS, [240, 0]);
+  w.add('Operation', 'n8n-nodes-base.switch', 3.2, [480, 0], switchOn('={{ $json.operation }}', ['index', 'topic', 'committee', 'history', 'save_exam']));
+  w.chain('Called by SZZ Notes', 'Settings', 'Operation');
 
   // topic page → markdown, images downloaded for Claude
-  w.add('Has Page?', 'n8n-nodes-base.if', 2.2, [480, -320], ifParams([condition('={{ $json.file }}', 'notEmpty')]));
-  w.add('Get Page Markdown', 'n8n-nodes-base.httpRequest', 4.2, [720, -400], notionRequest('GET', '/pages/{{ $json.file }}/markdown?markdown_version=v2'), notion);
-  w.add('No Page', 'n8n-nodes-base.noOp', 1, [720, -220]);
-  w.code('Topic Text', 'notes-notion/topic.js', [960, -400]);
-  w.add('Has Images?', 'n8n-nodes-base.if', 2.2, [1200, -400], ifParams([condition('={{ $json.images.length > 0 }}', 'true')]));
-  w.add('Image List', 'n8n-nodes-base.splitOut', 1, [1440, -480], { fieldToSplitOut: 'images', options: {} });
-  w.add('Download Image', 'n8n-nodes-base.httpRequest', 4.2, [1680, -480], { url: '={{ $json.url }}', options: { response: { response: { responseFormat: 'file' } } } }, {
+  w.add('Has Page?', 'n8n-nodes-base.if', 2.2, [720, -320], ifParams([condition('={{ $json.ref }}', 'notEmpty')]));
+  w.add('Get Page Markdown', 'n8n-nodes-base.httpRequest', 4.2, [960, -400], notionRequest('GET', '/pages/{{ $json.ref }}/markdown?markdown_version=v2'), notion);
+  w.add('No Page', 'n8n-nodes-base.noOp', 1, [960, -220]);
+  w.code('Topic Text', 'notes-notion/topic.js', [1200, -400]);
+  w.add('Has Images?', 'n8n-nodes-base.if', 2.2, [1440, -400], ifParams([condition('={{ $json.images.length > 0 }}', 'true')]));
+  w.add('Image List', 'n8n-nodes-base.splitOut', 1, [1680, -480], { fieldToSplitOut: 'images', options: {} });
+  w.add('Download Image', 'n8n-nodes-base.httpRequest', 4.2, [1920, -480], { url: '={{ $json.url }}', options: { response: { response: { responseFormat: 'file' } } } }, {
     onError: 'continueRegularOutput',
   });
-  w.code('Save Images', 'notes-notion/save-images.js', [1920, -480]);
-  w.add('No Images', 'n8n-nodes-base.noOp', 1, [1440, -300]);
-  w.connect('Called by SZZ Quiz', 'Operation');
+  w.code('Save Images', 'notes-notion/save-images.js', [2160, -480]);
+  w.add('No Images', 'n8n-nodes-base.noOp', 1, [1680, -300]);
   w.connect('Operation', 'Has Page?', 1);
   w.connect('Has Page?', 'Get Page Markdown', 0);
   w.connect('Has Page?', 'No Page', 1);
@@ -729,15 +743,15 @@ function buildNotesNotion() {
   w.connect('Has Images?', 'No Images', 1);
   w.chain('Image List', 'Download Image', 'Save Images');
 
-  // databases: topics (index), committee records, exam logs (history, write_log)
-  w.code('Database ID', 'notes-notion/database-id.js', [480, 160]);
-  w.add('Get Database', 'n8n-nodes-base.httpRequest', 4.2, [720, 160], notionRequest('GET', '/databases/{{ $json.databaseId }}'), notion);
-  w.add('Write?', 'n8n-nodes-base.if', 2.2, [960, 160], ifParams([condition(`={{ ${op} === 'write_log' }}`, 'true')]));
+  // databases: topics (index), committee records, exams (history, save_exam)
+  w.code('Database ID', 'notes-notion/database-id.js', [720, 160]);
+  w.add('Get Database', 'n8n-nodes-base.httpRequest', 4.2, [960, 160], notionRequest('GET', '/databases/{{ $json.databaseId }}'), notion);
+  w.add('Save?', 'n8n-nodes-base.if', 2.2, [1200, 160], ifParams([condition(`={{ ${op} === 'save_exam' }}`, 'true')]));
   w.add(
     'Query Database',
     'n8n-nodes-base.httpRequest',
     4.2,
-    [1200, 260],
+    [1440, 260],
     notionRequest('POST', '/data_sources/{{ $json.data_sources[0].id }}/query', {
       body: '={{ { page_size: 100 } }}',
       options: {
@@ -753,26 +767,26 @@ function buildNotesNotion() {
     }),
     notion,
   );
-  w.add('Read As', 'n8n-nodes-base.switch', 3.2, [1440, 260], switchOn(`={{ ${op} }}`, ['index', 'committee', 'history']));
-  w.code('Topic Pages', 'notes-notion/topics.js', [1680, 120]);
-  w.code('Committee Rows', 'notes-notion/committee.js', [1680, 280]);
-  w.code('Exam Rows', 'notes-notion/history.js', [1680, 440]);
-  w.add('Get Data Source', 'n8n-nodes-base.httpRequest', 4.2, [1200, 40], notionRequest('GET', '/data_sources/{{ $json.data_sources[0].id }}'), notion);
-  w.code('Exam Page', 'notes-notion/exam-page.js', [1440, 40]);
-  w.add('Create Exam Page', 'n8n-nodes-base.httpRequest', 4.2, [1680, -60], notionRequest('POST', '/pages', { body: '={{ $json }}' }), notion);
+  w.add('Read As', 'n8n-nodes-base.switch', 3.2, [1680, 260], switchOn(`={{ ${op} }}`, ['index', 'committee', 'history']));
+  w.code('Topic Pages', 'notes-notion/topics.js', [1920, 120]);
+  w.code('Committee Rows', 'notes-notion/committee.js', [1920, 280]);
+  w.code('Exam Rows', 'notes-notion/history.js', [1920, 440]);
+  w.add('Get Data Source', 'n8n-nodes-base.httpRequest', 4.2, [1440, 40], notionRequest('GET', '/data_sources/{{ $json.data_sources[0].id }}'), notion);
+  w.code('Exam Page', 'notes-notion/exam-page.js', [1680, 40]);
+  w.add('Create Exam Page', 'n8n-nodes-base.httpRequest', 4.2, [1920, -60], notionRequest('POST', '/pages', { body: '={{ $json }}' }), notion);
   [0, 2, 3, 4].forEach((i) => w.connect('Operation', 'Database ID', i));
-  w.chain('Database ID', 'Get Database', 'Write?');
-  w.connect('Write?', 'Get Data Source', 0);
-  w.connect('Write?', 'Query Database', 1);
+  w.chain('Database ID', 'Get Database', 'Save?');
+  w.connect('Save?', 'Get Data Source', 0);
+  w.connect('Save?', 'Query Database', 1);
   w.chain('Query Database', 'Read As');
   ['Topic Pages', 'Committee Rows', 'Exam Rows'].forEach((n, i) => w.connect('Read As', n, i));
   w.chain('Get Data Source', 'Exam Page', 'Create Exam Page');
 
   w.note(
-    '## Notes adapter: Notion\nSame five operations as the Markdown adapter, on Notion databases (Config: TOPICS, COMMITTEE_RECORDS, EXAM_LOGS are their links).\n\n**Setup:** create a Notion connection (notion.so/profile/integrations → internal), put its secret in the **Notion** credential, and share the three databases with it (••• → Connections).\n\n- Topics: one page per topic with properties **qid** (number) and **status** (select, `ready`)\n- Committee: komise-all.csv imported into Notion (columns Komisař, Číslo okruhu, Rok)\n- Exams: properties date, qid, subject, grade, asked, covered, weak (written by the quiz; any you leave out are skipped)',
-    [-60, -760],
-    700,
-    360,
+    `## Notes adapter: Notion\nPick it in **SZZ Notes** → Notes Adapter.\n\n**Setup:** create a Notion connection (notion.so/profile/integrations → internal; read, update and insert content), put its secret in the **Notion** credential, share the page with your databases with it (⋯ → Connections), and fill in Settings.\n\n${settingsNote}`,
+    [-60, -860],
+    760,
+    440,
     4,
   );
   return w.toJSON({ callerPolicy: 'workflowsFromSameOwner' });
@@ -795,6 +809,7 @@ function buildVoice() {
 mkdirSync(outDir, { recursive: true });
 const files = {
   'szz-quiz.json': buildQuiz(),
+  'szz-notes.json': buildNotesPort(),
   'szz-notes-markdown.json': buildNotesMarkdown(),
   'szz-notes-notion.json': buildNotesNotion(),
   'szz-voice-reply.json': buildVoice(),

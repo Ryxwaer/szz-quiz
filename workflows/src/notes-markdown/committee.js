@@ -3,9 +3,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const { notesRoot, committee } = $input.first().json;
-const file = path.join(notesRoot, committee || '');
-if (!committee || !fs.existsSync(file)) return [];
+const { NOTES_ROOT, COMMITTEE_FILE } = $input.first().json; // Settings
+const file = path.join(NOTES_ROOT, COMMITTEE_FILE || '');
+if (!COMMITTEE_FILE || !fs.existsSync(file)) return [];
 
 // RFC 4180: quoted fields may contain commas, quotes ("") and line breaks.
 function parseCsv(text) {
@@ -50,7 +50,7 @@ const column = (...names) => header.findIndex((h) => names.includes(h.trim()));
 const examinerCol = column('Komisař', 'Komisar', 'examiner');
 const qidCol = column('Číslo okruhu', 'qid');
 const yearCol = column('Rok', 'year');
-if (examinerCol < 0 || qidCol < 0) throw new Error(`${committee}: missing the "Komisař" or "Číslo okruhu" column`);
+if (examinerCol < 0 || qidCol < 0) throw new Error(`${COMMITTEE_FILE}: missing the "Komisař" or "Číslo okruhu" column`);
 
 return rows
   .filter((r) => Number(r[qidCol]) > 0)
