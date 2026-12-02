@@ -165,10 +165,16 @@ function convert(body, noteFile, note) {
           // Obsidian callouts → Notion callouts
           .replace(/^> \[!(\w+)\][+-]? ?(.*)\n((?:>.*(?:\n|$))*)/gm, (m, kind, title, rest) => {
             const icon = { question: '❓', important: '❗', tip: '💡', example: '📝', warning: '⚠️', note: '📌' }[kind.toLowerCase()] ?? '💬';
-            const lines = rest.split('\n').map((l) => l.replace(/^> ?/, '')).join('\n').trim();
+            // images can't be inside a callout here (they are uploaded between Markdown parts),
+            // so they follow it
+            const all = rest.split('\n').map((l) => l.replace(/^> ?/, ''));
+            // code blocks in the callout carry the "> " prefix on every line
+            for (const [, i] of `${title}\n${rest}`.matchAll(/\u0001(\d+)\u0001/g)) code[i] = code[i].replace(/\n> ?/g, '\n');
+            const embeds = all.filter((l) => /^\s*!\[/.test(l)).map((l) => l.trim());
+            const lines = all.filter((l) => !/^\s*!\[/.test(l)).join('\n').trim();
             const head = title.trim() ? `**${title.trim()}**` : lines.split('\n')[0];
             const children = title.trim() ? lines : lines.split('\n').slice(1).join('\n').trim();
-            return `<callout icon="${icon}">\n${head}${children ? `\n\n${children}` : ''}\n</callout>\n`;
+            return `<callout icon="${icon}">\n${head}${children ? `\n\n${children}` : ''}\n</callout>\n${embeds.map((e) => `\n${e}\n`).join('')}`;
           })
           // image embeds → placeholders (uploaded separately)
           .replace(/!\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]/g, (m, target) => {
@@ -222,9 +228,29 @@ async function upload(file) {
 }
 
 // A page in a data source with content made of Markdown and uploaded images.
-async function createPage(dataSource, properties, blocks, note) {
+async function createPage(...args) {
+  try {
+    return await createPageOrThrow(...args);
+  } catch (e) {
+    skipped.push(`${args[3]}: page not imported (${e.message.slice(0, 300)})`);
+    console.log(`FAILED ${args[3]}`);
+    return null;
+  }
+}
+
+async function createPageOrThrow(dataSource, properties, blocks, note) {
   const first = blocks[0]?.text ? blocks.shift().text : '';
   const p = await notion('POST', '/pages', { parent: { type: 'data_source_id', data_source_id: dataSource }, properties, ...(first ? { markdown: first, markdown_version: 'v2' } : {}) });
+  try {
+    await fillPage(p, blocks, note);
+  } catch (e) {
+    await notion('PATCH', `/pages/${p.id}`, { in_trash: true }); // a rerun starts this page again
+    throw e;
+  }
+  return p;
+}
+
+async function fillPage(p, blocks, note) {
   for (const block of blocks) {
     if (block.text) {
       await notion('PATCH', `/pages/${p.id}/markdown`, { type: 'insert_content', insert_content: { content: block.text }, markdown_version: 'v2' });
@@ -237,13 +263,13 @@ async function createPage(dataSource, properties, blocks, note) {
       skipped.push(`${note}: image ${relative(vault, block.image)} failed (${e.message.slice(0, 120)})`);
     }
   }
-  return p;
 }
 
 // ---------------------------------------------------------------- import
 if (preview) {
   for (const block of convert(frontmatter(readFileSync(preview, 'utf8')).body, preview, basename(preview))) {
     console.log(block.text ?? `[image ${relative(vault, block.image)}]`);
+    if (block.text && (block.text.match(/<callout\b/g) ?? []).length !== (block.text.match(/<\/callout>/g) ?? []).length) console.log('warning: unclosed <callout> in this part (Notion will reject it)');
   }
   if (skipped.length) console.log(`\nNot imported:\n- ${skipped.join('\n- ')}`);
   process.exit(0);
@@ -291,6 +317,7 @@ for (const { file, fields, body } of topicFiles) {
     convert(body, file, name),
     name,
   );
+  if (!p) continue;
   state.done[key] = p.id;
   save();
   console.log(`topic ${name}`);
@@ -382,6 +409,7 @@ if (!flag('no-logs')) {
       convert(body, file, name),
       name,
     );
+    if (!p) continue;
     state.done[key] = p.id;
     save();
     console.log(`exam ${name}`);
