@@ -4,7 +4,7 @@
 // - Topics you were never examined on go first.
 // - Frequency comes from the committee records in your notes (komise-all.csv). With
 //   COMMITTEE_MEMBERS set, only those examiners count.
-// - Grade factor averages your last GRADE_WINDOW grades (missing ones count as C),
+// - Grade factor averages your last HISTORY_WINDOW grades (missing ones count as C),
 //   so weak topics come back more often.
 // - Recency drops a topic to 0 on the day you were examined and ramps back over RECENCY_DAYS.
 const fs = require('fs');
@@ -15,7 +15,7 @@ const request = $('Input').first().json;
 const GRADE_FACTORS = { A: 0.3, B: 0.5, C: 1.0, D: 1.5, E: 1.5, F: 1.5 };
 const FALLBACK_GRADE = 'C';
 const NEVER_ASKED_BONUS = 0.3; // keeps never-asked topics in the pool
-const GRADE_WINDOW = Number(config.GRADE_WINDOW);
+const HISTORY_WINDOW = Number(config.HISTORY_WINDOW);
 const RECENCY_DAYS = Number(config.RECENCY_DAYS);
 const FREQUENCY_INFLUENCE = Number(config.FREQUENCY_INFLUENCE); // 0 = ignore, 1 = linear
 const SIMULATION_DRAWS = 100000;
@@ -62,12 +62,12 @@ function loadHistory() {
 }
 
 function gradeFactor(exams) {
-  const factors = exams.slice(-GRADE_WINDOW).map((exam) => {
+  const factors = exams.slice(-HISTORY_WINDOW).map((exam) => {
     const letter = [...String(exam.grade).toUpperCase()].find((ch) => ch in GRADE_FACTORS) ?? FALLBACK_GRADE;
     return GRADE_FACTORS[letter];
   });
-  while (factors.length < GRADE_WINDOW) factors.push(GRADE_FACTORS[FALLBACK_GRADE]);
-  return factors.reduce((sum, f) => sum + f, 0) / GRADE_WINDOW;
+  while (factors.length < HISTORY_WINDOW) factors.push(GRADE_FACTORS[FALLBACK_GRADE]);
+  return factors.reduce((sum, f) => sum + f, 0) / HISTORY_WINDOW;
 }
 
 function recencyFactor(exams) {
@@ -149,7 +149,7 @@ return [
       name: chosen.name,
       wording: chosen.wording,
       noteRef: chosen.note?.ref ?? null,
-      history: (history.get(chosen.qid) ?? []).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),
+      history: (history.get(chosen.qid) ?? []).slice(-HISTORY_WINDOW).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),
     },
   },
 ];

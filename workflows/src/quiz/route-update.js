@@ -4,7 +4,7 @@ const config = $('Config').first().json;
 const update = $('Config').first().json; // Config passes the trigger data through
 
 const request = {
-  action: 'ignore', // start | dist | answer | continue | tts_verdict | ignore
+  action: 'ignore', // start | dist | answer | tts_verdict | ignore
   chatId: null,
   text: '',
   voiceFileId: null,
@@ -20,7 +20,7 @@ if (update.callback_query) {
   const query = update.callback_query;
   request.chatId = String(query.message?.chat?.id ?? query.from.id);
   request.callbackId = query.id;
-  const buttonActions = { new_question: 'start', continue: 'continue', tts_verdict: 'tts_verdict' };
+  const buttonActions = { new_question: 'start', tts_verdict: 'tts_verdict' };
   request.action = buttonActions[query.data] ?? 'ignore';
 } else if (update.message) {
   const message = update.message;
@@ -55,5 +55,13 @@ const allowed = String(config.ALLOWED_CHAT_IDS || '')
   .filter(Boolean);
 request.allowlistEmpty = allowed.length === 0;
 request.allowed = allowed.includes(request.chatId) && request.action !== 'ignore';
+
+// Remember which chat this run serves, so an error in it is reported there (Error Message).
+// Workflow static data is saved even when the run fails.
+if (request.chatId) {
+  const memory = $getWorkflowStaticData('global');
+  const recent = Object.entries(memory.chatByExecution ?? {}).slice(-49);
+  memory.chatByExecution = Object.fromEntries([...recent, [String($execution.id), request.chatId]]);
+}
 
 return [{ json: request }];

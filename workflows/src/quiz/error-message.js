@@ -1,9 +1,9 @@
-// Something failed: tell the student (the first chat in ALLOWED_CHAT_IDS), with details.
-const config = $('Config').first().json;
+// Something failed: tell the chat the failed run was serving (remembered by Route Update),
+// with the node and the error.
 const failure = $('Config').first().json; // the Error Trigger data, passed through Config
 
-const chatId = String(config.ALLOWED_CHAT_IDS || '').split(/[\s,]+/).filter(Boolean)[0];
-if (!chatId) return [];
+const chatId = $getWorkflowStaticData('global').chatByExecution?.[String(failure.execution?.id)];
+if (!chatId) return []; // the run failed before it knew its chat
 
 const node = failure.execution?.error?.node?.name ?? failure.execution?.lastNodeExecuted ?? '?';
 const message = String(failure.execution?.error?.message ?? 'neznáma chyba').slice(0, 600);

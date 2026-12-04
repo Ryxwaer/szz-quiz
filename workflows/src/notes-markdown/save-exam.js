@@ -1,6 +1,7 @@
 // Saves a finished exam as a Markdown note in EXAM_LOG_FOLDER, in the format of the original
-// vault logs: frontmatter (type szz-exam, date, subject, qid, topic, asked, grade, covered,
-// weak) for Bases/Dataview, then the transcript and the committee's verdict.
+// vault logs: frontmatter (type szz-exam, date, subject, qid, topic, question (the question
+// bank note), asked, grade, covered, weak) for Bases/Dataview, then the transcript and the
+// committee's verdict.
 const fs = require('fs');
 const path = require('path');
 
@@ -16,6 +17,7 @@ const frontmatter = [
   `subject: ${exam.subject}`,
   `qid: ${exam.qid}`,
   `topic: "[[Q${String(exam.qid).padStart(2, '0')} - ${exam.topicName}]]"`,
+  `question: "[[Q${exam.qid}]]"`,
   `asked: ${JSON.stringify(exam.asked)}`,
   `grade: ${exam.grade}`,
   `covered:${yamlList(exam.covered)}`,

@@ -95,7 +95,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "8e58712f-dea2-f8ad-58eb-f7d4b08dc9aa",
+                    "id": "310aed6d-c9b8-9f01-194f-1c45615ccbbc",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "index",
                     "operator": {
@@ -119,7 +119,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "85242337-3c75-7981-72b7-48f648f9bc64",
+                    "id": "8e58712f-dea2-f8ad-58eb-f7d4b08dc9aa",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "topic",
                     "operator": {
@@ -143,7 +143,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "aa4f89cf-e420-84cf-418d-f090dc161958",
+                    "id": "85242337-3c75-7981-72b7-48f648f9bc64",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "committee",
                     "operator": {
@@ -167,7 +167,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "3656bfa5-d08b-3d7f-3cf8-5f27cf654800",
+                    "id": "aa4f89cf-e420-84cf-418d-f090dc161958",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "history",
                     "operator": {
@@ -191,7 +191,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "d6a232cb-0aa5-08fa-961d-d54037a5c0dc",
+                    "id": "3656bfa5-d08b-3d7f-3cf8-5f27cf654800",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "save_exam",
                     "operator": {
@@ -215,7 +215,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "fc662294-0028-9a97-1eec-7ac5f15e97f7",
+                    "id": "d6a232cb-0aa5-08fa-961d-d54037a5c0dc",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "questions",
                     "operator": {
@@ -253,7 +253,7 @@
           },
           "conditions": [
             {
-              "id": "7cab7857-2659-1b9f-846e-aac22d0af209",
+              "id": "fc662294-0028-9a97-1eec-7ac5f15e97f7",
               "leftValue": "={{ $json.ref }}",
               "rightValue": "",
               "operator": {
@@ -344,7 +344,7 @@
           },
           "conditions": [
             {
-              "id": "fb361d99-97d1-1273-59f9-a7bb8e93ac78",
+              "id": "7cab7857-2659-1b9f-846e-aac22d0af209",
               "leftValue": "={{ $json.images.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -483,7 +483,7 @@
           },
           "conditions": [
             {
-              "id": "823be07f-9e99-6b3a-c51f-0f634c7cef94",
+              "id": "fb361d99-97d1-1273-59f9-a7bb8e93ac78",
               "leftValue": "={{ $('Settings').first().json.operation === 'save_exam' }}",
               "rightValue": "",
               "operator": {
@@ -573,7 +573,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "5c08155f-f76c-cbb7-7c29-017bb319c3ca",
+                    "id": "823be07f-9e99-6b3a-c51f-0f634c7cef94",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "index",
                     "operator": {
@@ -597,7 +597,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "6ff081bf-0f29-3aeb-8157-21b4bc893f3c",
+                    "id": "5c08155f-f76c-cbb7-7c29-017bb319c3ca",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "committee",
                     "operator": {
@@ -621,7 +621,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "6c6665e9-f9fc-7d95-94fb-73f6121d92ea",
+                    "id": "6ff081bf-0f29-3aeb-8157-21b4bc893f3c",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "history",
                     "operator": {
@@ -645,7 +645,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "27594b76-838f-657d-8da2-769ee06ba2bf",
+                    "id": "6c6665e9-f9fc-7d95-94fb-73f6121d92ea",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "questions",
                     "operator": {

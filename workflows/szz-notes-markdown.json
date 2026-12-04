@@ -101,7 +101,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "04a30c96-2b1a-b6a1-1f7b-2766c6ec6df8",
+                    "id": "239b9b22-59a4-db86-869f-a66fb4836867",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "index",
                     "operator": {
@@ -125,7 +125,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "187bbd60-262b-1531-64b1-86bf142b7e37",
+                    "id": "04a30c96-2b1a-b6a1-1f7b-2766c6ec6df8",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "topic",
                     "operator": {
@@ -149,7 +149,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "6a376236-beb4-7980-bc70-1022db8e9a92",
+                    "id": "187bbd60-262b-1531-64b1-86bf142b7e37",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "committee",
                     "operator": {
@@ -173,7 +173,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "cfe0f34f-db0b-17d1-bb2f-de58840a828f",
+                    "id": "6a376236-beb4-7980-bc70-1022db8e9a92",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "history",
                     "operator": {
@@ -197,7 +197,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "64a653f0-97d1-0b79-66d9-853f313adfa6",
+                    "id": "cfe0f34f-db0b-17d1-bb2f-de58840a828f",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "save_exam",
                     "operator": {
@@ -221,7 +221,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "310aed6d-c9b8-9f01-194f-1c45615ccbbc",
+                    "id": "64a653f0-97d1-0b79-66d9-853f313adfa6",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "questions",
                     "operator": {
@@ -302,7 +302,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// Saves a finished exam as a Markdown note in EXAM_LOG_FOLDER, in the format of the original\n// vault logs: frontmatter (type szz-exam, date, subject, qid, topic, asked, grade, covered,\n// weak) for Bases/Dataview, then the transcript and the committee's verdict.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { NOTES_ROOT, EXAM_LOG_FOLDER, exam: examJson } = $input.first().json; // Settings + call\nif (!EXAM_LOG_FOLDER) return [{ json: { saved: false } }];\nconst exam = JSON.parse(examJson);\n\nconst yamlList = (items) => (items.length ? '\\n' + items.map((x) => `  - ${JSON.stringify(String(x))}`).join('\\n') : ' []');\nconst frontmatter = [\n  '---',\n  'type: szz-exam',\n  `date: ${exam.date}`,\n  `subject: ${exam.subject}`,\n  `qid: ${exam.qid}`,\n  `topic: \"[[Q${String(exam.qid).padStart(2, '0')} - ${exam.topicName}]]\"`,\n  `asked: ${JSON.stringify(exam.asked)}`,\n  `grade: ${exam.grade}`,\n  `covered:${yamlList(exam.covered)}`,\n  `weak:${yamlList(exam.weak)}`,\n  'tags:',\n  '  - szz-exam',\n  '---',\n].join('\\n');\nconst body = exam.transcript.map((m) => `${m.role === 'examiner' ? '**Examiner:**' : '**Me:**'}\\n${m.text}`).join('\\n\\n');\n\nconst file = path.join(NOTES_ROOT, EXAM_LOG_FOLDER, `${exam.date} ${exam.time.replace(':', '-')} ${exam.subject} Q${exam.qid}.md`);\nfs.mkdirSync(path.dirname(file), { recursive: true });\nfs.writeFileSync(file, `${frontmatter}\\n\\n${body}\\n\\n## Evaluation\\n\\n${exam.verdictText}\\n`);\nreturn [{ json: { saved: true, file } }];\n"
+        "jsCode": "// Saves a finished exam as a Markdown note in EXAM_LOG_FOLDER, in the format of the original\n// vault logs: frontmatter (type szz-exam, date, subject, qid, topic, question (the question\n// bank note), asked, grade, covered, weak) for Bases/Dataview, then the transcript and the\n// committee's verdict.\nconst fs = require('fs');\nconst path = require('path');\n\nconst { NOTES_ROOT, EXAM_LOG_FOLDER, exam: examJson } = $input.first().json; // Settings + call\nif (!EXAM_LOG_FOLDER) return [{ json: { saved: false } }];\nconst exam = JSON.parse(examJson);\n\nconst yamlList = (items) => (items.length ? '\\n' + items.map((x) => `  - ${JSON.stringify(String(x))}`).join('\\n') : ' []');\nconst frontmatter = [\n  '---',\n  'type: szz-exam',\n  `date: ${exam.date}`,\n  `subject: ${exam.subject}`,\n  `qid: ${exam.qid}`,\n  `topic: \"[[Q${String(exam.qid).padStart(2, '0')} - ${exam.topicName}]]\"`,\n  `question: \"[[Q${exam.qid}]]\"`,\n  `asked: ${JSON.stringify(exam.asked)}`,\n  `grade: ${exam.grade}`,\n  `covered:${yamlList(exam.covered)}`,\n  `weak:${yamlList(exam.weak)}`,\n  'tags:',\n  '  - szz-exam',\n  '---',\n].join('\\n');\nconst body = exam.transcript.map((m) => `${m.role === 'examiner' ? '**Examiner:**' : '**Me:**'}\\n${m.text}`).join('\\n\\n');\n\nconst file = path.join(NOTES_ROOT, EXAM_LOG_FOLDER, `${exam.date} ${exam.time.replace(':', '-')} ${exam.subject} Q${exam.qid}.md`);\nfs.mkdirSync(path.dirname(file), { recursive: true });\nfs.writeFileSync(file, `${frontmatter}\\n\\n${body}\\n\\n## Evaluation\\n\\n${exam.verdictText}\\n`);\nreturn [{ json: { saved: true, file } }];\n"
       }
     },
     {

@@ -45,7 +45,7 @@ const CONFIG = [
   ['COMMITTEE_MEMBERS', 'string', '', 'Surnames of your committee, comma-separated; empty = all committees'],
   ['COMMITTEE_SINCE_YEAR', 'number', 2019, 'Count records from this year on'],
   ['FREQUENCY_INFLUENCE', 'number', 0.5, '0 = ignore how often a topic is asked, 1 = proportional'],
-  ['GRADE_WINDOW', 'number', 3, 'How many of your last grades on a topic affect its weight'],
+  ['HISTORY_WINDOW', 'number', 3, 'How many of your last exams on a topic count: their grades weight the topic, and the examiner sees them'],
   ['RECENCY_DAYS', 'number', 3, 'A topic you just did comes back to full weight after this many days'],
   ['MODEL_EXAMINER', 'string', 'sonnet', 'sonnet / opus / haiku'],
   ['EFFORT_EXAMINER', 'string', 'medium', 'low / medium / high / xhigh / max'],
@@ -326,7 +326,7 @@ function buildQuiz() {
   w.code('Input', 'quiz/merge-input.js', [3100, 200]);
   w.add('Action', 'n8n-nodes-base.switch', 3.2, [3320, 200], switchParams([
     ['start', ['start', 'dist']],
-    ['reply', ['answer', 'continue']],
+    ['reply', ['answer']],
     ['voice', ['tts_verdict']],
   ]));
 
@@ -536,7 +536,6 @@ function buildQuiz() {
       inlineKeyboard: {
         rows: [
           { row: { buttons: [{ text: 'Nová otázka', additionalFields: { callback_data: 'new_question' } }] } },
-          { row: { buttons: [{ text: '💬 Pokračovať v diskusii', additionalFields: { callback_data: 'continue' } }] } },
           { row: { buttons: [{ text: '🔊 Vypočuť hodnotenie', additionalFields: { callback_data: 'tts_verdict' } }] } },
         ],
       },
