@@ -2,7 +2,7 @@
 // A fake Telegram Bot API for end-to-end tests of the workflow without a phone.
 // Point a "Telegram bot" credential's Base URL at http://127.0.0.1:<port>.
 //   POST /inject   {"message": {...}} or {"callback_query": {...}}  → delivered by getUpdates
-//   GET  /log      → every bot call so far (method + body), newest last
+//   GET  /log      → every bot call so far (method, body, message_id), newest last
 //   POST /reset    → clear the log
 // Usage: node dev/mock-telegram.mjs [port] [sample-photo.jpg] [sample-voice.ogg]
 import { createServer } from 'node:http';
@@ -88,13 +88,15 @@ createServer(async (req, res) => {
     return;
   }
 
-  if (method !== 'sendChatAction') log.push({ at: new Date().toISOString(), method, body });
+  const entry = { at: new Date().toISOString(), method, body };
+  if (method !== 'sendChatAction') log.push(entry);
   if (method === 'getFile') {
     const kind = String(body.file_id).startsWith('voice') ? 'voice' : 'photos';
     return json(res, { ok: true, result: { file_id: body.file_id, file_path: `${kind}/${body.file_id}.${kind === 'voice' ? 'ogg' : 'jpg'}` } });
   }
   if (/^(send|edit)/.test(method)) {
     const message_id = method.startsWith('edit') ? Number(body.message_id) : nextMessageId++;
+    entry.message_id = message_id;
     return json(res, { ok: true, result: { message_id, chat: { id: Number(body.chat_id) }, date: Date.now() / 1000, text: body.text } });
   }
   return json(res, { ok: true, result: true });
