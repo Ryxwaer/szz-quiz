@@ -369,9 +369,14 @@ function buildQuiz() {
   w.add('Picked', 'n8n-nodes-base.switch', 3.2, [4860, -300], switchParams([['notice', ['notice']], ['dist', ['dist']], ['exam', ['exam']]], 'result'));
   w.add('Send Notice', 'n8n-nodes-base.telegram', 1.2, [5080, -660], telegramMessage('={{ $json.chatId }}', '={{ $json.notice }}'), { credentials: telegramCred() });
   w.code('Format Distribution', 'quiz/format-distribution.js', [5080, -480]);
-  w.add('Send Distribution', 'n8n-nodes-base.telegram', 1.2, [5300, -480], telegramMessage('={{ $json.chatId }}', '={{ $json.html }}', { parse_mode: 'HTML' }), {
-    credentials: telegramCred(),
-  });
+  w.add(
+    'Send Distribution',
+    'n8n-nodes-base.telegram',
+    1.2,
+    [5300, -480],
+    { operation: 'sendPhoto', chatId: '={{ $json.chatId }}', file: '={{ $json.chartUrl }}', additionalFields: { caption: '={{ $json.caption }}' } },
+    { credentials: telegramCred() },
+  );
   w.add('Notes: Topic', 'n8n-nodes-base.executeWorkflow', 1.2, [5080, -300], notesCall({ operation: 'topic', ref: '={{ $json.noteRef }}', imageDir: `={{ ${cfg('TEMP_DIR')} + '/topic/' + $json.qid }}` }), { alwaysOutputData: true });
   w.add('Notes: Questions', 'n8n-nodes-base.executeWorkflow', 1.2, [5190, -480], notesCall({ operation: 'questions' }), { executeOnce: true, alwaysOutputData: true });
   w.code('Build Exam Prompt', 'quiz/build-exam-prompt.js', [5300, -300]);

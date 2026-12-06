@@ -136,7 +136,7 @@ function main() {
     const rows = pool
       .map((t) => ({ label: `${t.subject} Q${t.qid}`, weight: noteWeight(t), pct: (100 * counts.get(t.qid)) / SIMULATION_DRAWS }))
       .sort((a, b) => b.pct - a.pct);
-    return [{ json: { result: 'dist', poolSize: pool.length, unseenOnly, rows } }];
+    return [{ json: { result: 'dist', draws: SIMULATION_DRAWS, poolSize: pool.length, unseenOnly, rows } }];
   }
 
   let chosen;

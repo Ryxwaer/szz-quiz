@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Boots the image with a mock Telegram API and checks that /dist answers.
+# Boots the image with a mock Telegram API and checks that /dist answers with the chart.
 # Covers: first-boot import, custom nodes, polling trigger, notes adapter, data tables, picker.
 # Claude itself is not called (no subscription in CI).
 # Usage: tests/smoke.sh <image>
@@ -36,7 +36,7 @@ sleep 10
 
 curl -s $MOCK/inject -d '{"message":{"message_id":1,"chat":{"id":42,"type":"private"},"from":{"id":42},"date":1,"text":"/dist"}}' >/dev/null
 for i in $(seq 1 30); do
-  if curl -s $MOCK/log | grep -q 'Pravdepodobnos'; then
+  if curl -s $MOCK/log | grep -q 'quickchart.io/chart'; then
     curl -s $MOCK/log
     echo; echo "smoke test passed"
     exit 0
