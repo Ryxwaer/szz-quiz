@@ -95,7 +95,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "6a376236-beb4-7980-bc70-1022db8e9a92",
+                    "id": "64a653f0-97d1-0b79-66d9-853f313adfa6",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "index",
                     "operator": {
@@ -119,7 +119,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "cfe0f34f-db0b-17d1-bb2f-de58840a828f",
+                    "id": "310aed6d-c9b8-9f01-194f-1c45615ccbbc",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "topic",
                     "operator": {
@@ -143,7 +143,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "64a653f0-97d1-0b79-66d9-853f313adfa6",
+                    "id": "8e58712f-dea2-f8ad-58eb-f7d4b08dc9aa",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "history",
                     "operator": {
@@ -167,7 +167,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "310aed6d-c9b8-9f01-194f-1c45615ccbbc",
+                    "id": "85242337-3c75-7981-72b7-48f648f9bc64",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "save_exam",
                     "operator": {
@@ -191,7 +191,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "8e58712f-dea2-f8ad-58eb-f7d4b08dc9aa",
+                    "id": "aa4f89cf-e420-84cf-418d-f090dc161958",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "questions",
                     "operator": {
@@ -229,7 +229,7 @@
           },
           "conditions": [
             {
-              "id": "85242337-3c75-7981-72b7-48f648f9bc64",
+              "id": "3656bfa5-d08b-3d7f-3cf8-5f27cf654800",
               "leftValue": "={{ $json.ref }}",
               "rightValue": "",
               "operator": {
@@ -320,7 +320,7 @@
           },
           "conditions": [
             {
-              "id": "aa4f89cf-e420-84cf-418d-f090dc161958",
+              "id": "d6a232cb-0aa5-08fa-961d-d54037a5c0dc",
               "leftValue": "={{ $json.images.length > 0 }}",
               "rightValue": "",
               "operator": {
@@ -459,7 +459,7 @@
           },
           "conditions": [
             {
-              "id": "3656bfa5-d08b-3d7f-3cf8-5f27cf654800",
+              "id": "fc662294-0028-9a97-1eec-7ac5f15e97f7",
               "leftValue": "={{ $('Settings').first().json.operation === 'save_exam' }}",
               "rightValue": "",
               "operator": {
@@ -549,7 +549,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "d6a232cb-0aa5-08fa-961d-d54037a5c0dc",
+                    "id": "7cab7857-2659-1b9f-846e-aac22d0af209",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "index",
                     "operator": {
@@ -573,7 +573,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "fc662294-0028-9a97-1eec-7ac5f15e97f7",
+                    "id": "fb361d99-97d1-1273-59f9-a7bb8e93ac78",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "history",
                     "operator": {
@@ -597,7 +597,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "7cab7857-2659-1b9f-846e-aac22d0af209",
+                    "id": "823be07f-9e99-6b3a-c51f-0f634c7cef94",
                     "leftValue": "={{ $('Settings').first().json.operation }}",
                     "rightValue": "questions",
                     "operator": {
@@ -745,7 +745,7 @@
         -860
       ],
       "parameters": {
-        "content": "## Notes adapter: Notion\nPick it in **SZZ Notes** → Notes Adapter.\n\n**Setup:** create a Notion connection (notion.so/profile/integrations → internal; read, update and insert content), put its secret in the **Notion** credential, share the page with your databases with it (⋯ → Connections), and fill in Settings.\n\n### Settings\n- **TOPICS_DATABASE**: Link to the topics database (⋯ → Copy link): a page per topic with properties `qid` (number) and `status` (select, `ready`)\n- **WEIGHT_FIELD**: Number property of a topic page with its weight (default: how often committees asked it, or any number you choose): the bigger, the more often it comes up; empty = all topics weigh the same\n- **EXAMS_DATABASE**: Link to your exams database (properties date, qid, subject, topic, grade, asked, covered, weak; missing ones are skipped); empty = not saved\n- **QUESTIONS_DATABASE**: Link to the questions database: a row per committee question (title = the question, property `qid`)",
+        "content": "## Notes adapter: Notion\nPick it in **SZZ Notes** → Notes Adapter.\n\n**Setup:** create a Notion connection (notion.so/profile/integrations → internal; read, update and insert content), put its secret in the **Notion** credential, share the page with your databases with it (⋯ → Connections), and fill in Settings.\n\n### Settings\n- **TOPICS_DATABASE**: Link to the topics database (⋯ → Copy link): a page per topic with properties `qid` (number) and `status` (select, `ready` once prepared)\n- **WEIGHT_FIELD**: Number property of a topic page with its weight (default: how often committees asked it, or any number you choose): the bigger, the more often it comes up; empty = all topics weigh the same\n- **EXAMS_DATABASE**: Link to your exams database (properties date, qid, subject, topic, grade, asked, covered, weak; missing ones are skipped); empty = not saved\n- **QUESTIONS_DATABASE**: Link to the questions database: a row per committee question (title = the question, property `qid`)",
         "width": 760,
         "height": 440,
         "color": 4

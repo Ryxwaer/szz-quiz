@@ -71,9 +71,9 @@ and edit them (one question bank per topic).
 
 | You send | It does |
 |---|---|
-| `/quiz` | a new exam on a picked topic |
-| `/quiz 22` | topic 22 |
-| `/quiz TIN` | a topic from TIN (any text filters subjects and topic names) |
+| `/quiz` | a new exam on a picked topic (only topics you marked as prepared) |
+| `/quiz 22` | topic 22, prepared or not |
+| `/quiz TIN` | a prepared topic from TIN (any text filters subjects and topic names) |
 | `/dist` | how likely each topic is to be picked next |
 | text, voice note, photo of a drawing | your answer |
 | "koniec" | ends the exam and sends it to the committee |

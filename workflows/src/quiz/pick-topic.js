@@ -1,5 +1,9 @@
 // Picks the next exam topic, or (for /dist) simulates how often each topic would be picked.
 //
+// Only prepared topics are picked: their note has the status READY_STATUS (any case). Topics
+// without a note or a status never are. `/quiz 22` starts topic 22 whatever its status.
+// When nothing can be picked, the chat gets a notice instead of an exam.
+//
 // Weight of a topic = its weight in your notes × how well you did × how recently.
 // - Topics you were never examined on go first.
 // - The weight is a number in each topic note (SZZ Notes → index: `weight`), e.g. how often
@@ -19,6 +23,11 @@ const HISTORY_WINDOW = Number(config.HISTORY_WINDOW);
 const RECENCY_DAYS = Number(config.RECENCY_DAYS);
 const WEIGHT_INFLUENCE = Number(config.WEIGHT_INFLUENCE); // 0 = ignore, 1 = proportional
 const SIMULATION_DRAWS = 100000;
+
+const READY_STATUS = String(config.READY_STATUS ?? '').trim().toLowerCase();
+
+// Nothing to pick: sent to the chat as a plain message, not as a failure.
+class Notice extends Error {}
 
 const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
@@ -76,16 +85,22 @@ function weightOf(base, exams) {
   return frequency * gradeFactor(exams) * recencyFactor(exams);
 }
 
+function isPrepared(topic) {
+  const status = String(topic.note?.status ?? '').trim().toLowerCase();
+  return status !== '' && status === READY_STATUS;
+}
+
 function buildPool(topics, history) {
   let pool = topics;
-  if (config.ONLY_READY_TOPICS) {
-    const ready = pool.filter((t) => t.note?.status === 'ready');
-    if (ready.length) pool = ready; // no statuses in the notes at all → every topic counts
-  }
   if (request.subject) {
     const needle = fold(request.subject);
     pool = pool.filter((t) => fold(t.subject).includes(needle) || fold(t.name).includes(needle));
-    if (!pool.length) throw new Error(`Žiadny okruh nezodpovedá "${request.subject}"`);
+    if (!pool.length) throw new Notice(`No topic matches "${request.subject}".`);
+  }
+  pool = pool.filter(isPrepared);
+  if (!pool.length) {
+    const which = request.subject ? `None of the topics matching "${request.subject}" has` : 'No topic has';
+    throw new Notice(`${which} the status "${String(config.READY_STATUS).trim()}" in your notes. Set it on the topics you have prepared.`);
   }
   const examsOf = (t) => history.get(t.qid) ?? [];
   const unseen = pool.filter((t) => !examsOf(t).length);
@@ -105,43 +120,53 @@ function weightedChoice(pool, weights) {
   return pool[pool.length - 1];
 }
 
-// ---- main ----
-const topics = loadTopics();
-const history = loadHistory();
+// Returns the picked topic, or the /dist simulation.
+function main() {
+  const topics = loadTopics();
+  const history = loadHistory();
 
-if (request.action === 'dist') {
-  // Monte Carlo over the same pool, weights and sampler as a real pick
-  const { pool, weights, unseenOnly } = buildPool(topics, history);
-  const counts = new Map(pool.map((t) => [t.qid, 0]));
-  for (let i = 0; i < SIMULATION_DRAWS; i++) {
-    const t = weightedChoice(pool, weights);
-    counts.set(t.qid, counts.get(t.qid) + 1);
+  if (request.action === 'dist') {
+    // Monte Carlo over the same pool, weights and sampler as a real pick
+    const { pool, weights, unseenOnly } = buildPool(topics, history);
+    const counts = new Map(pool.map((t) => [t.qid, 0]));
+    for (let i = 0; i < SIMULATION_DRAWS; i++) {
+      const t = weightedChoice(pool, weights);
+      counts.set(t.qid, counts.get(t.qid) + 1);
+    }
+    const rows = pool
+      .map((t) => ({ label: `${t.subject} Q${t.qid}`, weight: noteWeight(t), pct: (100 * counts.get(t.qid)) / SIMULATION_DRAWS }))
+      .sort((a, b) => b.pct - a.pct);
+    return [{ json: { result: 'dist', poolSize: pool.length, unseenOnly, rows } }];
   }
-  const rows = pool
-    .map((t) => ({ label: `${t.subject} Q${t.qid}`, weight: noteWeight(t), pct: (100 * counts.get(t.qid)) / SIMULATION_DRAWS }))
-    .sort((a, b) => b.pct - a.pct);
-  return [{ json: { simulate: true, poolSize: pool.length, unseenOnly, rows } }];
-}
 
-let chosen;
-if (request.qid) {
-  chosen = topics.find((t) => t.qid === request.qid);
-  if (!chosen) throw new Error(`Okruh ${request.qid} neexistuje`);
-} else {
-  const { pool, weights } = buildPool(topics, history);
-  chosen = weightedChoice(pool, weights);
-}
+  let chosen;
+  if (request.qid) {
+    chosen = topics.find((t) => t.qid === request.qid);
+    if (!chosen) throw new Notice(`Topic ${request.qid} does not exist.`);
+  } else {
+    const { pool, weights } = buildPool(topics, history);
+    chosen = weightedChoice(pool, weights);
+  }
 
-return [
-  {
-    json: {
-      simulate: false,
-      qid: chosen.qid,
-      subject: chosen.subject,
-      name: chosen.name,
-      wording: chosen.wording,
-      noteRef: chosen.note?.ref ?? null,
-      history: (history.get(chosen.qid) ?? []).slice(-HISTORY_WINDOW).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),
+  return [
+    {
+      json: {
+        result: 'exam',
+        qid: chosen.qid,
+        subject: chosen.subject,
+        name: chosen.name,
+        wording: chosen.wording,
+        noteRef: chosen.note?.ref ?? null,
+        history: (history.get(chosen.qid) ?? []).slice(-HISTORY_WINDOW).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),
+      },
     },
-  },
-];
+  ];
+}
+
+// ---- main ----
+try {
+  return main();
+} catch (error) {
+  if (!(error instanceof Notice)) throw error;
+  return [{ json: { result: 'notice', notice: error.message, chatId: request.chatId } }];
+}

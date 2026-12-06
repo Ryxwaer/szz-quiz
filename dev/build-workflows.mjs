@@ -41,7 +41,7 @@ const CONFIG = [
   ['ALLOWED_CHAT_IDS', 'string', '', 'Your Telegram chat ID (the bot tells you on first message). Comma-separated.'],
   ['SCHOOL_LABEL', 'string', 'VUT FIT, špecializácia NISD', 'Used in the prompts'],
   ['CATALOG_FILE', 'string', '/opt/szz/catalog/vut-fit-nisd-2026.json', 'Official topic list and wording (the committee questions are in your notes)'],
-  ['ONLY_READY_TOPICS', 'boolean', true, 'Pick only notes with status: ready (if any note has a status)'],
+  ['READY_STATUS', 'string', 'ready', 'Status of a topic note you have prepared (any case): /quiz picks only these, /quiz 22 starts any topic'],
   ['WEIGHT_INFLUENCE', 'number', 0.5, 'How much the weight in your topic notes counts: 0 = not at all, 1 = proportional'],
   ['HISTORY_WINDOW', 'number', 3, 'How many of your last exams on a topic count: their grades weight the topic, and the examiner sees them'],
   ['RECENCY_DAYS', 'number', 3, 'A topic you just did comes back to full weight after this many days'],
@@ -140,7 +140,7 @@ function ifParams(conditions, combinator = 'and') {
   };
 }
 
-function switchParams(rules) {
+function switchParams(rules, field = 'action') {
   return {
     rules: {
       values: rules.map(([outputKey, actions]) => ({
@@ -148,7 +148,7 @@ function switchParams(rules) {
           options: { caseSensitive: true, leftValue: '', typeValidation: 'strict', version: 2 },
           conditions: actions.map((action) => ({
             id: stableId(),
-            leftValue: '={{ $json.action }}',
+            leftValue: `={{ $json.${field} }}`,
             rightValue: action,
             operator: { type: 'string', operation: 'equals' },
           })),
@@ -315,7 +315,7 @@ function buildQuiz() {
     'n8n-nodes-base.telegram',
     1.2,
     [2000, 520],
-    telegramMessage("={{ $('Route Update').first().json.chatId }}", 'Hlasové správy sú vypnuté (Config → VOICE_TRANSCRIPTION a Groq credential). Napíš odpoveď textom.'),
+    telegramMessage("={{ $('Route Update').first().json.chatId }}", 'Voice messages are off (Config → VOICE_TRANSCRIPTION and a Groq credential). Write your answer as text.'),
     { credentials: telegramCred() },
   );
   w.add('Photo?', 'n8n-nodes-base.if', 2.2, [1780, 200], ifParams([condition('={{ $json.photoFileId }}', 'notEmpty')]));
@@ -366,7 +366,8 @@ function buildQuiz() {
     alwaysOutputData: true,
   });
   w.code('Pick Topic', 'quiz/pick-topic.js', [4640, -300], { executeOnce: true });
-  w.add('Distribution?', 'n8n-nodes-base.if', 2.2, [4860, -300], ifParams([condition('={{ $json.simulate }}', 'true')]));
+  w.add('Picked', 'n8n-nodes-base.switch', 3.2, [4860, -300], switchParams([['notice', ['notice']], ['dist', ['dist']], ['exam', ['exam']]], 'result'));
+  w.add('Send Notice', 'n8n-nodes-base.telegram', 1.2, [5080, -660], telegramMessage('={{ $json.chatId }}', '={{ $json.notice }}'), { credentials: telegramCred() });
   w.code('Format Distribution', 'quiz/format-distribution.js', [5080, -480]);
   w.add('Send Distribution', 'n8n-nodes-base.telegram', 1.2, [5300, -480], telegramMessage('={{ $json.chatId }}', '={{ $json.html }}', { parse_mode: 'HTML' }), {
     credentials: telegramCred(),
@@ -376,9 +377,10 @@ function buildQuiz() {
   w.code('Build Exam Prompt', 'quiz/build-exam-prompt.js', [5300, -300]);
 
   w.connect('Action', 'Create Session Table', 0);
-  w.chain('Create Session Table', 'Create Exam Table', 'Notes: Index', 'Notes: Exam History', 'Load Exam History', 'Pick Topic', 'Distribution?');
-  w.connect('Distribution?', 'Format Distribution', 0);
-  w.connect('Distribution?', 'Notes: Topic', 1);
+  w.chain('Create Session Table', 'Create Exam Table', 'Notes: Index', 'Notes: Exam History', 'Load Exam History', 'Pick Topic', 'Picked');
+  w.connect('Picked', 'Send Notice', 0);
+  w.connect('Picked', 'Format Distribution', 1);
+  w.connect('Picked', 'Notes: Topic', 2);
   w.connect('Format Distribution', 'Send Distribution');
   w.chain('Notes: Topic', 'Notes: Questions', 'Build Exam Prompt', 'Examiner Turn');
 
@@ -393,7 +395,7 @@ function buildQuiz() {
     'n8n-nodes-base.telegram',
     1.2,
     [3980, 380],
-    telegramMessage("={{ $('Input').first().json.chatId }}", 'Nie je spustená žiadna skúška. Napíš /quiz (alebo /quiz TIN, /quiz 22) a začneme.'),
+    telegramMessage("={{ $('Input').first().json.chatId }}", 'No exam is running. Send /quiz (or /quiz TIN, /quiz 22) to start one.'),
     { credentials: telegramCred() },
   );
   w.add(
@@ -581,7 +583,7 @@ function buildQuiz() {
     3,
   );
   w.note('### Input\nWho is writing (allowlist), what they want, voice → text (Groq), photo → file for Claude.', [1080, -60], 2020, 660, 7);
-  w.note('### New exam\nTables are created on first use. Topic = weight in your notes × your grades × recency (see Pick Topic). `/dist` shows the odds.', [3500, -560], 2000, 420, 5);
+  w.note('### New exam\nTables are created on first use. Topic = weight in your notes × your grades × recency (see Pick Topic). `/dist` shows the odds.', [3500, -740], 2000, 600, 5);
   w.note('### Answer in a running exam\nOne turn at a time: messages that arrive while Claude is answering wait in `pending` and are replayed afterwards.', [3500, 80], 1100, 460, 5);
   w.note('### Examiner\nOne Claude Code conversation per exam (resumed every turn), streamed into Telegram. Text after VERDICT is the model answer for the committee.', [5480, -140], 680, 260, 6);
   w.note('### Committee\nA fresh Claude conversation that sees only the transcript and grades it (JSON: evaluation, grade, covered, weak). Then the exam is logged.', [6580, -140], 2040, 260, 6);
@@ -603,7 +605,7 @@ function buildQuiz() {
 //   exam       save_exam: the exam record as JSON (see quiz/exam-record.js)
 const PORT_INPUTS = ['operation', 'ref', 'imageDir', 'exam'];
 const PORT_CONTRACT = [
-  '- **index** → one item per topic note: `qid`, `ref`, `status` (`ready` = prepared), `weight` (a number ≥ 0, empty if the note has none)',
+  '- **index** → one item per topic note: `qid`, `ref`, `status` (as written; SZZ Quiz picks topics whose status is its READY_STATUS), `weight` (a number ≥ 0, empty if the note has none)',
   '- **topic** (`ref`, `imageDir`) → `markdown`, `imagePaths` (images copied into `imageDir`)',
   '- **history** → one item per past exam: `date`, `qid`, `grade`, `asked`, `covered`, `weak`',
   '- **save_exam** (`exam`: date, time, qid, subject, topicName, asked, grade, covered[], weak[], transcript[], verdictText) → stores it',
@@ -645,7 +647,7 @@ function adapterSettings(w, key, settings, position) {
 
 const MARKDOWN_SETTINGS = [
   ['NOTES_ROOT', 'string', '/notes', 'Your notes folder (Obsidian vault) inside the container'],
-  ['TOPICS_FOLDER', 'string', 'SZZ', 'Folder in NOTES_ROOT with the topic notes (frontmatter `qid: <n>`, `status: ready`)'],
+  ['TOPICS_FOLDER', 'string', 'SZZ', 'Folder in NOTES_ROOT with the topic notes (frontmatter `qid: <n>`, `status: ready` once prepared)'],
   ['WEIGHT_FIELD', 'string', 'asked', 'Frontmatter field of a topic note with its weight (default: how often committees asked it, or any number you choose): the bigger, the more often it comes up; empty = all topics weigh the same'],
   ['EXAM_LOG_FOLDER', 'string', 'SZZ/Exams/Logs', 'Where exams are saved as notes (and read back for topic picking); empty = not saved'],
   ['QUESTIONS_FOLDER', 'string', 'SZZ/Exams/Questions', 'Question banks: a note per topic (frontmatter `type: szz-questions`, `qid`, `questions:` list) the examiner asks from'],
@@ -704,7 +706,7 @@ function switchOn(value, keys) {
 }
 
 const NOTION_SETTINGS = [
-  ['TOPICS_DATABASE', 'string', '', 'Link to the topics database (⋯ → Copy link): a page per topic with properties `qid` (number) and `status` (select, `ready`)'],
+  ['TOPICS_DATABASE', 'string', '', 'Link to the topics database (⋯ → Copy link): a page per topic with properties `qid` (number) and `status` (select, `ready` once prepared)'],
   ['WEIGHT_FIELD', 'string', 'asked', 'Number property of a topic page with its weight (default: how often committees asked it, or any number you choose): the bigger, the more often it comes up; empty = all topics weigh the same'],
   ['EXAMS_DATABASE', 'string', '', 'Link to your exams database (properties date, qid, subject, topic, grade, asked, covered, weak; missing ones are skipped); empty = not saved'],
   ['QUESTIONS_DATABASE', 'string', '', 'Link to the questions database: a row per committee question (title = the question, property `qid`)'],
