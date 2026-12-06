@@ -1,23 +1,22 @@
 #!/usr/bin/env node
 // A fake Notion API serving a Markdown notes folder, for testing the Notion adapter without a
 // Notion workspace. Three databases (fixed IDs below):
-//   topics    → topic notes in <notes>/<topics folder> (frontmatter qid, subject, status)
-//   committee → <notes>/<committee csv>
+//   topics    → topic notes in <notes>/<topics folder> (frontmatter qid, subject, status and
+//               the weight field, a number property of the same name)
 //   exams     → exam logs in <notes>/<logs folder>, plus pages created through the API
 //   questions → question banks in <notes>/<questions folder>, one row per question
 // Implements: GET /v1/databases/:id, GET /v1/data_sources/:id, POST /v1/data_sources/:id/query
 // (paged), GET /v1/pages/:id/markdown, POST /v1/pages; images are served from /files/...
 // with an expiring-link-like query string. GET /log lists the requests; GET /created the pages.
-// Usage: node dev/mock-notion.mjs <port> <notes> [topics=SZZ] [csv=Resources/komise-all.csv] [logs=SZZ/Exams/Logs]
+// Usage: node dev/mock-notion.mjs <port> <notes> [topics=SZZ] [logs=SZZ/Exams/Logs] [questions=SZZ/Exams/Questions] [weight=asked]
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, basename, relative } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
-const [port = 5695, notes, topicsDir = 'SZZ', csvFile = 'Resources/komise-all.csv', logsDir = 'SZZ/Exams/Logs', questionsDir = 'SZZ/Exams/Questions'] = process.argv.slice(2);
+const [port = 5695, notes, topicsDir = 'SZZ', logsDir = 'SZZ/Exams/Logs', questionsDir = 'SZZ/Exams/Questions', weightField = 'asked'] = process.argv.slice(2);
 export const DB = {
   topics: '1a000000000000000000000000000001',
-  committee: '1a000000000000000000000000000002',
   exams: '1a000000000000000000000000000003',
   questions: '1a000000000000000000000000000004',
 };
@@ -68,21 +67,13 @@ const toNotionMarkdown = (body) =>
     .replace(/!\[\[([^\]|#]+)[^\]]*\]\]/g, (m, name) => (images.has(basename(name.trim())) ? `![](${base}/files/${encodeURIComponent(basename(name.trim()))}?X-Amz-Signature=abc&X-Amz-Expires=3600)` : m))
     .trim();
 
-const pages = { topics: [], committee: [], exams: [], questions: [] };
+const pages = { topics: [], exams: [], questions: [] };
 let n = 0;
 const uuid = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
 for (const file of files(join(notes, topicsDir), (x) => x.endsWith('.md'))) {
   const { fields, body } = frontmatter(readFileSync(file, 'utf8'));
   if (!/^\d+$/.test(fields.qid ?? '') || fields.type) continue;
-  pages.topics.push(page(uuid(), DB.topics, { Name: prop.title(basename(file, '.md')), qid: prop.number(fields.qid), subject: prop.select(fields.subject), status: prop.select(fields.status) }, toNotionMarkdown(body)));
-}
-if (existsSync(join(notes, csvFile))) {
-  const lines = readFileSync(join(notes, csvFile), 'utf8').split('\n').slice(1);
-  for (const line of lines) {
-    const cells = [...line.matchAll(/"((?:[^"]|"")*)"/g)].map((m) => m[1]);
-    if (cells.length < 6) continue;
-    pages.committee.push(page(uuid(), DB.committee, { 'Komisař': prop.title(cells[0]), 'Číslo okruhu': prop.text(cells[3]), Rok: prop.number(cells[5]) }, ''));
-  }
+  pages.topics.push(page(uuid(), DB.topics, { Name: prop.title(basename(file, '.md')), qid: prop.number(fields.qid), subject: prop.select(fields.subject), status: prop.select(fields.status), [weightField]: prop.number(fields[weightField]) }, toNotionMarkdown(body)));
 }
 if (existsSync(join(notes, logsDir))) {
   for (const file of files(join(notes, logsDir), (x) => x.endsWith('.md'))) {
@@ -184,4 +175,4 @@ createServer(async (req, res) => {
     return send(res, 200, p);
   }
   return send(res, 400, { object: 'error', status: 400, code: 'invalid_request_url', message: `mock: ${req.method} ${path} not implemented` });
-}).listen(port, () => console.log(`mock Notion API on ${base}: ${pages.topics.length} topics, ${pages.committee.length} committee records, ${pages.exams.length} exams, ${pages.questions.length} questions`));
+}).listen(port, () => console.log(`mock Notion API on ${base}: ${pages.topics.length} topics, ${pages.exams.length} exams, ${pages.questions.length} questions`));

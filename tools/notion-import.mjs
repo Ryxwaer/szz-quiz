@@ -3,14 +3,14 @@
 //   <parent page>
 //   ├── SZZ okruhy           database: one page per topic note (shareable)
 //   ├── SZZ otázky           database: one row per committee question (shareable)
-//   └── SZZ súkromné         page (keep private: examiner names, your exams)
-//       ├── Komise           database: komise-all.csv
+//   └── SZZ súkromné         page (keep private: your exams)
 //       └── SZZ skúšky       database: your exam logs
 //
 //   NOTION_TOKEN=ntn_... node tools/notion-import.mjs --vault <path> --parent <page link>
-//     [--topics SZZ] [--questions SZZ/Exams/Questions] [--committee Resources/komise-all.csv] [--logs SZZ/Exams/Logs]
+//     [--topics SZZ] [--questions SZZ/Exams/Questions] [--logs SZZ/Exams/Logs]
+//     [--weight asked]       frontmatter field with a topic's weight, copied to a number property
 //     [--only PRL]           only topics of this subject (try one first)
-//     [--no-questions] [--no-committee] [--no-logs]
+//     [--no-questions] [--no-logs]
 //     [--state <file>]       progress file (default notion-import.state.json); rerun to resume
 //     [--preview <note.md>]  print what a note becomes, without calling Notion
 //
@@ -29,10 +29,10 @@ const opt = (name, fallback) => {
 const vault = opt('vault');
 const parentLink = opt('parent');
 const topicsDir = opt('topics', 'SZZ');
-const committeeCsv = opt('committee', 'Resources/komise-all.csv');
 const questionsDir = opt('questions', 'SZZ/Exams/Questions');
 const logsDir = opt('logs', 'SZZ/Exams/Logs');
 const only = opt('only');
+const weightField = opt('weight', 'asked');
 const stateFile = opt('state', 'notion-import.state.json');
 const API = opt('api', 'https://api.notion.com');
 const token = process.env.NOTION_TOKEN;
@@ -310,8 +310,7 @@ const topics = await database(
     subject: { select: {} },
     status: { select: {} },
     block: { select: {} },
-    asked: { number: {} },
-    komise122: { number: {} },
+    [weightField]: { number: {} },
   },
   '📚',
 );
@@ -332,8 +331,7 @@ for (const { file, fields, body } of topicFiles) {
       subject: select(wikiTarget(fields.subject)),
       status: select(fields.status),
       block: select(fields.block),
-      asked: number(fields.asked),
-      komise122: number(fields.komise122),
+      [weightField]: number(fields[weightField]),
     },
     convert(body, file, name),
     name,
@@ -365,50 +363,6 @@ if (!flag('no-questions') && existsSync(join(vault, questionsDir))) {
     save();
     console.log(`questions Q${fields.qid}`);
   }
-}
-
-// Committee records
-if (!flag('no-committee') && existsSync(join(vault, committeeCsv))) {
-  const committee = await database(
-    'committee',
-    state.privatePage,
-    'Komise',
-    {
-      'Komisař': { title: {} },
-      'Předmět': { select: {} },
-      Okruh: { rich_text: {} },
-      'Číslo okruhu': { number: {} },
-      Spolehlivost: { select: {} },
-      Rok: { number: {} },
-      'Na co se ptal': { rich_text: {} },
-    },
-    '🎓',
-  );
-  const rows = parseCsv(readFileSync(join(vault, committeeCsv), 'utf8'));
-  const header = rows.shift().map((h) => h.trim());
-  const col = (row, name) => row[header.indexOf(name)] ?? '';
-  for (const [i, row] of rows.entries()) {
-    const key = `committee:${i}`;
-    if (state.done[key] || row.length < 2) continue;
-    await notion('POST', '/pages', {
-      parent: { type: 'data_source_id', data_source_id: committee.dataSource },
-      properties: {
-        'Komisař': { title: richText(col(row, 'Komisař')) },
-        'Předmět': select(col(row, 'Předmět')),
-        Okruh: { rich_text: richText(col(row, 'Okruh')) },
-        'Číslo okruhu': number(col(row, 'Číslo okruhu')),
-        Spolehlivost: select(col(row, 'Spolehlivost')),
-        Rok: number(col(row, 'Rok')),
-        'Na co se ptal': { rich_text: richText(col(row, 'Na co se ptal')) },
-      },
-    });
-    state.done[key] = true;
-    if (i % 50 === 0) {
-      save();
-      console.log(`committee ${i}/${rows.length}`);
-    }
-  }
-  save();
 }
 
 // Exam logs
@@ -460,39 +414,9 @@ if (!flag('no-logs')) {
   }
 }
 
-// RFC 4180 CSV
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let field = '';
-  let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch === '"' && text[i + 1] === '"') {
-        field += '"';
-        i++;
-      } else if (ch === '"') quoted = false;
-      else field += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ',') {
-      row.push(field);
-      field = '';
-    } else if (ch === '\n') {
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = '';
-    } else if (ch !== '\r') field += ch;
-  }
-  if (field || row.length) rows.push([...row, field]);
-  return rows;
-}
-
 // ---------------------------------------------------------------- report
 console.log('\nDone. Settings for SZZ Notes · Notion:');
 console.log(`  TOPICS_DATABASE     ${state.databases.topics?.url ?? ''}`);
-console.log(`  COMMITTEE_DATABASE  ${state.databases.committee?.url ?? ''}`);
 console.log(`  QUESTIONS_DATABASE  ${state.databases.questions?.url ?? ''}`);
 console.log(`  EXAMS_DATABASE      ${state.databases.exams?.url ?? ''}`);
 if (skipped.length) console.log(`\nNot imported (${skipped.length}):\n- ` + [...new Set(skipped)].join('\n- '));

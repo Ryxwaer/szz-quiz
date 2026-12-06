@@ -12,7 +12,7 @@ This rebuilds the maintainer's own n8n quiz ("SZZ Quiz (Telegram)", Kimi + Obsid
 
 - **SZZ Quiz** (core) reaches notes only through **SZZ Notes** (the port), which forwards to the adapter picked in its Notes Adapter node (**SZZ Notes · Markdown**, **SZZ Notes · Notion**). The port contract is in `buildNotesPort()` in `dev/build-workflows.mjs`.
 - The core knows no backend: no paths, links or formats. Adapters own their Settings node, credentials and storage format.
-- Everything the student sees or edits (topic notes, question banks, committee records, exam logs) lives in their notes. The image ships only the official topic catalog.
+- Everything the student sees or edits (topic notes and their weights, question banks, exam logs) lives in their notes. The image ships only the official topic catalog.
 
 ## Workflows are generated
 
