@@ -101,7 +101,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "04a30c96-2b1a-b6a1-1f7b-2766c6ec6df8",
+                    "id": "239b9b22-59a4-db86-869f-a66fb4836867",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "index",
                     "operator": {
@@ -125,7 +125,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "187bbd60-262b-1531-64b1-86bf142b7e37",
+                    "id": "04a30c96-2b1a-b6a1-1f7b-2766c6ec6df8",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "topic",
                     "operator": {
@@ -149,7 +149,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "6a376236-beb4-7980-bc70-1022db8e9a92",
+                    "id": "187bbd60-262b-1531-64b1-86bf142b7e37",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "history",
                     "operator": {
@@ -173,7 +173,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "cfe0f34f-db0b-17d1-bb2f-de58840a828f",
+                    "id": "6a376236-beb4-7980-bc70-1022db8e9a92",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "save_exam",
                     "operator": {
@@ -197,7 +197,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "64a653f0-97d1-0b79-66d9-853f313adfa6",
+                    "id": "cfe0f34f-db0b-17d1-bb2f-de58840a828f",
                     "leftValue": "={{ $json.operation }}",
                     "rightValue": "questions",
                     "operator": {

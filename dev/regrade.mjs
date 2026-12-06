@@ -21,7 +21,6 @@ const out = opt('out', null);
 const model = opt('model', 'opus');
 const effort = opt('effort', 'high');
 const jobs = Number(opt('jobs', 3));
-const school = opt('school', 'VUT FIT, špecializácia NISD');
 const logs = argv;
 
 const GRADES = 'ABCDEF';
@@ -49,7 +48,7 @@ function parseLog(file) {
 }
 
 function buildPrompt(exam) {
-  const $ = (name) => ({ first: () => ({ json: name === 'Config' ? { SCHOOL_LABEL: school } : exam }) });
+  const $ = (name) => ({ first: () => ({ json: exam }) });
   return new Function('$', promptSource)($)[0].json;
 }
 

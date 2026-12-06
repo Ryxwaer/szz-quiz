@@ -1,13 +1,12 @@
 // The committee gets only the transcript and the examiner's model answer, in a fresh
 // conversation, so it grades what the student said - not what the examiner revealed.
-const config = $('Config').first().json;
 const exam = $('Parse Examiner Reply').first().json;
 
 const transcript = JSON.parse(exam.transcript)
   .map((m) => `[${m.role === 'examiner' ? 'SKÚŠAJÚCI' : 'ŠTUDENT'}]:\n${m.text}`)
   .join('\n\n');
 
-const systemPrompt = `Si nezávislá komisia na štátnej záverečnej skúške (SZZ) na ${config.SCHOOL_LABEL}. Dostaneš prepis práve ukončenej ústnej skúšky jedného okruhu a k nemu vzorové Správne znenie od skúšajúceho. Nie si skúšajúci z prepisu - hodnotíš nestranne a výhradne z týchto podkladov. Správne znenie ber ako meradlo úplnosti a správnosti odpovedí študenta.
+const systemPrompt = `Si nezávislá komisia na štátnej záverečnej skúške (SZZ) na VUT FIT. Dostaneš prepis práve ukončenej ústnej skúšky jedného okruhu a k nemu vzorové Správne znenie od skúšajúceho. Nie si skúšajúci z prepisu - hodnotíš nestranne a výhradne z týchto podkladov. Správne znenie ber ako meradlo úplnosti a správnosti odpovedí študenta.
 
 ## Kľúčové pravidlo: čo sa počíta študentovi
 Skúšajúci počas dialógu opravoval, napovedal a vysvetľoval - jeho obsah sa NEPOČÍTA v prospech študenta:
@@ -43,8 +42,8 @@ Kotvy sú približné - reálni skúšajúci sa pri rovnakom výkone líšia až
 Vyplň polia odpovede v slovenčine s diakritikou:
 - evaluation: presne 2 vety na úrovni celku - prvá o miere samostatnosti študenta, druhá o najzávažnejšom nedostatku, ktorý rozhodol o známke. Správne znenia odpovedí nepíš, systém ich pridá sám.
 - grade: známka A-F.
-- covered: témy, ktoré študent preukázal sám alebo po drobnej nápovede. Nepatrí sem látka, ktorú musel dodať skúšajúci.
-- weak: témy, ktoré študent nevedel, pomýlil, alebo ich musel dodať skúšajúci. Nič z covered sa tu nesmie opakovať.
+- covered: stručne pokryté témy.
+- weak: stručne slabé miesta.
 Matematiku píš v čistom texte s Unicode znakmi, nikdy nie LaTeX.`;
 
 const prompt = `Okruh ${exam.qid}: ${exam.topicName} (predmet ${exam.subject})

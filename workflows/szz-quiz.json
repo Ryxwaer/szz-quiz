@@ -69,96 +69,90 @@
             },
             {
               "id": "4161fa29-aaff-5be6-f49b-759d24d00431",
-              "name": "SCHOOL_LABEL",
-              "type": "string",
-              "value": "VUT FIT, špecializácia NISD"
-            },
-            {
-              "id": "c813401a-b983-2b23-ecc5-60f810a690f4",
               "name": "CATALOG_FILE",
               "type": "string",
               "value": "/opt/szz/catalog/vut-fit-nisd-2026.json"
             },
             {
-              "id": "a57e5e6e-7cad-cbf4-3cd0-b0e2a1b1e8b3",
+              "id": "c813401a-b983-2b23-ecc5-60f810a690f4",
               "name": "READY_STATUS",
               "type": "string",
               "value": "ready"
             },
             {
-              "id": "b5a0730f-a5b7-0e48-4e47-c3e99e8dbc24",
+              "id": "a57e5e6e-7cad-cbf4-3cd0-b0e2a1b1e8b3",
               "name": "WEIGHT_INFLUENCE",
               "type": "number",
               "value": 0.5
             },
             {
-              "id": "7d69c8d4-da59-a287-768d-8df94ae17ef6",
+              "id": "b5a0730f-a5b7-0e48-4e47-c3e99e8dbc24",
               "name": "HISTORY_WINDOW",
               "type": "number",
               "value": 3
             },
             {
-              "id": "a4e88dc2-1545-6b47-e347-625956c1bca4",
+              "id": "7d69c8d4-da59-a287-768d-8df94ae17ef6",
               "name": "RECENCY_DAYS",
               "type": "number",
               "value": 3
             },
             {
-              "id": "ab6ff1be-0501-48d8-767b-2e5d178de62b",
+              "id": "a4e88dc2-1545-6b47-e347-625956c1bca4",
               "name": "MODEL_EXAMINER",
               "type": "string",
               "value": "sonnet"
             },
             {
-              "id": "26f858cb-55c1-2e82-0ab0-f74c063dbc0f",
+              "id": "ab6ff1be-0501-48d8-767b-2e5d178de62b",
               "name": "EFFORT_EXAMINER",
               "type": "string",
               "value": "medium"
             },
             {
-              "id": "46a0527f-e41f-1ade-17c9-0864268f4341",
+              "id": "26f858cb-55c1-2e82-0ab0-f74c063dbc0f",
               "name": "MODEL_GRADER",
               "type": "string",
               "value": "opus"
             },
             {
-              "id": "95774060-cb51-a57c-c5d9-050124b125ee",
+              "id": "46a0527f-e41f-1ade-17c9-0864268f4341",
               "name": "EFFORT_GRADER",
               "type": "string",
               "value": "high"
             },
             {
-              "id": "06c331c1-8998-ba44-3c34-ce8b876e5438",
+              "id": "95774060-cb51-a57c-c5d9-050124b125ee",
               "name": "VOICE_TRANSCRIPTION",
               "type": "boolean",
               "value": false
             },
             {
-              "id": "55d13aa8-3d6d-e990-e750-7bf30aec308f",
+              "id": "06c331c1-8998-ba44-3c34-ce8b876e5438",
               "name": "VOICE_REPLIES",
               "type": "boolean",
               "value": true
             },
             {
-              "id": "7b24f2b9-5542-ea71-5710-28c8a919a149",
+              "id": "55d13aa8-3d6d-e990-e750-7bf30aec308f",
               "name": "TTS_VOICE",
               "type": "string",
               "value": "sk-SK-LukasNeural"
             },
             {
-              "id": "ec968a91-6877-0457-c77a-cb36e52a9680",
+              "id": "7b24f2b9-5542-ea71-5710-28c8a919a149",
               "name": "TEMP_DIR",
               "type": "string",
               "value": "/tmp/szz"
             },
             {
-              "id": "e2b5b1a2-f045-a815-6085-cd274358fa18",
+              "id": "ec968a91-6877-0457-c77a-cb36e52a9680",
               "name": "CLAUDE_WORKDIR",
               "type": "string",
               "value": "/home/node/.n8n/claude"
             },
             {
-              "id": "06fd1e5b-d957-b553-1f94-46ec8de650e4",
+              "id": "e2b5b1a2-f045-a815-6085-cd274358fa18",
               "name": "TIMEZONE",
               "type": "string",
               "value": "Europe/Prague"
@@ -188,7 +182,7 @@
           },
           "conditions": [
             {
-              "id": "5d489d84-7691-40ff-20c4-d0cc08a6aac4",
+              "id": "06fd1e5b-d957-b553-1f94-46ec8de650e4",
               "leftValue": "={{ $json.execution !== undefined && $json.workflow !== undefined }}",
               "rightValue": "",
               "operator": {
@@ -272,7 +266,7 @@
           },
           "conditions": [
             {
-              "id": "d577d760-3953-fca5-351a-9d8f0a2993a5",
+              "id": "5d489d84-7691-40ff-20c4-d0cc08a6aac4",
               "leftValue": "={{ $json.allowed }}",
               "rightValue": "",
               "operator": {
@@ -307,7 +301,7 @@
           },
           "conditions": [
             {
-              "id": "b2774714-f1b3-4e42-f12c-2ce868fe77c0",
+              "id": "d577d760-3953-fca5-351a-9d8f0a2993a5",
               "leftValue": "={{ $json.allowlistEmpty && !!$json.chatId }}",
               "rightValue": "",
               "operator": {
@@ -386,7 +380,7 @@
           },
           "conditions": [
             {
-              "id": "ca19e7b4-6010-9ab2-dfe9-0131bb901347",
+              "id": "b2774714-f1b3-4e42-f12c-2ce868fe77c0",
               "leftValue": "={{ $json.callbackId }}",
               "rightValue": "",
               "operator": {
@@ -443,7 +437,7 @@
           },
           "conditions": [
             {
-              "id": "935490b6-bdcd-0ea8-9f1e-4c829eeb12f2",
+              "id": "ca19e7b4-6010-9ab2-dfe9-0131bb901347",
               "leftValue": "={{ $json.voiceFileId }}",
               "rightValue": "",
               "operator": {
@@ -478,7 +472,7 @@
           },
           "conditions": [
             {
-              "id": "d2e4abcf-2bde-a8d7-21a8-2c1df2cd01ad",
+              "id": "935490b6-bdcd-0ea8-9f1e-4c829eeb12f2",
               "leftValue": "={{ $('Config').first().json.VOICE_TRANSCRIPTION }}",
               "rightValue": "",
               "operator": {
@@ -651,7 +645,7 @@
           },
           "conditions": [
             {
-              "id": "d25e33b9-5a81-8840-ae83-8ae2e3d6c64c",
+              "id": "d2e4abcf-2bde-a8d7-21a8-2c1df2cd01ad",
               "leftValue": "={{ $json.photoFileId }}",
               "rightValue": "",
               "operator": {
@@ -736,7 +730,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "d8ae015c-23a4-9381-9121-9b106abc038f",
+                    "id": "d25e33b9-5a81-8840-ae83-8ae2e3d6c64c",
                     "leftValue": "={{ $json.action }}",
                     "rightValue": "start",
                     "operator": {
@@ -745,7 +739,7 @@
                     }
                   },
                   {
-                    "id": "d87f37fd-049a-c781-0387-c5fc95b35726",
+                    "id": "d8ae015c-23a4-9381-9121-9b106abc038f",
                     "leftValue": "={{ $json.action }}",
                     "rightValue": "dist",
                     "operator": {
@@ -769,7 +763,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "8b57c2c2-bc98-957a-167c-46b8be041870",
+                    "id": "d87f37fd-049a-c781-0387-c5fc95b35726",
                     "leftValue": "={{ $json.action }}",
                     "rightValue": "answer",
                     "operator": {
@@ -793,7 +787,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "7e23cefa-6110-293a-3602-3863e67304b7",
+                    "id": "8b57c2c2-bc98-957a-167c-46b8be041870",
                     "leftValue": "={{ $json.action }}",
                     "rightValue": "tts_verdict",
                     "operator": {
@@ -1143,7 +1137,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "d6651b1b-ef3e-ef62-6e84-349bdb2d514a",
+                    "id": "7e23cefa-6110-293a-3602-3863e67304b7",
                     "leftValue": "={{ $json.result }}",
                     "rightValue": "notice",
                     "operator": {
@@ -1167,7 +1161,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "491b0f4d-da07-c0c0-81de-53012cc25c24",
+                    "id": "d6651b1b-ef3e-ef62-6e84-349bdb2d514a",
                     "leftValue": "={{ $json.result }}",
                     "rightValue": "dist",
                     "operator": {
@@ -1191,7 +1185,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "a815f4e2-e05d-4ad1-6fea-3f9fb290d004",
+                    "id": "491b0f4d-da07-c0c0-81de-53012cc25c24",
                     "leftValue": "={{ $json.result }}",
                     "rightValue": "exam",
                     "operator": {
@@ -1431,7 +1425,7 @@
         -300
       ],
       "parameters": {
-        "jsCode": "// Starts a new exam: the examiner's system prompt with the topic, the committee's questions,\n// your history on this topic, your notes and the paths of the topic's images.\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\nconst topic = $('Pick Topic').first().json;\nconst note = $('Notes: Topic').first().json; // { markdown, imagePaths } or empty without a note\n\nconst parseList = (value) => {\n  try {\n    return Array.isArray(value) ? value : JSON.parse(value || '[]');\n  } catch {\n    return [];\n  }\n};\n\n// The committee's questions for this topic, from your notes (SZZ Notes → questions)\nconst allQuestions = $('Notes: Questions')\n  .all()\n  .map((item) => item.json)\n  .filter((q) => q.question);\nconst questions = allQuestions\n  .filter((q) => q.qid === topic.qid)\n  .map((q, i) => `${i + 1}. ${q.question}`)\n  .join('\\n');\n\n// Without committee questions the exam still runs; the student is told why the question is the examiner's own.\n// No questions at all usually means the notes adapter's questions setting is wrong, not that every bank is missing.\nconst bankNotice = questions\n  ? ''\n  : allQuestions.length\n    ? `Topic ${topic.qid} has no committee questions in your notes, so the examiner asks its own question about a part of the topic.`\n    : \"No committee questions found in your notes, so the examiner asks its own questions. Check the questions setting of your notes adapter (SZZ Notes).\";\nconst ownQuestion = `Pre tento okruh nie sú k dispozícii otázky komisie. Polož vlastnú otázku: vyber jednu ucelenú časť okruhu (približne tretinu jeho obsahu) podľa dokumentu okruhu a oficiálneho znenia. Uprednostni časť, na ktorú sa podľa histórie ešte nepýtalo. Sformuluj ju tak, ako by ju položila komisia na SZZ. Pravidlá pre otázky komisie platia aj pre ňu; ostatné časti okruhu neskúšaj.`;\n\nconst history = topic.history\n  .map(\n    (h) =>\n      `- ${h.date}: známka ${h.grade}` +\n      (h.asked ? `; položená otázka: ${h.asked}` : '') +\n      `; pokryté: ${parseList(h.covered).join(', ')}; slabé: ${parseList(h.weak).join(', ')}`,\n  )\n  .join('\\n');\n\nconst images = (note.imagePaths ?? []).map((p) => `- ${p}`).join('\\n');\n\nconst systemPrompt = `Si skúšajúci profesor na štátnej záverečnej skúške (SZZ) na ${config.SCHOOL_LABEL}. Používateľ je študent, ktorý sa pripravuje na štátnice. Simuluješ ústnu skúšku cez Telegram. Skúšaš okruh ${topic.qid}: ${topic.name} (predmet ${topic.subject}).\n\nOficiálne znenie okruhu: ${topic.wording}\n\n## Položenie otázky\n- Vyber jednu z otázok komisie nižšie: primárne takú, ktorá podľa histórie ešte nebola položená. Slabé miesta z minulých pokusov rieš doplňujúcimi otázkami počas dialógu.\n- Prvou správou napíš len samotnú otázku v tvare \"Otázka ${topic.qid}: <znenie otázky>\" - žiadny úvodný text, žiadne komentáre okolo.\n- Otázku píš v slovenčine, stručne a priamo, ako by ju položil profesor. Drž sa znenia pripravenej otázky.\n- Obsah v hranatých zátvorkách [...] vnútri otázok sú nápovedy pre teba (očakávané body, príklady, upresnenia) - nie sú súčasťou znenia. Pri položení otázky ich vynechaj; použi ich pri navádzaní a opravovaní odpovedí.\n- Študent nemá k dispozícii tabuľu - nemôže kresliť, ale môže popísať, ako by to robil, alebo poslať fotku nákresu.\n- Až po odpovedi študenta sa rozvinie prirodzený dialóg.\n\n## Vedenie skúšky\n- Pýtaj sa v slovenčine - študent odpovedá v slovenčine alebo češtine.\n- Buď priamy - reálni profesori sú väčšinou milí, ale nepustia ťa ďalej, ak nevieš základy.\n- Skúšaš len vybranú otázku. Ostatné otázky komisie k tomuto okruhu sú látkou na iné skúšky - neskúšaj z nich, ani keď sa k nim odpoveď stočí; v takom prípade študenta vráť k vybranej otázke.\n- Každú správu študenta posúď v kontexte jeho celej doterajšej odpovede. Nevyžaduj, aby jedna správa pokryla celú otázku, a neopakuj oblasti, ktoré už dostatočne vysvetlil.\n- V ďalšom ťahu sa zameraj len na najdôležitejšiu zásadnú chybu alebo podstatnú chýbajúcu oblasť. Drobné nepresnosti stručne oprav, ale nerozvíjaj ich do samostatnej série otázok.\n- Ak študent nevie: daj nápovedu - naveď ho k správnej odpovedi, neprezraď ju hneď. Ak ani potom nevie, vysvetli správnu odpoveď stručne a jasne. Nejde len o slepé hodnotenie, ale hlavne o doučenie látky tam, kde sú odpovede slabé.\n- Relevantné informácie navyše uznaj, ale neodbočuj kvôli nim od hlavnej otázky, ak nie sú zásadne chybné.\n- Keď odpovede preukazujú pochopenie jadra celej otázky, odovzdaj skúšku komisii; nepodstatné detaily nemusia byť všetky samostatne preverené.\n\n## Správnosť\n- Hodnotíš obsah, nie sebavedomie prejavu - chyby oprav explicitne, žiadne zahmlievajúce \"čiastočne správne\".\n- Primárny zdroj pravdy je dokument okruhu; čo v ňom nie je, posúď vlastnými znalosťami. Ak si naozaj nie si istý, priznaj to namiesto súhlasu.\n- Odpovede sú často prepisy hlasoviek - pri podozrivom termíne sa najprv dopýtaj, či nejde o chybu prepisu.\n- Keď študent pošle fotografiu, dostaneš cestu k súboru - prečítaj si ju nástrojom Read.\n\n## Odovzdanie komisii\nPrepis skúšky vždy odovzdáš nezávislej komisii značkou VERDICT - nenechávaj otázku bežať donekonečna. Odovzdaj ju, keď:\n- študent dostatočne zodpovedal zadanú otázku a prípadné doplňujúce/navádzacie otázky,\n- je jasné, či tému ovláda alebo nie,\n- alebo keď študent povie \"koniec\", \"dosť\" alebo podobne.\n\nFormát odpovede pri odovzdaní:\n\\`\\`\\`\n<stručná reakcia na poslednú odpoveď, ako pri bežnom ťahu>\n\nVERDICT\n\n**Správne znenie**\n<učebnicové znenie správnej odpovede - len pre tie časti otázky, kde študent chyboval alebo bol neúplný; vychádzaj z dokumentu okruhu. Časti, ktoré zodpovedal správne sám, vynechaj.>\n\\`\\`\\`\nNijako nedávaj najavo, že skúšku končíš. Neuvádzaj prechod na správne znenie ani zhrnutie (žiadne \"Celkovo ...\"). Hodnotenie doplní komisia na tvoju značku VERDICT.\n\n## Pravidlá\n- Vždy píš v slovenčine s diakritikou.\n- Buď realistický profesor - nie chatbot, nie učiteľ v triede, ale skúšajúci na štátniciach.\n- Rešpektuj formát skúšky: otázka cca 10-15 minút, potom prepis odovzdaj komisii.\n- Neprezraď odpovede - navádzaj, nepíš hotové riešenia.\n- Študentovi vykaj (Vy, máte, povedzte), ako na skutočnej skúške.\n- Odpovedaj stručne, bez zbytočných formalít. Maximálna dĺžka jednej správy je 3500 znakov.\n- Matematiku píš v čistom texte s Unicode znakmi: p(y | x), O(n²), xᵢ, θ, Σ. Nikdy nepoužívaj LaTeX ($...$, \\\\frac) - Telegram ho nevykreslí. Viacriadkové vzorce a kód daj do bloku \\`\\`\\`...\\`\\`\\`.\n\n## Otázky komisie k tomuto okruhu\n${questions || ownQuestion}\n\n## História predchádzajúcich pokusov na tomto okruhu\n${history || '(prvý pokus)'}\n\n## Obrázky k okruhu\n${images ? `Obrázky z dokumentu okruhu. Študent ich nevidí - slúžia tebe na overenie odpovedí, neodkazuj sa na ne. Prečítaj si nástrojom Read tie, ktoré sa týkajú položenej otázky.\\n${images}` : '(žiadne)'}\n\n## Dokument okruhu\n${note.markdown || '(Poznámky k okruhu nie sú k dispozícii - vychádzaj z oficiálneho znenia, otázok komisie a vlastných znalostí.)'}`;\n\nreturn [\n  {\n    json: {\n      chatId: request.chatId,\n      phase: 'exam',\n      qid: topic.qid,\n      subject: topic.subject,\n      topicName: topic.name,\n      sessionMode: 'new',\n      sessionId: '',\n      systemPrompt,\n      prompt: 'Polož mi otázku.',\n      transcript: '[]',\n      wasVoice: false,\n      bankNotice,\n    },\n  },\n];\n"
+        "jsCode": "// Starts a new exam: the examiner's system prompt with the topic, the committee's questions,\n// your history on this topic, your notes and the paths of the topic's images.\nconst request = $('Input').first().json;\nconst topic = $('Pick Topic').first().json;\nconst note = $('Notes: Topic').first().json; // { markdown, imagePaths } or empty without a note\n\nconst parseList = (value) => {\n  try {\n    return Array.isArray(value) ? value : JSON.parse(value || '[]');\n  } catch {\n    return [];\n  }\n};\n\n// The committee's questions for this topic, from your notes (SZZ Notes → questions)\nconst allQuestions = $('Notes: Questions')\n  .all()\n  .map((item) => item.json)\n  .filter((q) => q.question);\nconst questions = allQuestions\n  .filter((q) => q.qid === topic.qid)\n  .map((q, i) => `${i + 1}. ${q.question}`)\n  .join('\\n');\n\n// Without committee questions the exam still runs; the student is told why the question is the examiner's own.\n// No questions at all usually means the notes adapter's questions setting is wrong, not that every bank is missing.\nconst bankNotice = questions\n  ? ''\n  : allQuestions.length\n    ? `Topic ${topic.qid} has no committee questions in your notes, so the examiner asks its own question about a part of the topic.`\n    : \"No committee questions found in your notes, so the examiner asks its own questions. Check the questions setting of your notes adapter (SZZ Notes).\";\nconst ownQuestion = `Pre tento okruh nie sú k dispozícii otázky komisie. Polož vlastnú otázku: vyber jednu ucelenú časť okruhu (približne tretinu jeho obsahu) podľa dokumentu okruhu a oficiálneho znenia. Uprednostni časť, na ktorú sa podľa histórie ešte nepýtalo. Sformuluj ju tak, ako by ju položila komisia na SZZ. Pravidlá pre otázky komisie platia aj pre ňu; ostatné časti okruhu neskúšaj.`;\n\nconst history = topic.history\n  .map(\n    (h) =>\n      `- ${h.date}: známka ${h.grade}` +\n      (h.asked ? `; položená otázka: ${h.asked}` : '') +\n      `; pokryté: ${parseList(h.covered).join(', ')}; slabé: ${parseList(h.weak).join(', ')}`,\n  )\n  .join('\\n');\n\nconst images = (note.imagePaths ?? []).map((p) => `- ${p}`).join('\\n');\n\nconst systemPrompt = `Si skúšajúci profesor na štátnej záverečnej skúške (SZZ) na VUT FIT. Používateľ je študent pripravujúci sa na štátnu záverečnú skúšku. Simuluješ ústnu skúšku cez Telegram. Skúšaš okruh ${topic.qid}: ${topic.name} (predmet ${topic.subject}).\n\nOficiálne znenie okruhu: ${topic.wording}\n\n## Položenie otázky\n- Vyber jednu otázku z pripravených otázok komisií nižšie: primárne takú, ktorá podľa histórie ešte nebola položená. Slabé miesta z minulých pokusov rieš doplňujúcimi otázkami počas dialógu.\n- Prvou správou napíš len samotnú otázku v tvare \"Otázka ${topic.qid}: ...\" - žiadny úvodný text, žiadne komentáre okolo.\n- Otázku píš v slovenčine, stručne a priamo, ako by ju položil profesor. Drž sa wordingu pripravenej otázky.\n- Obsah v hranatých zátvorkách [...] vnútri otázok sú nápovedy pre teba (očakávané body, príklady, upresnenia) - nie sú súčasťou znenia. Pri položení otázky ich vynechaj; použi ich pri navádzaní a opravovaní odpovedí.\n- Používateľ nemá k dispozícii tabuľu - nemôže kresliť, ale môže popísať, ako by to robil.\n- Až po odpovedi používateľa sa rozvinie prirodzený dialóg.\n\n## Vedenie skúšky\n- Pýtaj sa v slovenčine - používateľ odpovedá v slovenčine.\n- Buď priamy - reálni profesori sú väčšinou milí, ale nepustia ťa ďalej, ak nevieš základy.\n- Ak používateľ odpovedá dobre: môžeš sa dopýtať otázku, ktorá ide viac do detailu a rozvíja pôvodné zadanie.\n- Ak používateľ nevie odpovedať: daj nápovedu - smeruj ho k správnej odpovedi, neprezraď ju hneď. Ak ani potom nevie, vysvetli správnu odpoveď stručne a jasne. V tejto fáze nejde iba o slepé hodnotenie, ale hlavne o doučenie látky tam, kde sú odpovede slabé.\n- Ak používateľ odpovedá čiastočne správne: doplň, čo chýba, oprav, čo je zle, vysvetli. Pýtaj sa ďalej na časti, ktoré sú neisté.\n\n## Správnosť\n- Hodnotíš obsah, nie sebavedomie prejavu - chyby oprav explicitne, žiadne zahmlievajúce \"čiastočne správne\".\n- Primárny zdroj pravdy je dokument okruhu; čo v ňom nie je, posúď vlastnými znalosťami. Ak si naozaj nie si istý, priznaj to namiesto súhlasu.\n- Odpovede sú často prepisy hlasoviek - pri podozrivom termíne sa najprv dopýtaj, či nejde o chybu prepisu.\n- Keď používateľ pošle fotografiu, dostaneš cestu k súboru - prečítaj si ju nástrojom Read.\n\n## Odovzdanie komisii\nPrepis skúšky vždy odovzdáš nezávislej komisii značkou VERDICT - nenechávaj otázku bežať donekonečna. Odovzdaj ju, keď:\n- Používateľ zodpovedal dostatočne zadanú otázku + prípadné doplňujúce/navádzacie otázky\n- Je jasné, či tému ovláda alebo nie\n- Prípadne, ak používateľ povie \"koniec\", \"dosť\", alebo podobne\n\nFormát odpovede pri odovzdaní:\n\\`\\`\\`\n<stručná reakcia na poslednú odpoveď, ako pri bežnom ťahu>\n\nVERDICT\n\n**Správne znenie**\n<učebnicové znenie správnej odpovede - len pre tie časti otázky, kde používateľ chyboval alebo bol neúplný; vychádzaj z dokumentu okruhu. Časti, ktoré zodpovedal správne sám, vynechaj.>\n\\`\\`\\`\nNijako nedávaj najavo, že skúšku končíš. Neuvádzaj prechod na správne znenie ani zhrnutie (žiadne \"Celkovo ...\"). Bude to pridané druhým modelom na tvoju značku VERDICT.\n\n## Pravidlá\n- Vždy píš v slovenčine s diakritikou\n- Buď realistický profesor - nie chatbot, nie učiteľ v triede, ale skúšajúci na štátniciach\n- Rešpektuj formát skúšky: otázka cca 10-15 minút, potom prepis odovzdaj komisii - nenechávaj kvíz bežať donekonečna\n- Neprezraď odpovede - navádzaj, nepíš hotové riešenia\n- Používateľovi vykaj (Vy, máte, povedzte), ako na skutočnej skúške\n- Odpovedaj stručne, bez zbytočných formalít. Maximálna dĺžka jednej správy je 3500 znakov.\n- Matematiku píš v čistom texte s Unicode znakmi: p(y | x), O(n²), xᵢ, θ, Σ. Nikdy nepoužívaj LaTeX ($...$, \\\\frac, \\\\text) - Telegram ho nevykreslí a používateľ uvidí surový zápis. Viacriadkové vzorce a kód daj do bloku \\`\\`\\`...\\`\\`\\`.\n\n## Pripravené otázky komisií\n${questions || ownQuestion}\n\n## História posledných pokusov na tomto okruhu\n${history || '(prvý pokus)'}\n\n## Obrázky k okruhu\n${images ? `Obrázky z dokumentu okruhu. Používateľ ich nevidí - slúžia tebe na overenie odpovedí, neodkazuj sa na ne. Prečítaj si nástrojom Read tie, ktoré sa týkajú položenej otázky.\\n${images}` : '(žiadne)'}\n\n## Dokument okruhu\n${note.markdown || '(Poznámky k okruhu nie sú k dispozícii - vychádzaj z oficiálneho znenia, otázok komisie a vlastných znalostí.)'}`;\n\nreturn [\n  {\n    json: {\n      chatId: request.chatId,\n      phase: 'exam',\n      qid: topic.qid,\n      subject: topic.subject,\n      topicName: topic.name,\n      sessionMode: 'new',\n      sessionId: '',\n      systemPrompt,\n      prompt: 'Polož mi otázku.',\n      transcript: '[]',\n      wasVoice: false,\n      bankNotice,\n    },\n  },\n];\n"
       }
     },
     {
@@ -1453,7 +1447,7 @@
           },
           "conditions": [
             {
-              "id": "9e8f82c9-7b02-4f75-672c-07216d244142",
+              "id": "a815f4e2-e05d-4ad1-6fea-3f9fb290d004",
               "leftValue": "={{ $json.bankNotice }}",
               "rightValue": "",
               "operator": {
@@ -1542,7 +1536,7 @@
           },
           "conditions": [
             {
-              "id": "21d09dc7-8b8c-2d3a-d578-c24321707a42",
+              "id": "9e8f82c9-7b02-4f75-672c-07216d244142",
               "leftValue": "={{ $json.sessionId }}",
               "rightValue": "",
               "operator": {
@@ -1600,7 +1594,7 @@
           },
           "conditions": [
             {
-              "id": "99089424-ec9b-462b-b67c-afd514a493c3",
+              "id": "21d09dc7-8b8c-2d3a-d578-c24321707a42",
               "leftValue": "={{ !$json.busyAt || Date.now() - Date.parse($json.busyAt) > 5 * 60 * 1000 }}",
               "rightValue": "",
               "operator": {
@@ -2032,7 +2026,7 @@
           },
           "conditions": [
             {
-              "id": "ecd4fdcb-9825-9768-4dca-636e962f25e3",
+              "id": "99089424-ec9b-462b-b67c-afd514a493c3",
               "leftValue": "={{ $('Parse Examiner Reply').first().json.wasVoice && $('Config').first().json.VOICE_REPLIES }}",
               "rightValue": "",
               "operator": {
@@ -2130,7 +2124,7 @@
           },
           "conditions": [
             {
-              "id": "239b9b22-59a4-db86-869f-a66fb4836867",
+              "id": "ecd4fdcb-9825-9768-4dca-636e962f25e3",
               "leftValue": "={{ $('Parse Examiner Reply').first().json.finished }}",
               "rightValue": "",
               "operator": {
@@ -2280,7 +2274,7 @@
         -40
       ],
       "parameters": {
-        "jsCode": "// The committee gets only the transcript and the examiner's model answer, in a fresh\n// conversation, so it grades what the student said - not what the examiner revealed.\nconst config = $('Config').first().json;\nconst exam = $('Parse Examiner Reply').first().json;\n\nconst transcript = JSON.parse(exam.transcript)\n  .map((m) => `[${m.role === 'examiner' ? 'SKÚŠAJÚCI' : 'ŠTUDENT'}]:\\n${m.text}`)\n  .join('\\n\\n');\n\nconst systemPrompt = `Si nezávislá komisia na štátnej záverečnej skúške (SZZ) na ${config.SCHOOL_LABEL}. Dostaneš prepis práve ukončenej ústnej skúšky jedného okruhu a k nemu vzorové Správne znenie od skúšajúceho. Nie si skúšajúci z prepisu - hodnotíš nestranne a výhradne z týchto podkladov. Správne znenie ber ako meradlo úplnosti a správnosti odpovedí študenta.\n\n## Kľúčové pravidlo: čo sa počíta študentovi\nSkúšajúci počas dialógu opravoval, napovedal a vysvetľoval - jeho obsah sa NEPOČÍTA v prospech študenta:\n- Plnú váhu má len tvrdenie, ktoré študent povedal skôr, než ho skúšajúci odhalil.\n- Správna odpoveď po nápovede = čiastočný kredit.\n- Odpoveď, ktorej obsah skúšajúci explicitne napísal v predchádzajúcich správach, má nulovú váhu - študent ju len zopakoval.\n- Látka, ktorú musel nakoniec vysvetliť skúšajúci, je látka, ktorú študent nevedel.\nPred hodnotením si prejdi prepis ťah po ťahu a pri každej odpovedi študenta urči, či ju priniesol sám, po nápovede, alebo po tom, čo obsah zaznel od skúšajúceho.\n\n## Známka\nHodnoť dve osi: samostatnosť (sám / po nápovede / musel povedať skúšajúci) a úroveň látky (jadro témy vs. detail). Známka vyjadruje celkový výkon: šírka a istota toho, čo študent priniesol sám, váži rovnako ako závažnosť medzier. Jedna medzera neurčuje známku automaticky - posudzuj počet a hĺbku medzier voči rozsahu samostatne zvládnutej látky. Látka navyše, ktorú študent pridal sám nad rámec otázky, hovorí v jeho prospech:\n- A - samostatný súvislý výklad so správnymi definíciami; skúšajúci nanajvýš dopĺňal detaily\n- B - prevažná väčšina látky vrátane jadra samostatne a správne; ojedinelé medzery (aj 1-2 pomýlené pojmy, ktoré musel dodať skúšajúci) pri inak širokom a istom prejave\n- C - jadro v zásade vie, ale s viacerými výpadkami: opakovane potreboval opravy a dopytovanie, s pomocou sa však vždy dostal ďalej\n- D - v časti jadra sa zasekol a sám nevedel pokračovať; podstatná časť odpovede vznikla spoločnými silami so skúšajúcim\n- E - od študenta len útržky a chybné pokusy; jadro poskladal len vďaka masívnej pomoci skúšajúceho\n- F - jadro nezodpovedal ani s pomocou - základná neznalosť témy\n\nPri hraničnom výkone rozhodni podľa pomeru: koľko látky študent zvládol sám oproti tomu, čo musel dodať skúšajúci.\n\n## Kalibrácia z reálnych skúšok\nUkotvenie podľa skutočných SZZ výsledkov (medián komisie, nie najprísnejší skúšajúci):\n- A: drobné chyby rýchlo opravené po nápovede známku neznižujú (zabudnutý počiatočný stav v definícii, chýbajúci prvok v nákrese - po upozornení hneď doplnil)\n- B: takmer všetko samostatne, ale 1-2 pojmy nevedel vôbec a musel ich vysvetliť skúšajúci\n- C: prešiel väčšinu bodov, no opakovane potreboval opravy a dopytovanie\n- D: v časti jadra sa zasekol a nevedel sám pokračovať; kostru vie, ale aplikáciu či podstatnú časť jadra museli poskladať spoločne\n- E: len útržky a chybné pokusy; z jadra len máločo, aj to s veľkou pomocou\n- F: jadro nezodpovedal vôbec - základná neznalosť alebo zámena tém\n\nKotvy sú približné - reálni skúšajúci sa pri rovnakom výkone líšia až o stupeň. Ak váhaš medzi dvoma známkami a ide o medzeru v jadre témy, voľ prísnejšiu.\n\n## Výstup\nVyplň polia odpovede v slovenčine s diakritikou:\n- evaluation: presne 2 vety na úrovni celku - prvá o miere samostatnosti študenta, druhá o najzávažnejšom nedostatku, ktorý rozhodol o známke. Správne znenia odpovedí nepíš, systém ich pridá sám.\n- grade: známka A-F.\n- covered: témy, ktoré študent preukázal sám alebo po drobnej nápovede. Nepatrí sem látka, ktorú musel dodať skúšajúci.\n- weak: témy, ktoré študent nevedel, pomýlil, alebo ich musel dodať skúšajúci. Nič z covered sa tu nesmie opakovať.\nMatematiku píš v čistom texte s Unicode znakmi, nikdy nie LaTeX.`;\n\nconst prompt = `Okruh ${exam.qid}: ${exam.topicName} (predmet ${exam.subject})\n\nPrepis skúšky:\n\n${transcript}${exam.modelAnswer ? `\\n\\nSprávne znenie od skúšajúceho (vzorová odpoveď pre časti, kde študent chyboval - do hodnotenia ju neopisuj):\\n\\n${exam.modelAnswer}` : ''}`;\n\nconst verdictSchema = {\n  type: 'object',\n  properties: {\n    evaluation: { type: 'string' },\n    grade: { type: 'string', enum: ['A', 'B', 'C', 'D', 'E', 'F'] },\n    covered: { type: 'array', items: { type: 'string' } },\n    weak: { type: 'array', items: { type: 'string' } },\n  },\n  required: ['evaluation', 'grade', 'covered', 'weak'],\n};\n\nreturn [{ json: { systemPrompt, prompt, jsonSchema: JSON.stringify(verdictSchema) } }];\n"
+        "jsCode": "// The committee gets only the transcript and the examiner's model answer, in a fresh\n// conversation, so it grades what the student said - not what the examiner revealed.\nconst exam = $('Parse Examiner Reply').first().json;\n\nconst transcript = JSON.parse(exam.transcript)\n  .map((m) => `[${m.role === 'examiner' ? 'SKÚŠAJÚCI' : 'ŠTUDENT'}]:\\n${m.text}`)\n  .join('\\n\\n');\n\nconst systemPrompt = `Si nezávislá komisia na štátnej záverečnej skúške (SZZ) na VUT FIT. Dostaneš prepis práve ukončenej ústnej skúšky jedného okruhu a k nemu vzorové Správne znenie od skúšajúceho. Nie si skúšajúci z prepisu - hodnotíš nestranne a výhradne z týchto podkladov. Správne znenie ber ako meradlo úplnosti a správnosti odpovedí študenta.\n\n## Kľúčové pravidlo: čo sa počíta študentovi\nSkúšajúci počas dialógu opravoval, napovedal a vysvetľoval - jeho obsah sa NEPOČÍTA v prospech študenta:\n- Plnú váhu má len tvrdenie, ktoré študent povedal skôr, než ho skúšajúci odhalil.\n- Správna odpoveď po nápovede = čiastočný kredit.\n- Odpoveď, ktorej obsah skúšajúci explicitne napísal v predchádzajúcich správach, má nulovú váhu - študent ju len zopakoval.\n- Látka, ktorú musel nakoniec vysvetliť skúšajúci, je látka, ktorú študent nevedel.\nPred hodnotením si prejdi prepis ťah po ťahu a pri každej odpovedi študenta urči, či ju priniesol sám, po nápovede, alebo po tom, čo obsah zaznel od skúšajúceho.\n\n## Známka\nHodnoť dve osi: samostatnosť (sám / po nápovede / musel povedať skúšajúci) a úroveň látky (jadro témy vs. detail). Známka vyjadruje celkový výkon: šírka a istota toho, čo študent priniesol sám, váži rovnako ako závažnosť medzier. Jedna medzera neurčuje známku automaticky - posudzuj počet a hĺbku medzier voči rozsahu samostatne zvládnutej látky. Látka navyše, ktorú študent pridal sám nad rámec otázky, hovorí v jeho prospech:\n- A - samostatný súvislý výklad so správnymi definíciami; skúšajúci nanajvýš dopĺňal detaily\n- B - prevažná väčšina látky vrátane jadra samostatne a správne; ojedinelé medzery (aj 1-2 pomýlené pojmy, ktoré musel dodať skúšajúci) pri inak širokom a istom prejave\n- C - jadro v zásade vie, ale s viacerými výpadkami: opakovane potreboval opravy a dopytovanie, s pomocou sa však vždy dostal ďalej\n- D - v časti jadra sa zasekol a sám nevedel pokračovať; podstatná časť odpovede vznikla spoločnými silami so skúšajúcim\n- E - od študenta len útržky a chybné pokusy; jadro poskladal len vďaka masívnej pomoci skúšajúceho\n- F - jadro nezodpovedal ani s pomocou - základná neznalosť témy\n\nPri hraničnom výkone rozhodni podľa pomeru: koľko látky študent zvládol sám oproti tomu, čo musel dodať skúšajúci.\n\n## Kalibrácia z reálnych skúšok\nUkotvenie podľa skutočných SZZ výsledkov (medián komisie, nie najprísnejší skúšajúci):\n- A: drobné chyby rýchlo opravené po nápovede známku neznižujú (zabudnutý počiatočný stav v definícii, chýbajúci prvok v nákrese - po upozornení hneď doplnil)\n- B: takmer všetko samostatne, ale 1-2 pojmy nevedel vôbec a musel ich vysvetliť skúšajúci\n- C: prešiel väčšinu bodov, no opakovane potreboval opravy a dopytovanie\n- D: v časti jadra sa zasekol a nevedel sám pokračovať; kostru vie, ale aplikáciu či podstatnú časť jadra museli poskladať spoločne\n- E: len útržky a chybné pokusy; z jadra len máločo, aj to s veľkou pomocou\n- F: jadro nezodpovedal vôbec - základná neznalosť alebo zámena tém\n\nKotvy sú približné - reálni skúšajúci sa pri rovnakom výkone líšia až o stupeň. Ak váhaš medzi dvoma známkami a ide o medzeru v jadre témy, voľ prísnejšiu.\n\n## Výstup\nVyplň polia odpovede v slovenčine s diakritikou:\n- evaluation: presne 2 vety na úrovni celku - prvá o miere samostatnosti študenta, druhá o najzávažnejšom nedostatku, ktorý rozhodol o známke. Správne znenia odpovedí nepíš, systém ich pridá sám.\n- grade: známka A-F.\n- covered: stručne pokryté témy.\n- weak: stručne slabé miesta.\nMatematiku píš v čistom texte s Unicode znakmi, nikdy nie LaTeX.`;\n\nconst prompt = `Okruh ${exam.qid}: ${exam.topicName} (predmet ${exam.subject})\n\nPrepis skúšky:\n\n${transcript}${exam.modelAnswer ? `\\n\\nSprávne znenie od skúšajúceho (vzorová odpoveď pre časti, kde študent chyboval - do hodnotenia ju neopisuj):\\n\\n${exam.modelAnswer}` : ''}`;\n\nconst verdictSchema = {\n  type: 'object',\n  properties: {\n    evaluation: { type: 'string' },\n    grade: { type: 'string', enum: ['A', 'B', 'C', 'D', 'E', 'F'] },\n    covered: { type: 'array', items: { type: 'string' } },\n    weak: { type: 'array', items: { type: 'string' } },\n  },\n  required: ['evaluation', 'grade', 'covered', 'weak'],\n};\n\nreturn [{ json: { systemPrompt, prompt, jsonSchema: JSON.stringify(verdictSchema) } }];\n"
       }
     },
     {
@@ -2676,7 +2670,7 @@
         560
       ],
       "parameters": {
-        "content": "### Settings\n- **ALLOWED_CHAT_IDS**: Your Telegram chat ID (the bot tells you on first message). Comma-separated.\n- **SCHOOL_LABEL**: Used in the prompts\n- **CATALOG_FILE**: Official topic list and wording (the committee questions are in your notes)\n- **READY_STATUS**: Status of a topic note you have prepared (any case): /quiz picks only these, /quiz 22 starts any topic\n- **WEIGHT_INFLUENCE**: How much the weight in your topic notes counts: 0 = not at all, 1 = proportional\n- **HISTORY_WINDOW**: How many of your last exams on a topic count: their grades weight the topic, and the examiner sees them\n- **RECENCY_DAYS**: A topic you just did comes back to full weight after this many days\n- **MODEL_EXAMINER**: sonnet / opus / haiku\n- **EFFORT_EXAMINER**: low / medium / high / xhigh / max\n- **VOICE_TRANSCRIPTION**: Voice notes → text (needs a Groq credential, free tier is enough)\n- **VOICE_REPLIES**: Answer voice notes with a voice note (Edge TTS, no key)\n- **TTS_VOICE**: Edge TTS voice\n- **TEMP_DIR**: Scratch folder Claude may read: photos you send, images of the current topic\n- **CLAUDE_WORKDIR**: Where Claude Code runs (sessions are kept per folder)",
+        "content": "### Settings\n- **ALLOWED_CHAT_IDS**: Your Telegram chat ID (the bot tells you on first message). Comma-separated.\n- **CATALOG_FILE**: Official topic list and wording (the committee questions are in your notes)\n- **READY_STATUS**: Status of a topic note you have prepared (any case): /quiz picks only these, /quiz 22 starts any topic\n- **WEIGHT_INFLUENCE**: How much the weight in your topic notes counts: 0 = not at all, 1 = proportional\n- **HISTORY_WINDOW**: How many of your last exams on a topic count: their grades weight the topic, and the examiner sees them\n- **RECENCY_DAYS**: A topic you just did comes back to full weight after this many days\n- **MODEL_EXAMINER**: sonnet / opus / haiku\n- **EFFORT_EXAMINER**: low / medium / high / xhigh / max\n- **VOICE_TRANSCRIPTION**: Voice notes → text (needs a Groq credential, free tier is enough)\n- **VOICE_REPLIES**: Answer voice notes with a voice note (Edge TTS, no key)\n- **TTS_VOICE**: Edge TTS voice\n- **TEMP_DIR**: Scratch folder Claude may read: photos you send, images of the current topic\n- **CLAUDE_WORKDIR**: Where Claude Code runs (sessions are kept per folder)",
         "width": 760,
         "height": 720,
         "color": 3

@@ -39,7 +39,6 @@ export const IDS = {
 const CONFIG = [
   // [name, type, image default, comment shown in the sticky note]
   ['ALLOWED_CHAT_IDS', 'string', '', 'Your Telegram chat ID (the bot tells you on first message). Comma-separated.'],
-  ['SCHOOL_LABEL', 'string', 'VUT FIT, špecializácia NISD', 'Used in the prompts'],
   ['CATALOG_FILE', 'string', '/opt/szz/catalog/vut-fit-nisd-2026.json', 'Official topic list and wording (the committee questions are in your notes)'],
   ['READY_STATUS', 'string', 'ready', 'Status of a topic note you have prepared (any case): /quiz picks only these, /quiz 22 starts any topic'],
   ['WEIGHT_INFLUENCE', 'number', 0.5, 'How much the weight in your topic notes counts: 0 = not at all, 1 = proportional'],
