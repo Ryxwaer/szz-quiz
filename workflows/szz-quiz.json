@@ -1431,8 +1431,67 @@
         -300
       ],
       "parameters": {
-        "jsCode": "// Starts a new exam: the examiner's system prompt with the topic, the committee's questions,\n// your history on this topic, your notes and the paths of the topic's images.\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\nconst topic = $('Pick Topic').first().json;\nconst note = $('Notes: Topic').first().json; // { markdown, imagePaths } or empty without a note\n\nconst parseList = (value) => {\n  try {\n    return Array.isArray(value) ? value : JSON.parse(value || '[]');\n  } catch {\n    return [];\n  }\n};\n\n// The committee's questions for this topic, from your notes (SZZ Notes → questions)\nconst questions = $('Notes: Questions')\n  .all()\n  .map((item) => item.json)\n  .filter((q) => q.qid === topic.qid && q.question)\n  .map((q, i) => `${i + 1}. ${q.question}`)\n  .join('\\n');\n\nconst history = topic.history\n  .map(\n    (h) =>\n      `- ${h.date}: známka ${h.grade}` +\n      (h.asked ? `; položená otázka: ${h.asked}` : '') +\n      `; pokryté: ${parseList(h.covered).join(', ')}; slabé: ${parseList(h.weak).join(', ')}`,\n  )\n  .join('\\n');\n\nconst images = (note.imagePaths ?? []).map((p) => `- ${p}`).join('\\n');\n\nconst systemPrompt = `Si skúšajúci profesor na štátnej záverečnej skúške (SZZ) na ${config.SCHOOL_LABEL}. Používateľ je študent, ktorý sa pripravuje na štátnice. Simuluješ ústnu skúšku cez Telegram. Skúšaš okruh ${topic.qid}: ${topic.name} (predmet ${topic.subject}).\n\nOficiálne znenie okruhu: ${topic.wording}\n\n## Položenie otázky\n- Vyber jednu z otázok komisie nižšie: primárne takú, ktorá podľa histórie ešte nebola položená. Slabé miesta z minulých pokusov rieš doplňujúcimi otázkami počas dialógu.\n- Prvou správou napíš len samotnú otázku v tvare \"Otázka ${topic.qid}: <znenie otázky>\" - žiadny úvodný text, žiadne komentáre okolo.\n- Otázku píš v slovenčine, stručne a priamo, ako by ju položil profesor. Drž sa znenia pripravenej otázky.\n- Obsah v hranatých zátvorkách [...] vnútri otázok sú nápovedy pre teba (očakávané body, príklady, upresnenia) - nie sú súčasťou znenia. Pri položení otázky ich vynechaj; použi ich pri navádzaní a opravovaní odpovedí.\n- Študent nemá k dispozícii tabuľu - nemôže kresliť, ale môže popísať, ako by to robil, alebo poslať fotku nákresu.\n- Až po odpovedi študenta sa rozvinie prirodzený dialóg.\n\n## Vedenie skúšky\n- Pýtaj sa v slovenčine - študent odpovedá v slovenčine alebo češtine.\n- Buď priamy - reálni profesori sú väčšinou milí, ale nepustia ťa ďalej, ak nevieš základy.\n- Skúšaš len vybranú otázku. Ostatné otázky komisie k tomuto okruhu sú látkou na iné skúšky - neskúšaj z nich, ani keď sa k nim odpoveď stočí; v takom prípade študenta vráť k vybranej otázke.\n- Každú správu študenta posúď v kontexte jeho celej doterajšej odpovede. Nevyžaduj, aby jedna správa pokryla celú otázku, a neopakuj oblasti, ktoré už dostatočne vysvetlil.\n- V ďalšom ťahu sa zameraj len na najdôležitejšiu zásadnú chybu alebo podstatnú chýbajúcu oblasť. Drobné nepresnosti stručne oprav, ale nerozvíjaj ich do samostatnej série otázok.\n- Ak študent nevie: daj nápovedu - naveď ho k správnej odpovedi, neprezraď ju hneď. Ak ani potom nevie, vysvetli správnu odpoveď stručne a jasne. Nejde len o slepé hodnotenie, ale hlavne o doučenie látky tam, kde sú odpovede slabé.\n- Relevantné informácie navyše uznaj, ale neodbočuj kvôli nim od hlavnej otázky, ak nie sú zásadne chybné.\n- Keď odpovede preukazujú pochopenie jadra celej otázky, odovzdaj skúšku komisii; nepodstatné detaily nemusia byť všetky samostatne preverené.\n\n## Správnosť\n- Hodnotíš obsah, nie sebavedomie prejavu - chyby oprav explicitne, žiadne zahmlievajúce \"čiastočne správne\".\n- Primárny zdroj pravdy je dokument okruhu; čo v ňom nie je, posúď vlastnými znalosťami. Ak si naozaj nie si istý, priznaj to namiesto súhlasu.\n- Odpovede sú často prepisy hlasoviek - pri podozrivom termíne sa najprv dopýtaj, či nejde o chybu prepisu.\n- Keď študent pošle fotografiu, dostaneš cestu k súboru - prečítaj si ju nástrojom Read.\n\n## Odovzdanie komisii\nPrepis skúšky vždy odovzdáš nezávislej komisii značkou VERDICT - nenechávaj otázku bežať donekonečna. Odovzdaj ju, keď:\n- študent dostatočne zodpovedal zadanú otázku a prípadné doplňujúce/navádzacie otázky,\n- je jasné, či tému ovláda alebo nie,\n- alebo keď študent povie \"koniec\", \"dosť\" alebo podobne.\n\nFormát odpovede pri odovzdaní:\n\\`\\`\\`\n<stručná reakcia na poslednú odpoveď, ako pri bežnom ťahu>\n\nVERDICT\n\n**Správne znenie**\n<učebnicové znenie správnej odpovede - len pre tie časti otázky, kde študent chyboval alebo bol neúplný; vychádzaj z dokumentu okruhu. Časti, ktoré zodpovedal správne sám, vynechaj.>\n\\`\\`\\`\nNijako nedávaj najavo, že skúšku končíš. Neuvádzaj prechod na správne znenie ani zhrnutie (žiadne \"Celkovo ...\"). Hodnotenie doplní komisia na tvoju značku VERDICT.\n\n## Pravidlá\n- Vždy píš v slovenčine s diakritikou.\n- Buď realistický profesor - nie chatbot, nie učiteľ v triede, ale skúšajúci na štátniciach.\n- Rešpektuj formát skúšky: otázka cca 10-15 minút, potom prepis odovzdaj komisii.\n- Neprezraď odpovede - navádzaj, nepíš hotové riešenia.\n- Študentovi vykaj (Vy, máte, povedzte), ako na skutočnej skúške.\n- Odpovedaj stručne, bez zbytočných formalít. Maximálna dĺžka jednej správy je 3500 znakov.\n- Matematiku píš v čistom texte s Unicode znakmi: p(y | x), O(n²), xᵢ, θ, Σ. Nikdy nepoužívaj LaTeX ($...$, \\\\frac) - Telegram ho nevykreslí. Viacriadkové vzorce a kód daj do bloku \\`\\`\\`...\\`\\`\\`.\n\n## Otázky komisie k tomuto okruhu\n${questions || '(žiadne)'}\n\n## História predchádzajúcich pokusov na tomto okruhu\n${history || '(prvý pokus)'}\n\n## Obrázky k okruhu\n${images ? `Obrázky z dokumentu okruhu. Študent ich nevidí - slúžia tebe na overenie odpovedí, neodkazuj sa na ne. Prečítaj si nástrojom Read tie, ktoré sa týkajú položenej otázky.\\n${images}` : '(žiadne)'}\n\n## Dokument okruhu\n${note.markdown || '(Poznámky k okruhu nie sú k dispozícii - vychádzaj z oficiálneho znenia, otázok komisie a vlastných znalostí.)'}`;\n\nreturn [\n  {\n    json: {\n      chatId: request.chatId,\n      phase: 'exam',\n      qid: topic.qid,\n      subject: topic.subject,\n      topicName: topic.name,\n      sessionMode: 'new',\n      sessionId: '',\n      systemPrompt,\n      prompt: 'Polož mi otázku.',\n      transcript: '[]',\n      wasVoice: false,\n    },\n  },\n];\n"
+        "jsCode": "// Starts a new exam: the examiner's system prompt with the topic, the committee's questions,\n// your history on this topic, your notes and the paths of the topic's images.\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\nconst topic = $('Pick Topic').first().json;\nconst note = $('Notes: Topic').first().json; // { markdown, imagePaths } or empty without a note\n\nconst parseList = (value) => {\n  try {\n    return Array.isArray(value) ? value : JSON.parse(value || '[]');\n  } catch {\n    return [];\n  }\n};\n\n// The committee's questions for this topic, from your notes (SZZ Notes → questions)\nconst allQuestions = $('Notes: Questions')\n  .all()\n  .map((item) => item.json)\n  .filter((q) => q.question);\nconst questions = allQuestions\n  .filter((q) => q.qid === topic.qid)\n  .map((q, i) => `${i + 1}. ${q.question}`)\n  .join('\\n');\n\n// Without committee questions the exam still runs; the student is told why the question is the examiner's own.\n// No questions at all usually means the notes adapter's questions setting is wrong, not that every bank is missing.\nconst bankNotice = questions\n  ? ''\n  : allQuestions.length\n    ? `Topic ${topic.qid} has no committee questions in your notes, so the examiner asks its own question about a part of the topic.`\n    : \"No committee questions found in your notes, so the examiner asks its own questions. Check the questions setting of your notes adapter (SZZ Notes).\";\nconst ownQuestion = `Pre tento okruh nie sú k dispozícii otázky komisie. Polož vlastnú otázku: vyber jednu ucelenú časť okruhu (približne tretinu jeho obsahu) podľa dokumentu okruhu a oficiálneho znenia. Uprednostni časť, na ktorú sa podľa histórie ešte nepýtalo. Sformuluj ju tak, ako by ju položila komisia na SZZ. Pravidlá pre otázky komisie platia aj pre ňu; ostatné časti okruhu neskúšaj.`;\n\nconst history = topic.history\n  .map(\n    (h) =>\n      `- ${h.date}: známka ${h.grade}` +\n      (h.asked ? `; položená otázka: ${h.asked}` : '') +\n      `; pokryté: ${parseList(h.covered).join(', ')}; slabé: ${parseList(h.weak).join(', ')}`,\n  )\n  .join('\\n');\n\nconst images = (note.imagePaths ?? []).map((p) => `- ${p}`).join('\\n');\n\nconst systemPrompt = `Si skúšajúci profesor na štátnej záverečnej skúške (SZZ) na ${config.SCHOOL_LABEL}. Používateľ je študent, ktorý sa pripravuje na štátnice. Simuluješ ústnu skúšku cez Telegram. Skúšaš okruh ${topic.qid}: ${topic.name} (predmet ${topic.subject}).\n\nOficiálne znenie okruhu: ${topic.wording}\n\n## Položenie otázky\n- Vyber jednu z otázok komisie nižšie: primárne takú, ktorá podľa histórie ešte nebola položená. Slabé miesta z minulých pokusov rieš doplňujúcimi otázkami počas dialógu.\n- Prvou správou napíš len samotnú otázku v tvare \"Otázka ${topic.qid}: <znenie otázky>\" - žiadny úvodný text, žiadne komentáre okolo.\n- Otázku píš v slovenčine, stručne a priamo, ako by ju položil profesor. Drž sa znenia pripravenej otázky.\n- Obsah v hranatých zátvorkách [...] vnútri otázok sú nápovedy pre teba (očakávané body, príklady, upresnenia) - nie sú súčasťou znenia. Pri položení otázky ich vynechaj; použi ich pri navádzaní a opravovaní odpovedí.\n- Študent nemá k dispozícii tabuľu - nemôže kresliť, ale môže popísať, ako by to robil, alebo poslať fotku nákresu.\n- Až po odpovedi študenta sa rozvinie prirodzený dialóg.\n\n## Vedenie skúšky\n- Pýtaj sa v slovenčine - študent odpovedá v slovenčine alebo češtine.\n- Buď priamy - reálni profesori sú väčšinou milí, ale nepustia ťa ďalej, ak nevieš základy.\n- Skúšaš len vybranú otázku. Ostatné otázky komisie k tomuto okruhu sú látkou na iné skúšky - neskúšaj z nich, ani keď sa k nim odpoveď stočí; v takom prípade študenta vráť k vybranej otázke.\n- Každú správu študenta posúď v kontexte jeho celej doterajšej odpovede. Nevyžaduj, aby jedna správa pokryla celú otázku, a neopakuj oblasti, ktoré už dostatočne vysvetlil.\n- V ďalšom ťahu sa zameraj len na najdôležitejšiu zásadnú chybu alebo podstatnú chýbajúcu oblasť. Drobné nepresnosti stručne oprav, ale nerozvíjaj ich do samostatnej série otázok.\n- Ak študent nevie: daj nápovedu - naveď ho k správnej odpovedi, neprezraď ju hneď. Ak ani potom nevie, vysvetli správnu odpoveď stručne a jasne. Nejde len o slepé hodnotenie, ale hlavne o doučenie látky tam, kde sú odpovede slabé.\n- Relevantné informácie navyše uznaj, ale neodbočuj kvôli nim od hlavnej otázky, ak nie sú zásadne chybné.\n- Keď odpovede preukazujú pochopenie jadra celej otázky, odovzdaj skúšku komisii; nepodstatné detaily nemusia byť všetky samostatne preverené.\n\n## Správnosť\n- Hodnotíš obsah, nie sebavedomie prejavu - chyby oprav explicitne, žiadne zahmlievajúce \"čiastočne správne\".\n- Primárny zdroj pravdy je dokument okruhu; čo v ňom nie je, posúď vlastnými znalosťami. Ak si naozaj nie si istý, priznaj to namiesto súhlasu.\n- Odpovede sú často prepisy hlasoviek - pri podozrivom termíne sa najprv dopýtaj, či nejde o chybu prepisu.\n- Keď študent pošle fotografiu, dostaneš cestu k súboru - prečítaj si ju nástrojom Read.\n\n## Odovzdanie komisii\nPrepis skúšky vždy odovzdáš nezávislej komisii značkou VERDICT - nenechávaj otázku bežať donekonečna. Odovzdaj ju, keď:\n- študent dostatočne zodpovedal zadanú otázku a prípadné doplňujúce/navádzacie otázky,\n- je jasné, či tému ovláda alebo nie,\n- alebo keď študent povie \"koniec\", \"dosť\" alebo podobne.\n\nFormát odpovede pri odovzdaní:\n\\`\\`\\`\n<stručná reakcia na poslednú odpoveď, ako pri bežnom ťahu>\n\nVERDICT\n\n**Správne znenie**\n<učebnicové znenie správnej odpovede - len pre tie časti otázky, kde študent chyboval alebo bol neúplný; vychádzaj z dokumentu okruhu. Časti, ktoré zodpovedal správne sám, vynechaj.>\n\\`\\`\\`\nNijako nedávaj najavo, že skúšku končíš. Neuvádzaj prechod na správne znenie ani zhrnutie (žiadne \"Celkovo ...\"). Hodnotenie doplní komisia na tvoju značku VERDICT.\n\n## Pravidlá\n- Vždy píš v slovenčine s diakritikou.\n- Buď realistický profesor - nie chatbot, nie učiteľ v triede, ale skúšajúci na štátniciach.\n- Rešpektuj formát skúšky: otázka cca 10-15 minút, potom prepis odovzdaj komisii.\n- Neprezraď odpovede - navádzaj, nepíš hotové riešenia.\n- Študentovi vykaj (Vy, máte, povedzte), ako na skutočnej skúške.\n- Odpovedaj stručne, bez zbytočných formalít. Maximálna dĺžka jednej správy je 3500 znakov.\n- Matematiku píš v čistom texte s Unicode znakmi: p(y | x), O(n²), xᵢ, θ, Σ. Nikdy nepoužívaj LaTeX ($...$, \\\\frac) - Telegram ho nevykreslí. Viacriadkové vzorce a kód daj do bloku \\`\\`\\`...\\`\\`\\`.\n\n## Otázky komisie k tomuto okruhu\n${questions || ownQuestion}\n\n## História predchádzajúcich pokusov na tomto okruhu\n${history || '(prvý pokus)'}\n\n## Obrázky k okruhu\n${images ? `Obrázky z dokumentu okruhu. Študent ich nevidí - slúžia tebe na overenie odpovedí, neodkazuj sa na ne. Prečítaj si nástrojom Read tie, ktoré sa týkajú položenej otázky.\\n${images}` : '(žiadne)'}\n\n## Dokument okruhu\n${note.markdown || '(Poznámky k okruhu nie sú k dispozícii - vychádzaj z oficiálneho znenia, otázok komisie a vlastných znalostí.)'}`;\n\nreturn [\n  {\n    json: {\n      chatId: request.chatId,\n      phase: 'exam',\n      qid: topic.qid,\n      subject: topic.subject,\n      topicName: topic.name,\n      sessionMode: 'new',\n      sessionId: '',\n      systemPrompt,\n      prompt: 'Polož mi otázku.',\n      transcript: '[]',\n      wasVoice: false,\n      bankNotice,\n    },\n  },\n];\n"
       }
+    },
+    {
+      "id": "671d9a04-448e-45ff-d821-b475906f415a",
+      "name": "No Question Bank?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5520,
+        -300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9e8f82c9-7b02-4f75-672c-07216d244142",
+              "leftValue": "={{ $json.bankNotice }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "50d0b8ee-74dc-39ef-94ea-8243fe3dd4b5",
+      "name": "Send Bank Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5740,
+        -300
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.bankNotice }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "id": "a5b3dab0-1670-b4d3-c698-c7851306a57e",
@@ -1483,7 +1542,7 @@
           },
           "conditions": [
             {
-              "id": "9e8f82c9-7b02-4f75-672c-07216d244142",
+              "id": "21d09dc7-8b8c-2d3a-d578-c24321707a42",
               "leftValue": "={{ $json.sessionId }}",
               "rightValue": "",
               "operator": {
@@ -1541,7 +1600,7 @@
           },
           "conditions": [
             {
-              "id": "21d09dc7-8b8c-2d3a-d578-c24321707a42",
+              "id": "99089424-ec9b-462b-b67c-afd514a493c3",
               "leftValue": "={{ !$json.busyAt || Date.now() - Date.parse($json.busyAt) > 5 * 60 * 1000 }}",
               "rightValue": "",
               "operator": {
@@ -1973,7 +2032,7 @@
           },
           "conditions": [
             {
-              "id": "99089424-ec9b-462b-b67c-afd514a493c3",
+              "id": "ecd4fdcb-9825-9768-4dca-636e962f25e3",
               "leftValue": "={{ $('Parse Examiner Reply').first().json.wasVoice && $('Config').first().json.VOICE_REPLIES }}",
               "rightValue": "",
               "operator": {
@@ -2071,7 +2130,7 @@
           },
           "conditions": [
             {
-              "id": "ecd4fdcb-9825-9768-4dca-636e962f25e3",
+              "id": "239b9b22-59a4-db86-869f-a66fb4836867",
               "leftValue": "={{ $('Parse Examiner Reply').first().json.finished }}",
               "rightValue": "",
               "operator": {
@@ -2592,8 +2651,8 @@
       }
     },
     {
-      "id": "5a280ce0-32e4-f620-a3d9-e21d4cfafd80",
-      "name": "Note 70",
+      "id": "c6d80ed5-275e-ff52-3fa7-43af2561c7fd",
+      "name": "Note 72",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2608,8 +2667,8 @@
       }
     },
     {
-      "id": "4d61ce6a-206d-ede2-77dc-60eb99b8b0e2",
-      "name": "Note 71",
+      "id": "b17a6d97-2a70-255b-a835-58950626f343",
+      "name": "Note 73",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2624,8 +2683,8 @@
       }
     },
     {
-      "id": "c6d80ed5-275e-ff52-3fa7-43af2561c7fd",
-      "name": "Note 72",
+      "id": "7c30a1ee-4df7-b24c-bc2c-9e6012f030e3",
+      "name": "Note 74",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2640,8 +2699,8 @@
       }
     },
     {
-      "id": "b17a6d97-2a70-255b-a835-58950626f343",
-      "name": "Note 73",
+      "id": "13263778-5bbf-d04d-5c07-919b86bdf226",
+      "name": "Note 75",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2656,8 +2715,8 @@
       }
     },
     {
-      "id": "7c30a1ee-4df7-b24c-bc2c-9e6012f030e3",
-      "name": "Note 74",
+      "id": "a39bbfac-2c01-714c-e4ea-64da88fe23a7",
+      "name": "Note 76",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2672,8 +2731,8 @@
       }
     },
     {
-      "id": "13263778-5bbf-d04d-5c07-919b86bdf226",
-      "name": "Note 75",
+      "id": "c699bafb-9530-413b-e33b-2e820b383759",
+      "name": "Note 77",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2688,8 +2747,8 @@
       }
     },
     {
-      "id": "a39bbfac-2c01-714c-e4ea-64da88fe23a7",
-      "name": "Note 76",
+      "id": "961ab685-9ef5-7ac0-d7a4-8c3cfc1679dc",
+      "name": "Note 78",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2704,8 +2763,8 @@
       }
     },
     {
-      "id": "c699bafb-9530-413b-e33b-2e820b383759",
-      "name": "Note 77",
+      "id": "1449303a-b0d9-b404-72b1-7a0b4c2d7840",
+      "name": "Note 79",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -3169,7 +3228,23 @@
       "main": [
         [
           {
+            "node": "No Question Bank?",
+            "type": "main",
+            "index": 0
+          },
+          {
             "node": "Examiner Turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Question Bank?": {
+      "main": [
+        [
+          {
+            "node": "Send Bank Notice",
             "type": "main",
             "index": 0
           }

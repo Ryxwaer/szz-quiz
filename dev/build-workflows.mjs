@@ -380,6 +380,12 @@ function buildQuiz() {
   w.add('Notes: Topic', 'n8n-nodes-base.executeWorkflow', 1.2, [5080, -300], notesCall({ operation: 'topic', ref: '={{ $json.noteRef }}', imageDir: `={{ ${cfg('TEMP_DIR')} + '/topic/' + $json.qid }}` }), { alwaysOutputData: true });
   w.add('Notes: Questions', 'n8n-nodes-base.executeWorkflow', 1.2, [5190, -480], notesCall({ operation: 'questions' }), { executeOnce: true, alwaysOutputData: true });
   w.code('Build Exam Prompt', 'quiz/build-exam-prompt.js', [5300, -300]);
+  // Above Examiner Turn on purpose: n8n runs the upper branch first, so the notice comes before the question.
+  w.add('No Question Bank?', 'n8n-nodes-base.if', 2.2, [5520, -300], ifParams([condition('={{ $json.bankNotice }}', 'notEmpty')]));
+  w.add('Send Bank Notice', 'n8n-nodes-base.telegram', 1.2, [5740, -300], telegramMessage('={{ $json.chatId }}', '={{ $json.bankNotice }}'), {
+    credentials: telegramCred(),
+    onError: 'continueRegularOutput',
+  });
 
   w.connect('Action', 'Create Session Table', 0);
   w.chain('Create Session Table', 'Create Exam Table', 'Notes: Index', 'Notes: Exam History', 'Load Exam History', 'Pick Topic', 'Picked');
@@ -387,7 +393,8 @@ function buildQuiz() {
   w.connect('Picked', 'Format Distribution', 1);
   w.connect('Picked', 'Notes: Topic', 2);
   w.connect('Format Distribution', 'Send Distribution');
-  w.chain('Notes: Topic', 'Notes: Questions', 'Build Exam Prompt', 'Examiner Turn');
+  w.chain('Notes: Topic', 'Notes: Questions', 'Build Exam Prompt', 'No Question Bank?', 'Send Bank Notice');
+  w.connect('Build Exam Prompt', 'Examiner Turn');
 
   // ---- answer in a running exam (one turn at a time)
   w.add('Load Session', 'n8n-nodes-base.dataTable', 1.1, [3540, 200], { operation: 'get', dataTableId: table('szz_sessions'), matchType: 'allConditions', filters: byChat, returnAll: true }, {

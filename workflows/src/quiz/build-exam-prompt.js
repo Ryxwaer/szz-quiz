@@ -14,12 +14,23 @@ const parseList = (value) => {
 };
 
 // The committee's questions for this topic, from your notes (SZZ Notes → questions)
-const questions = $('Notes: Questions')
+const allQuestions = $('Notes: Questions')
   .all()
   .map((item) => item.json)
-  .filter((q) => q.qid === topic.qid && q.question)
+  .filter((q) => q.question);
+const questions = allQuestions
+  .filter((q) => q.qid === topic.qid)
   .map((q, i) => `${i + 1}. ${q.question}`)
   .join('\n');
+
+// Without committee questions the exam still runs; the student is told why the question is the examiner's own.
+// No questions at all usually means the notes adapter's questions setting is wrong, not that every bank is missing.
+const bankNotice = questions
+  ? ''
+  : allQuestions.length
+    ? `Topic ${topic.qid} has no committee questions in your notes, so the examiner asks its own question about a part of the topic.`
+    : "No committee questions found in your notes, so the examiner asks its own questions. Check the questions setting of your notes adapter (SZZ Notes).";
+const ownQuestion = `Pre tento okruh nie sú k dispozícii otázky komisie. Polož vlastnú otázku: vyber jednu ucelenú časť okruhu (približne tretinu jeho obsahu) podľa dokumentu okruhu a oficiálneho znenia. Uprednostni časť, na ktorú sa podľa histórie ešte nepýtalo. Sformuluj ju tak, ako by ju položila komisia na SZZ. Pravidlá pre otázky komisie platia aj pre ňu; ostatné časti okruhu neskúšaj.`;
 
 const history = topic.history
   .map(
@@ -87,7 +98,7 @@ Nijako nedávaj najavo, že skúšku končíš. Neuvádzaj prechod na správne z
 - Matematiku píš v čistom texte s Unicode znakmi: p(y | x), O(n²), xᵢ, θ, Σ. Nikdy nepoužívaj LaTeX ($...$, \\frac) - Telegram ho nevykreslí. Viacriadkové vzorce a kód daj do bloku \`\`\`...\`\`\`.
 
 ## Otázky komisie k tomuto okruhu
-${questions || '(žiadne)'}
+${questions || ownQuestion}
 
 ## História predchádzajúcich pokusov na tomto okruhu
 ${history || '(prvý pokus)'}
@@ -112,6 +123,7 @@ return [
       prompt: 'Polož mi otázku.',
       transcript: '[]',
       wasVoice: false,
+      bankNotice,
     },
   },
 ];
