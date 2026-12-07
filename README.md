@@ -54,7 +54,8 @@ and edit them (one question bank per topic).
      is any Markdown file with `qid: <number>` in its frontmatter; `status: ready` marks topics
      you have prepared (`READY_STATUS` in Config). `WEIGHT_FIELD` is the frontmatter field with the topic's weight
      (default `asked`, see [Topic weights](#topic-weights)). `QUESTIONS_FOLDER` holds the
-     question banks (default `SZZ/Exams/Questions`), `EXAM_LOG_FOLDER` where exams are saved.
+     question banks (default `SZZ/Exams/Questions`), `EXAM_LOG_FOLDER` where exams are saved
+     (required: without it `/quiz` does not start).
    - Notion: see [Notes in Notion](#notes-in-notion).
 
 5. **Open the workflow "SZZ Quiz"** and edit the **Config** node. Each setting is explained in
@@ -82,8 +83,11 @@ After the verdict: **Nová otázka**, **Pokračovať v diskusii** (keep asking t
 ungraded) and **Vypočuť hodnotenie** (the verdict as a voice note).
 
 Exam logs go to `SZZ/Exams/Logs` in your vault (`EXAM_LOG_FOLDER`), with frontmatter `grade`,
-`covered` and `weak`, so you can build Obsidian Bases/Dataview views on them. Past logs there
-are used for topic selection too. With Notion they are rows in your exams database.
+`covered` and `weak`, so you can build Obsidian Bases/Dataview views on them. With Notion they
+are rows in your exams database. Your notes are the only place exams are kept: topic selection
+reads past exams from there, and without exam logs set up `/quiz` does not start. If saving
+fails, the bot keeps the exam and sends a **Skúsiť uložiť znova** button, which works until
+your next exam is graded.
 
 ## Topic weights
 
@@ -112,7 +116,7 @@ The Notion adapter (**SZZ Notes · Notion**) uses three databases, set in its **
 |---|---|---|
 | `TOPICS_DATABASE` | one page per topic | properties `qid` (number), `status` (select, `ready` = prepared) and, optionally, the weight (number, named by `WEIGHT_FIELD`) |
 | `QUESTIONS_DATABASE` | one row per committee question; add, edit or delete them there | title = the question, property `qid` (number) |
-| `EXAMS_DATABASE` | your exams, written by the quiz | properties `date`, `qid`, `subject`, `topic`, `grade`, `asked`, `covered`, `weak` (any you leave out are skipped) |
+| `EXAMS_DATABASE` | your exams, written by the quiz (required) | properties `date`, `qid`, `subject`, `topic`, `grade`, `asked`, `covered`, `weak` (any you leave out are skipped) |
 
 1. Create a Notion connection: <https://www.notion.so/profile/integrations> → New → Internal,
    with read, update and insert content. Copy its secret into the **Notion** credential.

@@ -325,6 +325,7 @@ function buildQuiz() {
     ['start', ['start', 'dist']],
     ['reply', ['answer']],
     ['voice', ['tts_verdict']],
+    ['retry', ['retry_save']],
   ]));
 
   w.chain('Route Update', 'Allowed?', 'Show Typing', 'Button?');
@@ -345,7 +346,6 @@ function buildQuiz() {
 
   // ---- new exam: pick a topic and build the examiner's prompt
   const sessionColumns = ['chatId', 'sessionId', 'phase', 'qid', 'subject', 'topicName', 'transcript', 'verdictText', 'busyAt', 'pending'];
-  const examColumns = ['date', 'qid', 'subject', 'topic', 'asked', 'grade', 'covered', 'weak', 'transcript'];
   const createTable = (name, cols) => ({
     resource: 'table',
     operation: 'create',
@@ -354,13 +354,8 @@ function buildQuiz() {
     options: { createIfNotExists: true },
   });
   w.add('Create Session Table', 'n8n-nodes-base.dataTable', 1.1, [3540, -300], createTable('szz_sessions', sessionColumns), { executeOnce: true });
-  w.add('Create Exam Table', 'n8n-nodes-base.dataTable', 1.1, [3760, -300], createTable('szz_exams', examColumns), { executeOnce: true });
-  w.add('Notes: Index', 'n8n-nodes-base.executeWorkflow', 1.2, [3980, -300], notesCall({ operation: 'index' }), { executeOnce: true, alwaysOutputData: true });
-  w.add('Notes: Exam History', 'n8n-nodes-base.executeWorkflow', 1.2, [4420, -460], notesCall({ operation: 'history' }), {
-    executeOnce: true,
-    alwaysOutputData: true,
-  });
-  w.add('Load Exam History', 'n8n-nodes-base.dataTable', 1.1, [4420, -300], { operation: 'get', dataTableId: table('szz_exams'), returnAll: true }, {
+  w.add('Notes: Index', 'n8n-nodes-base.executeWorkflow', 1.2, [3760, -300], notesCall({ operation: 'index' }), { executeOnce: true, alwaysOutputData: true });
+  w.add('Notes: Exam History', 'n8n-nodes-base.executeWorkflow', 1.2, [4200, -300], notesCall({ operation: 'history' }), {
     executeOnce: true,
     alwaysOutputData: true,
   });
@@ -387,7 +382,7 @@ function buildQuiz() {
   });
 
   w.connect('Action', 'Create Session Table', 0);
-  w.chain('Create Session Table', 'Create Exam Table', 'Notes: Index', 'Notes: Exam History', 'Load Exam History', 'Pick Topic', 'Picked');
+  w.chain('Create Session Table', 'Notes: Index', 'Notes: Exam History', 'Pick Topic', 'Picked');
   w.connect('Picked', 'Send Notice', 0);
   w.connect('Picked', 'Format Distribution', 1);
   w.connect('Picked', 'Notes: Topic', 2);
@@ -435,6 +430,15 @@ function buildQuiz() {
   w.add('Read Verdict Aloud', 'n8n-nodes-base.executeWorkflow', 1.2, [3760, 600], callWorkflow(IDS.voice, { chatId: '={{ $json.chatId }}', text: '={{ $json.verdictText }}', voice: `={{ ${cfg('TTS_VOICE')} }}` }, false));
   w.connect('Action', 'Load Verdict', 2);
   w.connect('Load Verdict', 'Read Verdict Aloud');
+
+  // ---- save the exam again after a failed save (button), see Keep Exam
+  w.code('Unsaved Exam', 'quiz/unsaved-exam.js', [3540, 800]);
+  w.add('Still Kept?', 'n8n-nodes-base.if', 2.2, [3760, 800], ifParams([condition('={{ $json.exam }}', 'notEmpty')]));
+  w.add('Send Not Kept', 'n8n-nodes-base.telegram', 1.2, [3980, 900], telegramMessage('={{ $json.chatId }}', '={{ $json.notice }}'), { credentials: telegramCred() });
+  w.connect('Action', 'Unsaved Exam', 3);
+  w.connect('Unsaved Exam', 'Still Kept?');
+  w.connect('Still Kept?', 'Notes: Save Exam', 0);
+  w.connect('Still Kept?', 'Send Not Kept', 1);
 
   // ---- the examiner
   w.add('Examiner Turn', 'n8n-nodes-base.noOp', 1, [5520, -40]);
@@ -558,25 +562,37 @@ function buildQuiz() {
     options: {},
   });
   w.code('Exam Record', 'quiz/exam-record.js', [7720, -40]);
-  w.add('Save Exam', 'n8n-nodes-base.dataTable', 1.1, [7940, -40], {
-    operation: 'insert',
-    dataTableId: table('szz_exams'),
-    columns: columns({
-      date: '={{ $json.date }}',
-      qid: '={{ $json.qid }}',
-      subject: '={{ $json.subject }}',
-      topic: '={{ $json.topicName }}',
-      asked: '={{ $json.asked }}',
-      grade: '={{ $json.grade }}',
-      covered: '={{ JSON.stringify($json.covered) }}',
-      weak: '={{ JSON.stringify($json.weak) }}',
-      transcript: '={{ JSON.stringify($json.transcript) }}',
-    }),
-    options: {},
+  w.code('Keep Exam', 'quiz/keep-exam.js', [7940, -40]);
+  w.add('Notes: Save Exam', 'n8n-nodes-base.executeWorkflow', 1.2, [8160, -40], notesCall({ operation: 'save_exam', exam: '={{ $json.exam }}' }), {
+    onError: 'continueErrorOutput',
   });
-  w.add('Notes: Save Exam', 'n8n-nodes-base.executeWorkflow', 1.2, [8160, -40], notesCall({ operation: 'save_exam', exam: "={{ JSON.stringify($('Exam Record').first().json) }}" }));
+  w.code('Exam Saved', 'quiz/exam-saved.js', [8380, -140]);
+  w.add('Retried?', 'n8n-nodes-base.if', 2.2, [8600, -140], ifParams([condition('={{ $json.retry }}', 'true')]));
+  w.add('Send Saved', 'n8n-nodes-base.telegram', 1.2, [8820, -140], telegramMessage('={{ $json.chatId }}', '✅ The exam is saved in your notes.'), { credentials: telegramCred() });
+  w.code('Save Failed', 'quiz/save-failed.js', [8380, 60]);
+  w.add(
+    'Send Save Failed',
+    'n8n-nodes-base.telegram',
+    1.2,
+    [8600, 60],
+    {
+      chatId: '={{ $json.chatId }}',
+      text: '={{ $json.text }}',
+      replyMarkup: 'inlineKeyboard',
+      inlineKeyboard: {
+        rows: [{ row: { buttons: [{ text: 'Skúsiť uložiť znova', additionalFields: { callback_data: "={{ 'retry_save:' + $json.examId }}" } }] } }],
+      },
+      additionalFields: { appendAttribution: false, parse_mode: 'HTML' },
+    },
+    { credentials: telegramCred() },
+  );
   w.connect('Finished?', 'Build Grading Prompt', 0);
-  w.chain('Build Grading Prompt', 'Committee', 'Format Verdict', 'Send Verdict', 'Save Verdict', 'Exam Record', 'Save Exam', 'Notes: Save Exam');
+  w.chain('Build Grading Prompt', 'Committee', 'Format Verdict', 'Send Verdict', 'Save Verdict', 'Exam Record', 'Keep Exam', 'Notes: Save Exam');
+  w.connect('Notes: Save Exam', 'Exam Saved', 0);
+  w.connect('Notes: Save Exam', 'Save Failed', 1);
+  w.chain('Exam Saved', 'Retried?');
+  w.connect('Retried?', 'Send Saved', 0);
+  w.connect('Save Failed', 'Send Save Failed');
 
   // ---- sticky notes: what each part does
   w.note(
@@ -594,10 +610,11 @@ function buildQuiz() {
     3,
   );
   w.note('### Input\nWho is writing (allowlist), what they want, voice → text (Groq), photo → file for Claude.', [1080, -60], 2020, 660, 7);
-  w.note('### New exam\nTables are created on first use. Topic = weight in your notes × your grades × recency (see Pick Topic). `/dist` shows the odds.', [3500, -740], 2000, 600, 5);
+  w.note('### New exam\nThe session table is created on first use. Past exams come only from your notes; without exam logs set up nothing starts. Topic = weight in your notes × your grades × recency (see Pick Topic). `/dist` shows the odds.', [3500, -740], 2000, 600, 5);
   w.note('### Answer in a running exam\nOne turn at a time: messages that arrive while Claude is answering wait in `pending` and are replayed afterwards.', [3500, 80], 1100, 460, 5);
   w.note('### Examiner\nOne Claude Code conversation per exam (resumed every turn), streamed into Telegram. Text after VERDICT is the model answer for the committee.', [5480, -140], 680, 260, 6);
-  w.note('### Committee\nA fresh Claude conversation that sees only the transcript and grades it (JSON: evaluation, grade, covered, weak). Then the exam is logged.', [6580, -140], 2040, 260, 6);
+  w.note('### Committee\nA fresh Claude conversation that sees only the transcript and grades it (JSON: evaluation, grade, covered, weak). Then the exam is saved to your notes; if that fails, it is kept in this workflow (static data) and the chat gets a button to try again.', [6580, -240], 2480, 460, 6);
+  w.note('### Save again\nThe "Skúsiť uložiť znova" button: saves the kept exam (Keep Exam) to your notes.', [3500, 740], 700, 260, 7);
   w.note('### Messages that came in during the turn\nReplayed through this workflow (Replay trigger).', [6360, 220], 1140, 240, 7);
 
   return w.toJSON({ errorWorkflow: IDS.quiz, callerPolicy: 'workflowsFromSameOwner' });
@@ -618,8 +635,8 @@ const PORT_INPUTS = ['operation', 'ref', 'imageDir', 'exam'];
 const PORT_CONTRACT = [
   '- **index** → one item per topic note: `qid`, `ref`, `status` (as written; SZZ Quiz picks topics whose status is its READY_STATUS), `weight` (a number ≥ 0, empty if the note has none)',
   '- **topic** (`ref`, `imageDir`) → `markdown`, `imagePaths` (images copied into `imageDir`)',
-  '- **history** → one item per past exam: `date`, `qid`, `grade`, `asked`, `covered`, `weak`',
-  '- **save_exam** (`exam`: date, time, qid, subject, topicName, asked, grade, covered[], weak[], transcript[], verdictText) → stores it',
+  '- **history** → one item per past exam: `date`, `qid`, `grade`, `asked`, `covered`, `weak`. With nowhere to keep exams (not set up): one item `setupHint` saying what to set, and SZZ Quiz refuses to start',
+  '- **save_exam** (`exam`: date, time, qid, subject, topicName, asked, grade, covered[], weak[], transcript[], verdictText) → stores it, or fails (SZZ Quiz then offers to try again)',
   '- **questions** → one item per committee question in your question banks: `qid`, `question`',
 ].join('\n');
 const ADAPTERS = {
@@ -660,7 +677,7 @@ const MARKDOWN_SETTINGS = [
   ['NOTES_ROOT', 'string', '/notes', 'Your notes folder (Obsidian vault) inside the container'],
   ['TOPICS_FOLDER', 'string', 'SZZ', 'Folder in NOTES_ROOT with the topic notes (frontmatter `qid: <n>`, `status: ready` once prepared)'],
   ['WEIGHT_FIELD', 'string', 'asked', 'Frontmatter field of a topic note with its weight (default: how often committees asked it, or any number you choose): the bigger, the more often it comes up; empty = all topics weigh the same'],
-  ['EXAM_LOG_FOLDER', 'string', 'SZZ/Exams/Logs', 'Where exams are saved as notes (and read back for topic picking); empty = not saved'],
+  ['EXAM_LOG_FOLDER', 'string', 'SZZ/Exams/Logs', 'Where exams are saved as notes (and read back for topic picking). Required: without it /quiz does not start'],
   ['QUESTIONS_FOLDER', 'string', 'SZZ/Exams/Questions', 'Question banks: a note per topic (frontmatter `type: szz-questions`, `qid`, `questions:` list) the examiner asks from'],
 ];
 
@@ -719,7 +736,7 @@ function switchOn(value, keys) {
 const NOTION_SETTINGS = [
   ['TOPICS_DATABASE', 'string', '', 'Link to the topics database (⋯ → Copy link): a page per topic with properties `qid` (number) and `status` (select, `ready` once prepared)'],
   ['WEIGHT_FIELD', 'string', 'asked', 'Number property of a topic page with its weight (default: how often committees asked it, or any number you choose): the bigger, the more often it comes up; empty = all topics weigh the same'],
-  ['EXAMS_DATABASE', 'string', '', 'Link to your exams database (properties date, qid, subject, topic, grade, asked, covered, weak; missing ones are skipped); empty = not saved'],
+  ['EXAMS_DATABASE', 'string', '', 'Link to your exams database (properties date, qid, subject, topic, grade, asked, covered, weak; missing ones are skipped). Required: without it /quiz does not start'],
   ['QUESTIONS_DATABASE', 'string', '', 'Link to the questions database: a row per committee question (title = the question, property `qid`)'],
 ];
 
@@ -754,13 +771,15 @@ function buildNotesNotion() {
 
   // databases: topics (index), exams (history, save_exam), questions
   w.code('Database ID', 'notes-notion/database-id.js', [720, 160]);
-  w.add('Get Database', 'n8n-nodes-base.httpRequest', 4.2, [960, 160], notionRequest('GET', '/databases/{{ $json.databaseId }}'), notion);
-  w.add('Save?', 'n8n-nodes-base.if', 2.2, [1200, 160], ifParams([condition(`={{ ${op} === 'save_exam' }}`, 'true')]));
+  w.add('Has Database?', 'n8n-nodes-base.if', 2.2, [960, 160], ifParams([condition('={{ $json.databaseId }}', 'notEmpty')]));
+  w.add('Not Set', 'n8n-nodes-base.noOp', 1, [1200, 340]); // history answers setupHint
+  w.add('Get Database', 'n8n-nodes-base.httpRequest', 4.2, [1200, 160], notionRequest('GET', '/databases/{{ $json.databaseId }}'), notion);
+  w.add('Save?', 'n8n-nodes-base.if', 2.2, [1440, 160], ifParams([condition(`={{ ${op} === 'save_exam' }}`, 'true')]));
   w.add(
     'Query Database',
     'n8n-nodes-base.httpRequest',
     4.2,
-    [1440, 260],
+    [1680, 260],
     notionRequest('POST', '/data_sources/{{ $json.data_sources[0].id }}/query', {
       body: '={{ { page_size: 100 } }}',
       options: {
@@ -776,15 +795,18 @@ function buildNotesNotion() {
     }),
     notion,
   );
-  w.add('Read As', 'n8n-nodes-base.switch', 3.2, [1680, 260], switchOn(`={{ ${op} }}`, ['index', 'history', 'questions']));
-  w.code('Topic Pages', 'notes-notion/topics.js', [1920, 120]);
-  w.code('Exam Rows', 'notes-notion/history.js', [1920, 280]);
-  w.code('Question Rows', 'notes-notion/questions.js', [1920, 440]);
-  w.add('Get Data Source', 'n8n-nodes-base.httpRequest', 4.2, [1440, 40], notionRequest('GET', '/data_sources/{{ $json.data_sources[0].id }}'), notion);
-  w.code('Exam Page', 'notes-notion/exam-page.js', [1680, 40]);
-  w.add('Create Exam Page', 'n8n-nodes-base.httpRequest', 4.2, [1920, -60], notionRequest('POST', '/pages', { body: '={{ $json }}' }), notion);
+  w.add('Read As', 'n8n-nodes-base.switch', 3.2, [1920, 260], switchOn(`={{ ${op} }}`, ['index', 'history', 'questions']));
+  w.code('Topic Pages', 'notes-notion/topics.js', [2160, 120]);
+  w.code('Exam Rows', 'notes-notion/history.js', [2160, 280]);
+  w.code('Question Rows', 'notes-notion/questions.js', [2160, 440]);
+  w.add('Get Data Source', 'n8n-nodes-base.httpRequest', 4.2, [1680, 40], notionRequest('GET', '/data_sources/{{ $json.data_sources[0].id }}'), notion);
+  w.code('Exam Page', 'notes-notion/exam-page.js', [1920, 40]);
+  w.add('Create Exam Page', 'n8n-nodes-base.httpRequest', 4.2, [2160, 40], notionRequest('POST', '/pages', { body: '={{ $json }}' }), notion);
   [0, 2, 3, 4].forEach((i) => w.connect('Operation', 'Database ID', i));
-  w.chain('Database ID', 'Get Database', 'Save?');
+  w.chain('Database ID', 'Has Database?');
+  w.connect('Has Database?', 'Get Database', 0);
+  w.connect('Has Database?', 'Not Set', 1);
+  w.chain('Get Database', 'Save?');
   w.connect('Save?', 'Get Data Source', 0);
   w.connect('Save?', 'Query Database', 1);
   w.chain('Query Database', 'Read As');

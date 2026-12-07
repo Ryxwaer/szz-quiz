@@ -1,1 +1,1 @@
-{"config": {"ALLOWED_CHAT_IDS": "42"}, "notesAdapter": "markdown", "adapters": {"markdown": {"NOTES_ROOT": "/notes", "EXAM_LOG_FOLDER": ""}}}
+{"config": {"ALLOWED_CHAT_IDS": "42"}, "notesAdapter": "markdown", "adapters": {"markdown": {"NOTES_ROOT": "/notes"}}}

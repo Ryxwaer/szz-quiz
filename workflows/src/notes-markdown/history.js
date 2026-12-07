@@ -1,11 +1,14 @@
 // Reads your past exams from the exam log notes (frontmatter type: szz-exam), so exams you
 // took before - or edited by hand - count for topic selection.
+// Without EXAM_LOG_FOLDER there is nowhere to keep exams: SZZ Quiz gets `setupHint` and
+// refuses to start. A folder that doesn't exist yet just means no exams so far.
 const fs = require('fs');
 const path = require('path');
 
 const { NOTES_ROOT, EXAM_LOG_FOLDER } = $input.first().json; // Settings
-const dir = path.join(NOTES_ROOT, EXAM_LOG_FOLDER || '');
-if (!EXAM_LOG_FOLDER || !fs.existsSync(dir)) return [];
+if (!String(EXAM_LOG_FOLDER ?? '').trim()) return [{ json: { setupHint: 'set `EXAM_LOG_FOLDER` in SZZ Notes · Markdown → Settings' } }];
+const dir = path.join(NOTES_ROOT, EXAM_LOG_FOLDER);
+if (!fs.existsSync(dir)) return [];
 
 // Frontmatter with "key: value" lines and "  - item" lists.
 function frontmatter(text) {

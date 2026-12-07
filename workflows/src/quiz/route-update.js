@@ -4,7 +4,7 @@ const config = $('Config').first().json;
 const update = $('Config').first().json; // Config passes the trigger data through
 
 const request = {
-  action: 'ignore', // start | dist | answer | tts_verdict | ignore
+  action: 'ignore', // start | dist | answer | tts_verdict | retry_save | ignore
   chatId: null,
   text: '',
   voiceFileId: null,
@@ -12,6 +12,7 @@ const request = {
   callbackId: null,
   qid: null, // "/quiz 22" asks for a specific topic
   subject: null, // "/quiz TIN" or any other text filters topics
+  examId: null, // "Skúsiť uložiť znova": which exam to save again
   allowed: false,
   allowlistEmpty: false,
 };
@@ -20,8 +21,10 @@ if (update.callback_query) {
   const query = update.callback_query;
   request.chatId = String(query.message?.chat?.id ?? query.from.id);
   request.callbackId = query.id;
-  const buttonActions = { new_question: 'start', tts_verdict: 'tts_verdict' };
-  request.action = buttonActions[query.data] ?? 'ignore';
+  const [button, argument] = String(query.data ?? '').split(':');
+  const buttonActions = { new_question: 'start', tts_verdict: 'tts_verdict', retry_save: 'retry_save' };
+  request.action = buttonActions[button] ?? 'ignore';
+  if (button === 'retry_save') request.examId = argument ?? null;
 } else if (update.message) {
   const message = update.message;
   request.chatId = String(message.chat.id);

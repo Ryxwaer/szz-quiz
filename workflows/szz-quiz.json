@@ -244,7 +244,7 @@
         200
       ],
       "parameters": {
-        "jsCode": "// Turns one Telegram update into a request: what the student wants and from which chat.\n// Also decides whether this chat may use the bot (Config → ALLOWED_CHAT_IDS).\nconst config = $('Config').first().json;\nconst update = $('Config').first().json; // Config passes the trigger data through\n\nconst request = {\n  action: 'ignore', // start | dist | answer | tts_verdict | ignore\n  chatId: null,\n  text: '',\n  voiceFileId: null,\n  photoFileId: null,\n  callbackId: null,\n  qid: null, // \"/quiz 22\" asks for a specific topic\n  subject: null, // \"/quiz TIN\" or any other text filters topics\n  allowed: false,\n  allowlistEmpty: false,\n};\n\nif (update.callback_query) {\n  const query = update.callback_query;\n  request.chatId = String(query.message?.chat?.id ?? query.from.id);\n  request.callbackId = query.id;\n  const buttonActions = { new_question: 'start', tts_verdict: 'tts_verdict' };\n  request.action = buttonActions[query.data] ?? 'ignore';\n} else if (update.message) {\n  const message = update.message;\n  request.chatId = String(message.chat.id);\n  const voice = message.voice || message.audio || message.video_note;\n  if (voice) {\n    request.action = 'answer';\n    request.voiceFileId = voice.file_id;\n  } else if (message.photo?.length) {\n    request.action = 'answer';\n    request.photoFileId = message.photo[message.photo.length - 1].file_id; // largest size\n    request.text = (message.caption || '').trim();\n  } else if (message.text) {\n    const text = message.text.trim();\n    const quiz = text.match(/^\\/(quiz|start)(?:@\\w+)?\\b\\s*(.*)$/i);\n    if (/^\\/dist\\b/i.test(text)) {\n      request.action = 'dist';\n    } else if (quiz) {\n      request.action = 'start';\n      const argument = quiz[2].trim();\n      if (/^\\d+$/.test(argument)) request.qid = String(Number(argument));\n      else if (argument) request.subject = argument;\n    } else {\n      request.action = 'answer';\n      request.text = text;\n    }\n  }\n}\n\nconst allowed = String(config.ALLOWED_CHAT_IDS || '')\n  .split(/[\\s,]+/)\n  .filter(Boolean);\nrequest.allowlistEmpty = allowed.length === 0;\nrequest.allowed = allowed.includes(request.chatId) && request.action !== 'ignore';\n\n// Remember which chat this run serves, so an error in it is reported there (Error Message).\n// Workflow static data is saved even when the run fails.\nif (request.chatId) {\n  const memory = $getWorkflowStaticData('global');\n  const recent = Object.entries(memory.chatByExecution ?? {}).slice(-49);\n  memory.chatByExecution = Object.fromEntries([...recent, [String($execution.id), request.chatId]]);\n}\n\nreturn [{ json: request }];\n"
+        "jsCode": "// Turns one Telegram update into a request: what the student wants and from which chat.\n// Also decides whether this chat may use the bot (Config → ALLOWED_CHAT_IDS).\nconst config = $('Config').first().json;\nconst update = $('Config').first().json; // Config passes the trigger data through\n\nconst request = {\n  action: 'ignore', // start | dist | answer | tts_verdict | retry_save | ignore\n  chatId: null,\n  text: '',\n  voiceFileId: null,\n  photoFileId: null,\n  callbackId: null,\n  qid: null, // \"/quiz 22\" asks for a specific topic\n  subject: null, // \"/quiz TIN\" or any other text filters topics\n  examId: null, // \"Skúsiť uložiť znova\": which exam to save again\n  allowed: false,\n  allowlistEmpty: false,\n};\n\nif (update.callback_query) {\n  const query = update.callback_query;\n  request.chatId = String(query.message?.chat?.id ?? query.from.id);\n  request.callbackId = query.id;\n  const [button, argument] = String(query.data ?? '').split(':');\n  const buttonActions = { new_question: 'start', tts_verdict: 'tts_verdict', retry_save: 'retry_save' };\n  request.action = buttonActions[button] ?? 'ignore';\n  if (button === 'retry_save') request.examId = argument ?? null;\n} else if (update.message) {\n  const message = update.message;\n  request.chatId = String(message.chat.id);\n  const voice = message.voice || message.audio || message.video_note;\n  if (voice) {\n    request.action = 'answer';\n    request.voiceFileId = voice.file_id;\n  } else if (message.photo?.length) {\n    request.action = 'answer';\n    request.photoFileId = message.photo[message.photo.length - 1].file_id; // largest size\n    request.text = (message.caption || '').trim();\n  } else if (message.text) {\n    const text = message.text.trim();\n    const quiz = text.match(/^\\/(quiz|start)(?:@\\w+)?\\b\\s*(.*)$/i);\n    if (/^\\/dist\\b/i.test(text)) {\n      request.action = 'dist';\n    } else if (quiz) {\n      request.action = 'start';\n      const argument = quiz[2].trim();\n      if (/^\\d+$/.test(argument)) request.qid = String(Number(argument));\n      else if (argument) request.subject = argument;\n    } else {\n      request.action = 'answer';\n      request.text = text;\n    }\n  }\n}\n\nconst allowed = String(config.ALLOWED_CHAT_IDS || '')\n  .split(/[\\s,]+/)\n  .filter(Boolean);\nrequest.allowlistEmpty = allowed.length === 0;\nrequest.allowed = allowed.includes(request.chatId) && request.action !== 'ignore';\n\n// Remember which chat this run serves, so an error in it is reported there (Error Message).\n// Workflow static data is saved even when the run fails.\nif (request.chatId) {\n  const memory = $getWorkflowStaticData('global');\n  const recent = Object.entries(memory.chatByExecution ?? {}).slice(-49);\n  memory.chatByExecution = Object.fromEntries([...recent, [String($execution.id), request.chatId]]);\n}\n\nreturn [{ json: request }];\n"
       }
     },
     {
@@ -800,6 +800,30 @@
               },
               "renameOutput": true,
               "outputKey": "voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7e23cefa-6110-293a-3602-3863e67304b7",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "retry_save",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "retry"
             }
           ]
         },
@@ -870,71 +894,12 @@
       "executeOnce": true
     },
     {
-      "id": "1ccecb9b-1fee-dcce-f29d-8e6caa2fe256",
-      "name": "Create Exam Table",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        3760,
-        -300
-      ],
-      "parameters": {
-        "resource": "table",
-        "operation": "create",
-        "tableName": "szz_exams",
-        "columns": {
-          "column": [
-            {
-              "name": "date",
-              "type": "string"
-            },
-            {
-              "name": "qid",
-              "type": "string"
-            },
-            {
-              "name": "subject",
-              "type": "string"
-            },
-            {
-              "name": "topic",
-              "type": "string"
-            },
-            {
-              "name": "asked",
-              "type": "string"
-            },
-            {
-              "name": "grade",
-              "type": "string"
-            },
-            {
-              "name": "covered",
-              "type": "string"
-            },
-            {
-              "name": "weak",
-              "type": "string"
-            },
-            {
-              "name": "transcript",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {
-          "createIfNotExists": true
-        }
-      },
-      "executeOnce": true
-    },
-    {
       "id": "3a9c8164-a604-6779-69ac-430e29f69f76",
       "name": "Notes: Index",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        3980,
+        3760,
         -300
       ],
       "parameters": {
@@ -1010,8 +975,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        4420,
-        -460
+        4200,
+        -300
       ],
       "parameters": {
         "workflowId": {
@@ -1081,27 +1046,6 @@
       "alwaysOutputData": true
     },
     {
-      "id": "83f69eb7-9154-0d22-201a-c6e2e49680da",
-      "name": "Load Exam History",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        4420,
-        -300
-      ],
-      "parameters": {
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "name",
-          "value": "szz_exams"
-        },
-        "returnAll": true
-      },
-      "executeOnce": true,
-      "alwaysOutputData": true
-    },
-    {
       "id": "226d139a-087c-0b74-e907-8112d3f66913",
       "name": "Pick Topic",
       "type": "n8n-nodes-base.code",
@@ -1111,7 +1055,7 @@
         -300
       ],
       "parameters": {
-        "jsCode": "// Picks the next exam topic, or (for /dist) simulates how often each topic would be picked.\n//\n// Only prepared topics are picked: their note has the status READY_STATUS (any case). Topics\n// without a note or a status never are. `/quiz 22` starts topic 22 whatever its status.\n// When nothing can be picked, the chat gets a notice instead of an exam.\n//\n// Weight of a topic = its weight in your notes × how well you did × how recently.\n// - Topics you were never examined on go first.\n// - The weight is a number in each topic note (SZZ Notes → index: `weight`), e.g. how often\n//   committees asked the topic. Without one it counts as 0; no weights at all = all equal.\n// - Grade factor averages your last HISTORY_WINDOW grades (missing ones count as C),\n//   so weak topics come back more often.\n// - Recency drops a topic to 0 on the day you were examined and ramps back over RECENCY_DAYS.\nconst fs = require('fs');\n\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\n\nconst GRADE_FACTORS = { A: 0.3, B: 0.5, C: 1.0, D: 1.5, E: 1.5, F: 1.5 };\nconst FALLBACK_GRADE = 'C';\nconst ZERO_WEIGHT_BONUS = 0.3; // keeps topics with weight 0 (or none) in the pool\nconst HISTORY_WINDOW = Number(config.HISTORY_WINDOW);\nconst RECENCY_DAYS = Number(config.RECENCY_DAYS);\nconst WEIGHT_INFLUENCE = Number(config.WEIGHT_INFLUENCE); // 0 = ignore, 1 = proportional\nconst SIMULATION_DRAWS = 100000;\n\nconst READY_STATUS = String(config.READY_STATUS ?? '').trim().toLowerCase();\n\n// Nothing to pick: sent to the chat as a plain message, not as a failure.\nclass Notice extends Error {}\n\nconst fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();\n\nfunction loadTopics() {\n  const catalog = JSON.parse(fs.readFileSync(config.CATALOG_FILE, 'utf8'));\n  const notes = new Map($('Notes: Index').all().map((item) => [item.json.qid, item.json]));\n  return catalog.topics.map((topic) => ({\n    ...topic,\n    note: notes.get(topic.qid) ?? null, // { ref, status, weight } of your note for this topic\n  }));\n}\n\n// The weight in your note, or null without one (missing, empty or not a number ≥ 0).\nfunction noteWeight(topic) {\n  const value = topic.note?.weight;\n  if (value === null || value === undefined || String(value).trim() === '') return null;\n  const number = Number(value);\n  return Number.isFinite(number) && number >= 0 ? number : null;\n}\n\n// Past exams: from your notes (SZZ Notes → history) if they keep exams, otherwise the szz_exams table.\nfunction loadHistory() {\n  const history = new Map();\n  const fromNotes = $('Notes: Exam History').all().map((item) => item.json).filter((exam) => exam.qid);\n  const fromTable = $('Load Exam History').all().map((item) => item.json);\n  const exams = (fromNotes.length ? fromNotes : fromTable)\n    .filter((exam) => exam.qid)\n    .sort((a, b) => String(a.date).localeCompare(String(b.date)));\n  for (const exam of exams) {\n    if (!history.has(exam.qid)) history.set(exam.qid, []);\n    history.get(exam.qid).push(exam);\n  }\n  return history;\n}\n\nfunction gradeFactor(exams) {\n  const factors = exams.slice(-HISTORY_WINDOW).map((exam) => {\n    const letter = [...String(exam.grade).toUpperCase()].find((ch) => ch in GRADE_FACTORS) ?? FALLBACK_GRADE;\n    return GRADE_FACTORS[letter];\n  });\n  while (factors.length < HISTORY_WINDOW) factors.push(GRADE_FACTORS[FALLBACK_GRADE]);\n  return factors.reduce((sum, f) => sum + f, 0) / HISTORY_WINDOW;\n}\n\nfunction recencyFactor(exams) {\n  const last = new Date(exams[exams.length - 1].date);\n  if (Number.isNaN(last.getTime())) return 1;\n  const days = (Date.now() - last.getTime()) / 86400000;\n  return Math.min(1, days / RECENCY_DAYS);\n}\n\nfunction weightOf(base, exams) {\n  const frequency = base === null ? 1 : (base + ZERO_WEIGHT_BONUS) ** WEIGHT_INFLUENCE;\n  if (!exams.length) return frequency;\n  return frequency * gradeFactor(exams) * recencyFactor(exams);\n}\n\nfunction isPrepared(topic) {\n  const status = String(topic.note?.status ?? '').trim().toLowerCase();\n  return status !== '' && status === READY_STATUS;\n}\n\nfunction buildPool(topics, history) {\n  let pool = topics;\n  if (request.subject) {\n    const needle = fold(request.subject);\n    pool = pool.filter((t) => fold(t.subject).includes(needle) || fold(t.name).includes(needle));\n    if (!pool.length) throw new Notice(`No topic matches \"${request.subject}\".`);\n  }\n  pool = pool.filter(isPrepared);\n  if (!pool.length) {\n    const which = request.subject ? `None of the topics matching \"${request.subject}\" has` : 'No topic has';\n    throw new Notice(`${which} the status \"${String(config.READY_STATUS).trim()}\" in your notes. Set it on the topics you have prepared.`);\n  }\n  const examsOf = (t) => history.get(t.qid) ?? [];\n  const unseen = pool.filter((t) => !examsOf(t).length);\n  if (unseen.length) pool = unseen;\n  const hasWeights = topics.some((t) => noteWeight(t) !== null);\n  const weights = pool.map((t) => weightOf(hasWeights ? noteWeight(t) ?? 0 : null, examsOf(t)));\n  return { pool, weights, unseenOnly: unseen.length > 0 };\n}\n\nfunction weightedChoice(pool, weights) {\n  const total = weights.reduce((sum, w) => sum + w, 0);\n  let roll = Math.random() * total;\n  for (let i = 0; i < pool.length; i++) {\n    roll -= weights[i];\n    if (roll <= 0) return pool[i];\n  }\n  return pool[pool.length - 1];\n}\n\n// Returns the picked topic, or the /dist simulation.\nfunction main() {\n  const topics = loadTopics();\n  const history = loadHistory();\n\n  if (request.action === 'dist') {\n    // Monte Carlo over the same pool, weights and sampler as a real pick\n    const { pool, weights, unseenOnly } = buildPool(topics, history);\n    const counts = new Map(pool.map((t) => [t.qid, 0]));\n    for (let i = 0; i < SIMULATION_DRAWS; i++) {\n      const t = weightedChoice(pool, weights);\n      counts.set(t.qid, counts.get(t.qid) + 1);\n    }\n    const rows = pool\n      .map((t) => ({ label: `${t.subject} Q${t.qid}`, weight: noteWeight(t), pct: (100 * counts.get(t.qid)) / SIMULATION_DRAWS }))\n      .sort((a, b) => b.pct - a.pct);\n    return [{ json: { result: 'dist', draws: SIMULATION_DRAWS, poolSize: pool.length, unseenOnly, rows } }];\n  }\n\n  let chosen;\n  if (request.qid) {\n    chosen = topics.find((t) => t.qid === request.qid);\n    if (!chosen) throw new Notice(`Topic ${request.qid} does not exist.`);\n  } else {\n    const { pool, weights } = buildPool(topics, history);\n    chosen = weightedChoice(pool, weights);\n  }\n\n  return [\n    {\n      json: {\n        result: 'exam',\n        qid: chosen.qid,\n        subject: chosen.subject,\n        name: chosen.name,\n        wording: chosen.wording,\n        noteRef: chosen.note?.ref ?? null,\n        history: (history.get(chosen.qid) ?? []).slice(-HISTORY_WINDOW).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),\n      },\n    },\n  ];\n}\n\n// ---- main ----\ntry {\n  return main();\n} catch (error) {\n  if (!(error instanceof Notice)) throw error;\n  return [{ json: { result: 'notice', notice: error.message, chatId: request.chatId } }];\n}\n"
+        "jsCode": "// Picks the next exam topic, or (for /dist) simulates how often each topic would be picked.\n//\n// Only prepared topics are picked: their note has the status READY_STATUS (any case). Topics\n// without a note or a status never are. `/quiz 22` starts topic 22 whatever its status.\n// When nothing can be picked, the chat gets a notice instead of an exam.\n//\n// Weight of a topic = its weight in your notes × how well you did × how recently.\n// - Topics you were never examined on go first.\n// - The weight is a number in each topic note (SZZ Notes → index: `weight`), e.g. how often\n//   committees asked the topic. Without one it counts as 0; no weights at all = all equal.\n// - Grade factor averages your last HISTORY_WINDOW grades (missing ones count as C),\n//   so weak topics come back more often.\n// - Recency drops a topic to 0 on the day you were examined and ramps back over RECENCY_DAYS.\n//\n// Past exams come only from your notes (SZZ Notes → history). If your notes have nowhere to\n// keep exams, nothing starts (not even /dist): an exam would not be saved.\nconst fs = require('fs');\n\nconst config = $('Config').first().json;\nconst request = $('Input').first().json;\n\nconst GRADE_FACTORS = { A: 0.3, B: 0.5, C: 1.0, D: 1.5, E: 1.5, F: 1.5 };\nconst FALLBACK_GRADE = 'C';\nconst ZERO_WEIGHT_BONUS = 0.3; // keeps topics with weight 0 (or none) in the pool\nconst HISTORY_WINDOW = Number(config.HISTORY_WINDOW);\nconst RECENCY_DAYS = Number(config.RECENCY_DAYS);\nconst WEIGHT_INFLUENCE = Number(config.WEIGHT_INFLUENCE); // 0 = ignore, 1 = proportional\nconst SIMULATION_DRAWS = 100000;\n\nconst READY_STATUS = String(config.READY_STATUS ?? '').trim().toLowerCase();\n\n// Nothing to pick: sent to the chat as a plain message, not as a failure.\nclass Notice extends Error {}\n\nconst fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();\n\nfunction loadTopics() {\n  const catalog = JSON.parse(fs.readFileSync(config.CATALOG_FILE, 'utf8'));\n  const notes = new Map($('Notes: Index').all().map((item) => [item.json.qid, item.json]));\n  return catalog.topics.map((topic) => ({\n    ...topic,\n    note: notes.get(topic.qid) ?? null, // { ref, status, weight } of your note for this topic\n  }));\n}\n\n// The weight in your note, or null without one (missing, empty or not a number ≥ 0).\nfunction noteWeight(topic) {\n  const value = topic.note?.weight;\n  if (value === null || value === undefined || String(value).trim() === '') return null;\n  const number = Number(value);\n  return Number.isFinite(number) && number >= 0 ? number : null;\n}\n\n// Past exams by topic, oldest first. The adapter answers `setupHint` when your notes have\n// nowhere to keep exams.\nfunction loadHistory() {\n  const items = $('Notes: Exam History').all().map((item) => item.json);\n  const setupHint = items.find((item) => item.setupHint)?.setupHint;\n  if (setupHint) throw new Notice(`Exam logs are not set up, so your exams would not be saved. To start, ${setupHint}.`);\n  const history = new Map();\n  const exams = items.filter((exam) => exam.qid).sort((a, b) => String(a.date).localeCompare(String(b.date)));\n  for (const exam of exams) {\n    if (!history.has(exam.qid)) history.set(exam.qid, []);\n    history.get(exam.qid).push(exam);\n  }\n  return history;\n}\n\nfunction gradeFactor(exams) {\n  const factors = exams.slice(-HISTORY_WINDOW).map((exam) => {\n    const letter = [...String(exam.grade).toUpperCase()].find((ch) => ch in GRADE_FACTORS) ?? FALLBACK_GRADE;\n    return GRADE_FACTORS[letter];\n  });\n  while (factors.length < HISTORY_WINDOW) factors.push(GRADE_FACTORS[FALLBACK_GRADE]);\n  return factors.reduce((sum, f) => sum + f, 0) / HISTORY_WINDOW;\n}\n\nfunction recencyFactor(exams) {\n  const last = new Date(exams[exams.length - 1].date);\n  if (Number.isNaN(last.getTime())) return 1;\n  const days = (Date.now() - last.getTime()) / 86400000;\n  return Math.min(1, days / RECENCY_DAYS);\n}\n\nfunction weightOf(base, exams) {\n  const frequency = base === null ? 1 : (base + ZERO_WEIGHT_BONUS) ** WEIGHT_INFLUENCE;\n  if (!exams.length) return frequency;\n  return frequency * gradeFactor(exams) * recencyFactor(exams);\n}\n\nfunction isPrepared(topic) {\n  const status = String(topic.note?.status ?? '').trim().toLowerCase();\n  return status !== '' && status === READY_STATUS;\n}\n\nfunction buildPool(topics, history) {\n  let pool = topics;\n  if (request.subject) {\n    const needle = fold(request.subject);\n    pool = pool.filter((t) => fold(t.subject).includes(needle) || fold(t.name).includes(needle));\n    if (!pool.length) throw new Notice(`No topic matches \"${request.subject}\".`);\n  }\n  pool = pool.filter(isPrepared);\n  if (!pool.length) {\n    const which = request.subject ? `None of the topics matching \"${request.subject}\" has` : 'No topic has';\n    throw new Notice(`${which} the status \"${String(config.READY_STATUS).trim()}\" in your notes. Set it on the topics you have prepared.`);\n  }\n  const examsOf = (t) => history.get(t.qid) ?? [];\n  const unseen = pool.filter((t) => !examsOf(t).length);\n  if (unseen.length) pool = unseen;\n  const hasWeights = topics.some((t) => noteWeight(t) !== null);\n  const weights = pool.map((t) => weightOf(hasWeights ? noteWeight(t) ?? 0 : null, examsOf(t)));\n  return { pool, weights, unseenOnly: unseen.length > 0 };\n}\n\nfunction weightedChoice(pool, weights) {\n  const total = weights.reduce((sum, w) => sum + w, 0);\n  let roll = Math.random() * total;\n  for (let i = 0; i < pool.length; i++) {\n    roll -= weights[i];\n    if (roll <= 0) return pool[i];\n  }\n  return pool[pool.length - 1];\n}\n\n// Returns the picked topic, or the /dist simulation.\nfunction main() {\n  const history = loadHistory();\n  const topics = loadTopics();\n\n  if (request.action === 'dist') {\n    // Monte Carlo over the same pool, weights and sampler as a real pick\n    const { pool, weights, unseenOnly } = buildPool(topics, history);\n    const counts = new Map(pool.map((t) => [t.qid, 0]));\n    for (let i = 0; i < SIMULATION_DRAWS; i++) {\n      const t = weightedChoice(pool, weights);\n      counts.set(t.qid, counts.get(t.qid) + 1);\n    }\n    const rows = pool\n      .map((t) => ({ label: `${t.subject} Q${t.qid}`, weight: noteWeight(t), pct: (100 * counts.get(t.qid)) / SIMULATION_DRAWS }))\n      .sort((a, b) => b.pct - a.pct);\n    return [{ json: { result: 'dist', draws: SIMULATION_DRAWS, poolSize: pool.length, unseenOnly, rows } }];\n  }\n\n  let chosen;\n  if (request.qid) {\n    chosen = topics.find((t) => t.qid === request.qid);\n    if (!chosen) throw new Notice(`Topic ${request.qid} does not exist.`);\n  } else {\n    const { pool, weights } = buildPool(topics, history);\n    chosen = weightedChoice(pool, weights);\n  }\n\n  return [\n    {\n      json: {\n        result: 'exam',\n        qid: chosen.qid,\n        subject: chosen.subject,\n        name: chosen.name,\n        wording: chosen.wording,\n        noteRef: chosen.note?.ref ?? null,\n        history: (history.get(chosen.qid) ?? []).slice(-HISTORY_WINDOW).map(({ date, grade, asked, covered, weak }) => ({ date, grade, asked, covered, weak })),\n      },\n    },\n  ];\n}\n\n// ---- main ----\ntry {\n  return main();\n} catch (error) {\n  if (!(error instanceof Notice)) throw error;\n  return [{ json: { result: 'notice', notice: error.message, chatId: request.chatId } }];\n}\n"
       },
       "executeOnce": true
     },
@@ -1137,7 +1081,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "7e23cefa-6110-293a-3602-3863e67304b7",
+                    "id": "d6651b1b-ef3e-ef62-6e84-349bdb2d514a",
                     "leftValue": "={{ $json.result }}",
                     "rightValue": "notice",
                     "operator": {
@@ -1161,7 +1105,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "d6651b1b-ef3e-ef62-6e84-349bdb2d514a",
+                    "id": "491b0f4d-da07-c0c0-81de-53012cc25c24",
                     "leftValue": "={{ $json.result }}",
                     "rightValue": "dist",
                     "operator": {
@@ -1185,7 +1129,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "491b0f4d-da07-c0c0-81de-53012cc25c24",
+                    "id": "a815f4e2-e05d-4ad1-6fea-3f9fb290d004",
                     "leftValue": "={{ $json.result }}",
                     "rightValue": "exam",
                     "operator": {
@@ -1447,7 +1391,7 @@
           },
           "conditions": [
             {
-              "id": "a815f4e2-e05d-4ad1-6fea-3f9fb290d004",
+              "id": "9e8f82c9-7b02-4f75-672c-07216d244142",
               "leftValue": "={{ $json.bankNotice }}",
               "rightValue": "",
               "operator": {
@@ -1536,7 +1480,7 @@
           },
           "conditions": [
             {
-              "id": "9e8f82c9-7b02-4f75-672c-07216d244142",
+              "id": "21d09dc7-8b8c-2d3a-d578-c24321707a42",
               "leftValue": "={{ $json.sessionId }}",
               "rightValue": "",
               "operator": {
@@ -1594,7 +1538,7 @@
           },
           "conditions": [
             {
-              "id": "21d09dc7-8b8c-2d3a-d578-c24321707a42",
+              "id": "99089424-ec9b-462b-b67c-afd514a493c3",
               "leftValue": "={{ !$json.busyAt || Date.now() - Date.parse($json.busyAt) > 5 * 60 * 1000 }}",
               "rightValue": "",
               "operator": {
@@ -1824,6 +1768,77 @@
       }
     },
     {
+      "id": "06e9795c-3d8c-85ab-eb19-f9d6a059dc80",
+      "name": "Unsaved Exam",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3540,
+        800
+      ],
+      "parameters": {
+        "jsCode": "// \"Skúsiť uložiť znova\": the exam that failed to save, if this chat's memory still has it\n// (Keep Exam). Without it the chat gets a notice instead.\nconst { chatId, examId } = $('Input').first().json;\nconst kept = $getWorkflowStaticData('global').unsavedExams?.[chatId];\n\nif (!kept || kept.examId !== examId) {\n  return [{ json: { chatId, notice: 'This exam can no longer be saved again: it is already in your notes, or a newer exam replaced it.' } }];\n}\nreturn [{ json: { chatId, examId, exam: JSON.stringify(kept.exam), retry: true } }];\n"
+      }
+    },
+    {
+      "id": "731583fb-9efc-32d4-7312-984f6c411025",
+      "name": "Still Kept?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3760,
+        800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ecd4fdcb-9825-9768-4dca-636e962f25e3",
+              "leftValue": "={{ $json.exam }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "966f5ddc-53d3-cd43-e6a6-2617d641d291",
+      "name": "Send Not Kept",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3980,
+        900
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.notice }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
       "id": "451a6641-bfff-25ef-5bb2-2263b0c8ecfb",
       "name": "Examiner Turn",
       "type": "n8n-nodes-base.noOp",
@@ -2026,7 +2041,7 @@
           },
           "conditions": [
             {
-              "id": "99089424-ec9b-462b-b67c-afd514a493c3",
+              "id": "239b9b22-59a4-db86-869f-a66fb4836867",
               "leftValue": "={{ $('Parse Examiner Reply').first().json.wasVoice && $('Config').first().json.VOICE_REPLIES }}",
               "rightValue": "",
               "operator": {
@@ -2124,7 +2139,7 @@
           },
           "conditions": [
             {
-              "id": "ecd4fdcb-9825-9768-4dca-636e962f25e3",
+              "id": "04a30c96-2b1a-b6a1-1f7b-2766c6ec6df8",
               "leftValue": "={{ $('Parse Examiner Reply').first().json.finished }}",
               "rightValue": "",
               "operator": {
@@ -2439,135 +2454,20 @@
         -40
       ],
       "parameters": {
-        "jsCode": "// The finished exam as one record. It goes to the szz_exams table and to your notes\n// (SZZ Notes), which store it in their own format.\nconst config = $('Config').first().json;\nconst exam = $('Parse Examiner Reply').first().json;\nconst verdict = $('Format Verdict').first().json;\n\nconst now = new Date();\nconst transcript = JSON.parse(exam.transcript);\n\nreturn [\n  {\n    json: {\n      date: now.toLocaleDateString('sv-SE', { timeZone: config.TIMEZONE }), // 2026-12-02\n      time: now.toLocaleTimeString('sk-SK', { timeZone: config.TIMEZONE, hour: '2-digit', minute: '2-digit' }), // 19:54\n      qid: exam.qid,\n      subject: exam.subject,\n      topicName: exam.topicName,\n      asked: transcript.find((m) => m.role === 'examiner')?.text.split('\\n').find((l) => l.trim()) ?? '',\n      grade: verdict.grade,\n      covered: JSON.parse(verdict.covered),\n      weak: JSON.parse(verdict.weak),\n      transcript, // [{ role: 'examiner' | 'student', text }]\n      verdictText: verdict.verdictText,\n    },\n  },\n];\n"
+        "jsCode": "// The finished exam as one record, saved to your notes (SZZ Notes → save_exam), which store\n// it in their own format.\nconst config = $('Config').first().json;\nconst exam = $('Parse Examiner Reply').first().json;\nconst verdict = $('Format Verdict').first().json;\n\nconst now = new Date();\nconst transcript = JSON.parse(exam.transcript);\n\nreturn [\n  {\n    json: {\n      date: now.toLocaleDateString('sv-SE', { timeZone: config.TIMEZONE }), // 2026-12-02\n      time: now.toLocaleTimeString('sk-SK', { timeZone: config.TIMEZONE, hour: '2-digit', minute: '2-digit' }), // 19:54\n      qid: exam.qid,\n      subject: exam.subject,\n      topicName: exam.topicName,\n      asked: transcript.find((m) => m.role === 'examiner')?.text.split('\\n').find((l) => l.trim()) ?? '',\n      grade: verdict.grade,\n      covered: JSON.parse(verdict.covered),\n      weak: JSON.parse(verdict.weak),\n      transcript, // [{ role: 'examiner' | 'student', text }]\n      verdictText: verdict.verdictText,\n    },\n  },\n];\n"
       }
     },
     {
-      "id": "1914d857-28f7-4246-8961-b8a1f5ded2d0",
-      "name": "Save Exam",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "id": "c43b4ce4-0bcf-cb80-ce42-a2651873bc5a",
+      "name": "Keep Exam",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         7940,
         -40
       ],
       "parameters": {
-        "operation": "insert",
-        "dataTableId": {
-          "__rl": true,
-          "mode": "name",
-          "value": "szz_exams"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "date": "={{ $json.date }}",
-            "qid": "={{ $json.qid }}",
-            "subject": "={{ $json.subject }}",
-            "topic": "={{ $json.topicName }}",
-            "asked": "={{ $json.asked }}",
-            "grade": "={{ $json.grade }}",
-            "covered": "={{ JSON.stringify($json.covered) }}",
-            "weak": "={{ JSON.stringify($json.weak) }}",
-            "transcript": "={{ JSON.stringify($json.transcript) }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "date",
-              "displayName": "date",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "qid",
-              "displayName": "qid",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "subject",
-              "displayName": "subject",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "topic",
-              "displayName": "topic",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "asked",
-              "displayName": "asked",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "grade",
-              "displayName": "grade",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "covered",
-              "displayName": "covered",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "weak",
-              "displayName": "weak",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "transcript",
-              "displayName": "transcript",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
-        },
-        "options": {}
+        "jsCode": "// Keeps the finished exam in this workflow's memory until your notes have it, so a failed save\n// can be retried with the \"Skúsiť uložiť znova\" button. One exam per chat: the next finished\n// exam replaces it. Exam Saved forgets it once it is in your notes.\nconst exam = $input.first().json;\nconst chatId = $('Format Verdict').first().json.chatId;\nconst examId = String($execution.id);\n\nconst memory = $getWorkflowStaticData('global');\nmemory.unsavedExams = { ...(memory.unsavedExams ?? {}), [chatId]: { examId, exam } };\nreturn [{ json: { chatId, examId, exam: JSON.stringify(exam), retry: false } }];\n"
       }
     },
     {
@@ -2591,7 +2491,7 @@
             "operation": "save_exam",
             "ref": "",
             "imageDir": "",
-            "exam": "={{ JSON.stringify($('Exam Record').first().json) }}"
+            "exam": "={{ $json.exam }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -2642,11 +2542,137 @@
         "options": {
           "waitForSubWorkflow": true
         }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "d908cdee-12a5-ac60-515c-114d38fc13f9",
+      "name": "Exam Saved",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8380,
+        -140
+      ],
+      "parameters": {
+        "jsCode": "// Your notes have the exam: forget the kept copy (Keep Exam).\nconst saving = ($('Keep Exam').isExecuted ? $('Keep Exam') : $('Unsaved Exam')).first().json;\n\nconst memory = $getWorkflowStaticData('global');\nif (memory.unsavedExams?.[saving.chatId]?.examId === saving.examId) {\n  const { [saving.chatId]: _saved, ...rest } = memory.unsavedExams;\n  memory.unsavedExams = rest;\n}\nreturn [{ json: { chatId: saving.chatId, retry: saving.retry } }];\n"
       }
     },
     {
-      "id": "c6d80ed5-275e-ff52-3fa7-43af2561c7fd",
-      "name": "Note 72",
+      "id": "39ca8d09-edd8-efa4-5c77-6d174a1278e7",
+      "name": "Retried?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        8600,
+        -140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "187bbd60-262b-1531-64b1-86bf142b7e37",
+              "leftValue": "={{ $json.retry }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "819f6f45-ccbb-638e-0005-811d85945ded",
+      "name": "Send Saved",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        8820,
+        -140
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "✅ The exam is saved in your notes.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "f56b3cd3-2d85-17f0-0e66-5d741eae138e",
+      "name": "Save Failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8380,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Saving to your notes failed: the error, and a button to try again (Unsaved Exam). The exam\n// stays in this workflow's memory until it is saved or the next exam replaces it.\nconst saving = ($('Keep Exam').isExecuted ? $('Keep Exam') : $('Unsaved Exam')).first().json;\nconst error = $input.first().json.error;\nconst message = String(typeof error === 'string' ? error : (error?.message ?? JSON.stringify(error) ?? 'unknown error')).slice(0, 600);\n\nconst html = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\n// Sent as HTML: Telegram's default Markdown would reject errors with an odd `_` or `*`.\nconst text = `⚠️ The exam was not saved to your notes.\\n\\nError: ${html(message)}\\n\\nFix the problem and press the button. It works until your next exam is graded.`;\nreturn [{ json: { chatId: saving.chatId, examId: saving.examId, text } }];\n"
+      }
+    },
+    {
+      "id": "f486ffb9-4325-0e15-e37f-59e4c5e88013",
+      "name": "Send Save Failed",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        8600,
+        60
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Skúsiť uložiť znova",
+                    "additionalFields": {
+                      "callback_data": "={{ 'retry_save:' + $json.examId }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "SzzCredTelegram1",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "961ab685-9ef5-7ac0-d7a4-8c3cfc1679dc",
+      "name": "Note 78",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2661,8 +2687,8 @@
       }
     },
     {
-      "id": "b17a6d97-2a70-255b-a835-58950626f343",
-      "name": "Note 73",
+      "id": "1449303a-b0d9-b404-72b1-7a0b4c2d7840",
+      "name": "Note 79",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2677,8 +2703,8 @@
       }
     },
     {
-      "id": "7c30a1ee-4df7-b24c-bc2c-9e6012f030e3",
-      "name": "Note 74",
+      "id": "ab52534f-cd63-6259-b411-37f8a0ef4292",
+      "name": "Note 80",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2693,8 +2719,8 @@
       }
     },
     {
-      "id": "13263778-5bbf-d04d-5c07-919b86bdf226",
-      "name": "Note 75",
+      "id": "3f76ae7b-b5f8-6a18-afa4-457bfd2c11cd",
+      "name": "Note 81",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2702,15 +2728,15 @@
         -740
       ],
       "parameters": {
-        "content": "### New exam\nTables are created on first use. Topic = weight in your notes × your grades × recency (see Pick Topic). `/dist` shows the odds.",
+        "content": "### New exam\nThe session table is created on first use. Past exams come only from your notes; without exam logs set up nothing starts. Topic = weight in your notes × your grades × recency (see Pick Topic). `/dist` shows the odds.",
         "width": 2000,
         "height": 600,
         "color": 5
       }
     },
     {
-      "id": "a39bbfac-2c01-714c-e4ea-64da88fe23a7",
-      "name": "Note 76",
+      "id": "b3ae6ac3-b263-7f51-a36f-aeabdfcf48fd",
+      "name": "Note 82",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2725,8 +2751,8 @@
       }
     },
     {
-      "id": "c699bafb-9530-413b-e33b-2e820b383759",
-      "name": "Note 77",
+      "id": "3bbe8c25-57b5-818d-790f-073bcbe8dbaf",
+      "name": "Note 83",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -2741,24 +2767,40 @@
       }
     },
     {
-      "id": "961ab685-9ef5-7ac0-d7a4-8c3cfc1679dc",
-      "name": "Note 78",
+      "id": "8886e9ac-fb3c-e728-0dcc-8944036ef4a2",
+      "name": "Note 84",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         6580,
-        -140
+        -240
       ],
       "parameters": {
-        "content": "### Committee\nA fresh Claude conversation that sees only the transcript and grades it (JSON: evaluation, grade, covered, weak). Then the exam is logged.",
-        "width": 2040,
-        "height": 260,
+        "content": "### Committee\nA fresh Claude conversation that sees only the transcript and grades it (JSON: evaluation, grade, covered, weak). Then the exam is saved to your notes; if that fails, it is kept in this workflow (static data) and the chat gets a button to try again.",
+        "width": 2480,
+        "height": 460,
         "color": 6
       }
     },
     {
-      "id": "1449303a-b0d9-b404-72b1-7a0b4c2d7840",
-      "name": "Note 79",
+      "id": "5026bb39-7f8b-c9ec-a1b0-266326a3c1c2",
+      "name": "Note 85",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3500,
+        740
+      ],
+      "parameters": {
+        "content": "### Save again\nThe \"Skúsiť uložiť znova\" button: saves the kept exam (Keep Exam) to your notes.",
+        "width": 700,
+        "height": 260,
+        "color": 7
+      }
+    },
+    {
+      "id": "e5c49291-f954-efdb-40dd-17fe873ab2ce",
+      "name": "Note 86",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -3091,21 +3133,17 @@
             "type": "main",
             "index": 0
           }
-        ]
-      ]
-    },
-    "Create Session Table": {
-      "main": [
+        ],
         [
           {
-            "node": "Create Exam Table",
+            "node": "Unsaved Exam",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Create Exam Table": {
+    "Create Session Table": {
       "main": [
         [
           {
@@ -3128,17 +3166,6 @@
       ]
     },
     "Notes: Exam History": {
-      "main": [
-        [
-          {
-            "node": "Load Exam History",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Load Exam History": {
       "main": [
         [
           {
@@ -3336,6 +3363,35 @@
         ]
       ]
     },
+    "Unsaved Exam": {
+      "main": [
+        [
+          {
+            "node": "Still Kept?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still Kept?": {
+      "main": [
+        [
+          {
+            "node": "Notes: Save Exam",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Not Kept",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Examiner Turn": {
       "main": [
         [
@@ -3515,18 +3571,69 @@
       "main": [
         [
           {
-            "node": "Save Exam",
+            "node": "Keep Exam",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Save Exam": {
+    "Keep Exam": {
       "main": [
         [
           {
             "node": "Notes: Save Exam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notes: Save Exam": {
+      "main": [
+        [
+          {
+            "node": "Exam Saved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exam Saved": {
+      "main": [
+        [
+          {
+            "node": "Retried?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retried?": {
+      "main": [
+        [
+          {
+            "node": "Send Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Failed": {
+      "main": [
+        [
+          {
+            "node": "Send Save Failed",
             "type": "main",
             "index": 0
           }

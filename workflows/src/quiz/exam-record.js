@@ -1,5 +1,5 @@
-// The finished exam as one record. It goes to the szz_exams table and to your notes
-// (SZZ Notes), which store it in their own format.
+// The finished exam as one record, saved to your notes (SZZ Notes → save_exam), which store
+// it in their own format.
 const config = $('Config').first().json;
 const exam = $('Parse Examiner Reply').first().json;
 const verdict = $('Format Verdict').first().json;

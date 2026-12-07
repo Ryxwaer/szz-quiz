@@ -11,6 +11,9 @@
 // - Grade factor averages your last HISTORY_WINDOW grades (missing ones count as C),
 //   so weak topics come back more often.
 // - Recency drops a topic to 0 on the day you were examined and ramps back over RECENCY_DAYS.
+//
+// Past exams come only from your notes (SZZ Notes → history). If your notes have nowhere to
+// keep exams, nothing starts (not even /dist): an exam would not be saved.
 const fs = require('fs');
 
 const config = $('Config').first().json;
@@ -48,14 +51,14 @@ function noteWeight(topic) {
   return Number.isFinite(number) && number >= 0 ? number : null;
 }
 
-// Past exams: from your notes (SZZ Notes → history) if they keep exams, otherwise the szz_exams table.
+// Past exams by topic, oldest first. The adapter answers `setupHint` when your notes have
+// nowhere to keep exams.
 function loadHistory() {
+  const items = $('Notes: Exam History').all().map((item) => item.json);
+  const setupHint = items.find((item) => item.setupHint)?.setupHint;
+  if (setupHint) throw new Notice(`Exam logs are not set up, so your exams would not be saved. To start, ${setupHint}.`);
   const history = new Map();
-  const fromNotes = $('Notes: Exam History').all().map((item) => item.json).filter((exam) => exam.qid);
-  const fromTable = $('Load Exam History').all().map((item) => item.json);
-  const exams = (fromNotes.length ? fromNotes : fromTable)
-    .filter((exam) => exam.qid)
-    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const exams = items.filter((exam) => exam.qid).sort((a, b) => String(a.date).localeCompare(String(b.date)));
   for (const exam of exams) {
     if (!history.has(exam.qid)) history.set(exam.qid, []);
     history.get(exam.qid).push(exam);
@@ -122,8 +125,8 @@ function weightedChoice(pool, weights) {
 
 // Returns the picked topic, or the /dist simulation.
 function main() {
-  const topics = loadTopics();
   const history = loadHistory();
+  const topics = loadTopics();
 
   if (request.action === 'dist') {
     // Monte Carlo over the same pool, weights and sampler as a real pick

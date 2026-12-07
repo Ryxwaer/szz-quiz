@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { NOTES_ROOT, EXAM_LOG_FOLDER, exam: examJson } = $input.first().json; // Settings + call
-if (!EXAM_LOG_FOLDER) return [{ json: { saved: false } }];
+if (!String(EXAM_LOG_FOLDER ?? '').trim()) throw new Error('EXAM_LOG_FOLDER is not set (SZZ Notes · Markdown → Settings)');
 const exam = JSON.parse(examJson);
 
 const yamlList = (items) => (items.length ? '\n' + items.map((x) => `  - ${JSON.stringify(String(x))}`).join('\n') : ' []');
